@@ -38,6 +38,17 @@ const homeLayouts = {
     pictureInBackground: false,
     scroll: "native",
   },
+  lounge: {
+    appArrangement: "scroll",
+    backdropLookup: true,
+    belowFold: [],
+    bottomAligned: true,
+    dockInputsWhenSpaceAllows: false,
+    labelKey: "appearance.lounge",
+    main: ["continueWatching", "apps", "inputs"],
+    pictureInBackground: true,
+    scroll: "offset",
+  },
 } as const satisfies Readonly<Record<string, HomeLayoutDefinition>>;
 
 export type HomeLayoutId = keyof typeof homeLayouts;

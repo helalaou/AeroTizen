@@ -54,7 +54,9 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     !showContinueWatching &&
     visibleHome.length > 0 &&
     (usesHomeAppRail(settings) || visibleHome.length <= settings.homeCardColumns);
-  const bottomDocked = definition.bottomAligned && onHome && !showContinueWatching;
+  const bottomAligned = definition.bottomAligned && onHome;
+  const bottomDocked = bottomAligned && !showContinueWatching;
+  const filled = bottomAligned && showContinueWatching;
   const atAppsEnd = page === "apps" && scroll === appsEndOffset;
   useLayoutEffect(() => {
     const viewport = env.viewport.current;
@@ -152,7 +154,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               data-home-content
               data-page={page}
               data-docked={dockInputs ? "true" : "false"}
-              data-fill={bottomDocked ? "true" : "false"}
+              data-fill={bottomDocked || filled ? "true" : "false"}
               ref={env.rows}
               style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
             >
@@ -161,9 +163,15 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
                 data-home-page
                 data-page={page}
                 data-docked={dockInputs ? "true" : "false"}
+                data-fill={filled ? "true" : "false"}
                 data-bottom={bottomDocked ? "true" : "false"}
               >
-                <Sections definition={definition} sections={homeSections} />
+                <Sections
+                  definition={definition}
+                  env={env}
+                  items={showContinueWatching ? items : []}
+                  sections={homeSections}
+                />
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}

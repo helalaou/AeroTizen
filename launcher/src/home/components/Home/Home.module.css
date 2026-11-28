@@ -120,6 +120,10 @@
     animation: appsReveal var(--motion-duration-page) ease-out both;
   }
 
+  &[data-fill="true"] {
+    height: 100%;
+  }
+
   &[data-bottom="true"] {
     display: flex;
     flex-direction: column;
