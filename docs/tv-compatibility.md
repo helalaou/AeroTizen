@@ -33,6 +33,7 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 75" Crystal UHD CU7650 (UA75CU7650KXXL) | 2023 | Tizen 9.0 | ✅ | ❌ | ✅ | — | — | Native Home backup and root setup failed on CLI 3.0.1 and launcher 3.1.0. SDB recovered after a power cycle ([#270](https://github.com/helalaou/AeroTizen/issues/270)). |
 | Samsung 65" OLED S90C (QE65S90CATXZT) | 2023 | Tizen 7.0 / 9.0 | ✅ | ✅ | — | — | ✅ | [Native Home, startup and restore tested on Tizen 9](home-s90c-tv-20261027.json). |
 | Samsung 55" OLED S90C (TQ55S90CATXXC) | 2023 | Tizen 9.0 | ✅ | ✅ | — | ✅ | — | Tested with CLI and launcher 2.6.0 ([#118](https://github.com/helalaou/AeroTizen/issues/118)). |
+| Samsung The Freestyle 2nd Gen projector (SP-LFF3CLAXXXU) | 2023 | Tizen 8.0 | ✅ | ✅ | — | ✅ | ✅ | First projector report. Tested with CLI 3.2.0 and launcher 3.4.0. On a separate VLAN, `home` commands also need tcp 8001 to the device and the device's callback to the computer on a high port. |
 | Samsung 55" BU8000 (UE55BU8000KXXC) | 2022 | Tizen 6.5 | ✅ | ✅ | — | — | ✅ | Home return varied by HDMI device in the test ([#192](https://github.com/helalaou/AeroTizen/issues/192)). |
 | Samsung 75" QLED Q60B (QE75Q60BAUXXC) | 2022 | Tizen 6.5 | — | — | — | — | — | — |
 | Samsung 55" QLED Q60B (QE55Q60BAUXZT) | 2022 | Tizen 6.5 | ✅ | ✅ | — | — | ✅ | Tested with CLI and launcher 2.6.0 ([#115](https://github.com/helalaou/AeroTizen/issues/115)). |
