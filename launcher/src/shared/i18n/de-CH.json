@@ -1,0 +1,16 @@
+{
+  "settings.drawer.close": "Einstellungen schliessen",
+  "appearance.size": "App-Grösse",
+  "appearance.large": "Gross",
+  "appearance.veryLarge": "Sehr gross",
+  "clock.vertical": "Gross vertikal",
+  "continue.showHeading": "Überschrift «Weiterschauen» anzeigen",
+  "inputs.liveTvHint": "Kachel «Live-TV» unter Eingänge anzeigen.",
+  "inputs.showHeading": "Überschrift «Eingänge» anzeigen",
+  "weather.autoLocation": "«Automatisch» verwendet deine Internetadresse. Suche nach einem Ort, einer Stadt oder einer PLZ, um deinen Standort festzulegen.",
+  "weather.searchTooShort": "Gib mindestens zwei Zeichen ein und wähle dann «Suchen».",
+  "scene.solid-white": "Weiss",
+  "wallpaper.colourHint": "Auf/Ab: Regler wählen. Links/Rechts: anpassen. Gedrückt halten für schnelleres Anpassen. «Übernehmen» speichert deine Farbe.",
+  "inputs.ipProbeHint": "Aktiviere «IP-Fernbedienung» in den {{samsung}}-Einstellungen. Wähle den fehlenden {{hdmi}}-Eingang in {{samsung}} Home und kehre dann hierher zurück.",
+  "inputs.ipProbe.waiting": "Aktiver Eingang wird geprüft. Wähle «Zulassen», falls {{samsung}} nach einer Kopplung fragt."
+}
