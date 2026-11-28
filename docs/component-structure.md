@@ -81,8 +81,8 @@ contracts. Navigation replaces position objects and app order arrays when they c
 Private geometry buffers and DOM ref registries remain local to navigation.
 
 `shared/homeLayout.ts` defines layout IDs, settings choices, section order, app
-arrangement, vertical scroll mode and whether the layout looks up backdrops for
-Continue Watching. Home rendering and remote navigation
+arrangement, vertical scroll mode, whether its rows sit at the bottom of Home and
+whether it looks up backdrops for Continue Watching. Home rendering and remote navigation
 read the same ordered groups, including sections below the first screen.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.

@@ -7,6 +7,7 @@ export interface HomeLayoutDefinition {
   readonly appArrangement: HomeAppArrangement | "preference";
   readonly backdropLookup: boolean;
   readonly belowFold: readonly HomeSection[];
+  readonly bottomAligned: boolean;
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
   readonly main: readonly HomeSection[];
@@ -18,6 +19,7 @@ const homeLayouts = {
     appArrangement: "preference",
     backdropLookup: false,
     belowFold: [],
+    bottomAligned: false,
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
     main: ["apps", "continueWatching", "inputs"],
@@ -27,6 +29,7 @@ const homeLayouts = {
     appArrangement: "scroll",
     backdropLookup: true,
     belowFold: ["apps", "inputs"],
+    bottomAligned: false,
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],

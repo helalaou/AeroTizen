@@ -46,6 +46,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     !showContinueWatching &&
     visibleHome.length > 0 &&
     (usesHomeAppRail(settings) || visibleHome.length <= settings.homeCardColumns);
+  const bottomDocked = definition.bottomAligned && onHome && !showContinueWatching;
   const atAppsEnd = page === "apps" && scroll === appsEndOffset;
   useLayoutEffect(() => {
     const viewport = env.viewport.current;
@@ -142,10 +143,17 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               data-home-content
               data-page={page}
               data-docked={dockInputs ? "true" : "false"}
+              data-fill={bottomDocked ? "true" : "false"}
               ref={env.rows}
               style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
             >
-              <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
+              <div
+                class={styles.page}
+                data-home-page
+                data-page={page}
+                data-docked={dockInputs ? "true" : "false"}
+                data-bottom={bottomDocked ? "true" : "false"}
+              >
                 <Sections definition={definition} sections={homeSections} />
                 <AppGrid
                   env={env}
