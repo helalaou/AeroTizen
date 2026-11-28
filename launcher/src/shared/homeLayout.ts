@@ -5,6 +5,7 @@ export type HomeAppArrangement = "grid" | "scroll";
 
 export interface HomeLayoutDefinition {
   readonly appArrangement: HomeAppArrangement | "preference";
+  readonly backdropLookup: boolean;
   readonly belowFold: readonly HomeSection[];
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
@@ -15,6 +16,7 @@ export interface HomeLayoutDefinition {
 const homeLayouts = {
   standard: {
     appArrangement: "preference",
+    backdropLookup: false,
     belowFold: [],
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
@@ -23,6 +25,7 @@ const homeLayouts = {
   },
   cinema: {
     appArrangement: "scroll",
+    backdropLookup: true,
     belowFold: ["apps", "inputs"],
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
