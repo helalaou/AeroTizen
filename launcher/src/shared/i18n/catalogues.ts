@@ -1,6 +1,7 @@
 import ar from "./ar.json";
 import en from "./en.json";
 import fr from "./fr.json";
+import gsw from "./gsw.json";
 import it from "./it.json";
 import ptBR from "./pt-BR.json";
 import ru from "./ru.json";
@@ -10,6 +11,7 @@ export type MessageKey = keyof typeof en;
 const arabic = { name: "العربية", messages: ar, direction: "rtl" as const };
 const english = { name: "English", messages: en };
 const french = { name: "Français", messages: fr };
+const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const italian = { name: "Italiano", messages: it };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
 const russian = { name: "Русский", messages: ru };
@@ -20,6 +22,7 @@ export const catalogues: Readonly<
   ar: arabic,
   en: english,
   fr: french,
+  gsw: swissGerman,
   it: italian,
   "pt-BR": brazilianPortuguese,
   ru: russian,
