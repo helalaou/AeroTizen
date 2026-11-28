@@ -11,7 +11,7 @@
 
 .home {
   width: var(--app-card-size);
-  height: var(--app-card-size);
+  height: calc(var(--app-card-size) * var(--app-card-ratio, 1));
   --selection-offset: var(--home-card-selection-offset, 12px);
 
   border-radius: var(--home-card-radius, 10px);

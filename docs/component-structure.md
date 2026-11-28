@@ -59,7 +59,9 @@ The wallpaper speed slider has an inline layout; picker sliders keep their label
 `shared/components/AppCard` owns the app/Fireplace frame, artwork lifetime and optional
 selection badge. Its Home variant keeps launchable apps at full brightness; Settings
 favourite/source variants retain selection dimming and disabled states. `HomeAppCard`
-supplies Home focus, movement and reorder controls. The Home `AppCard`, `FireplaceCard`,
+supplies Home focus, movement and reorder controls. A layout can make the Home tile
+shorter than it is wide with `--app-card-ratio`, its height as a share of its width (1
+by default, so tiles stay square). The Home `AppCard`, `FireplaceCard`,
 `AppOption` and `FireplaceOption` wrappers provide screen data and activation. All apps
 shows Home membership with a check and accessible description; Home hides that check.
 Settings toggles selection on OK and has no hold menu. `SelectionIndicator` lives in
