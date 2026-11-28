@@ -9,6 +9,7 @@ import type {
 } from "../contracts/continueWatching";
 import type { ClockService, ContinueItem, ContinueSource } from "../contracts/launcher";
 import type { SettingsStore } from "../contracts/preferences";
+import { getHomeLayout } from "../shared/homeLayout";
 import { createStore } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
 import { snapshotList } from "../shared/state/snapshotList";
@@ -294,7 +295,10 @@ export const createContinueWatchingService = ({
     const update = () => {
       const active = items.find((entry) => entry === item);
       const preferences = settings.getSnapshot();
-      const enabled = kind === "backdrop" ? preferences.homeLayout === "cinema" : preferences.continueWatchingCoverArt;
+      const enabled =
+        kind === "backdrop"
+          ? getHomeLayout(preferences.homeLayout).backdropLookup
+          : preferences.continueWatchingCoverArt;
       if (!disposed && active && enabled && !platform.isHidden()) {
         return watch(active, show);
       }

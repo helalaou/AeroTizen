@@ -24,7 +24,7 @@ const card = (id, timestamp = 1000, extra = {}) => ({
   episode: 1,
   ...extra,
 });
-function harness(providers) {
+function harness(providers, artwork) {
   const appListeners = [],
     clockListeners = [],
     requests = [],
@@ -120,6 +120,7 @@ function harness(providers) {
     elapsed: () => elapsed,
     now: () => now,
     settings: A.settings,
+    artwork,
     providers: providers || [
       createSamsungContinueWatchingProvider({
         catalog: A.catalog,
@@ -264,6 +265,30 @@ test("only a source with separate artwork supplies a Cinema backdrop", () => {
 
   const [stremioItem] = normalizeContinueItems({ ...source, supportsSeparateBackdrop: true }, records, 0);
   assert.equal(stremioItem.backdropImage, background);
+});
+test("the Cinemeta backdrop lookup runs only for a layout that asks for backdrops", () => {
+  let lookups = 0;
+  const artwork = {
+    cancel() {},
+    watch: () => {
+      lookups += 1;
+      return () => {};
+    },
+    watchPoster: () => () => {},
+  };
+  const h = harness(undefined, artwork);
+  h.cw.start();
+  h.enable();
+  h.respond(0, [card("one")]);
+  const [item] = h.cw.getSnapshot().items;
+  const lookupsFor = (homeLayout) => {
+    h.A.settings.update({ homeLayout });
+    const before = lookups;
+    h.cw.watchBackdrop(item, () => {})();
+    return lookups - before;
+  };
+  assert.equal(lookupsFor("standard"), 0);
+  assert.equal(lookupsFor("cinema"), 1);
 });
 test("empty feed retries are bounded; settled feeds do not poll; returning refreshes them", () => {
   const h = harness();
