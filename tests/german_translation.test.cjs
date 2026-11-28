@@ -27,7 +27,7 @@ test("German uses the shared catalogue, regional locale resolution and interpola
   assert.equal(translations.getSnapshot().t("common.settings"), "Settings");
 });
 
-test("Swiss TVs get Swiss Standard German built on the German catalogue", () => {
+test("Swiss TVs get the separate Swiss Standard German catalogue", () => {
   assert.equal(catalogues["de-CH"].name, "Deutsch (Schweiz)");
   for (const locale of ["de-CH", "de_CH", "de-ch"]) {
     assert.equal(resolveLanguage("auto", [locale]), "de-CH", locale);
@@ -35,8 +35,7 @@ test("Swiss TVs get Swiss Standard German built on the German catalogue", () => 
   const translations = createTranslations("de-CH");
   assert.equal(translations.getSnapshot().t("appearance.size"), "App-Grösse");
   assert.equal(translations.getSnapshot().t("continue.showHeading"), "Überschrift «Weiterschauen» anzeigen");
-  // Strings without spelling differences come straight from the German catalogue.
-  assert.equal(translations.getSnapshot().t("home.continueWatching"), catalogues.de.messages["home.continueWatching"]);
+  assert.equal(translations.getSnapshot().t("home.continueWatching"), "Weiterschauen");
 });
 
 test("German uses ß and „“ quotes, Swiss Standard German uses ss and «» quotes", () => {

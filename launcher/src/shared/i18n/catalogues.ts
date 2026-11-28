@@ -11,8 +11,7 @@ export type MessageKey = keyof typeof en;
 
 const arabic = { name: "العربية", messages: ar, direction: "rtl" as const };
 const german = { name: "Deutsch", messages: de };
-// Swiss Standard German only overrides the strings that differ from German (ss instead of ß, «» quotes).
-const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: { ...de, ...deCH } };
+const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: deCH };
 const english = { name: "English", messages: en };
 const french = { name: "Français", messages: fr };
 const italian = { name: "Italiano", messages: it };
