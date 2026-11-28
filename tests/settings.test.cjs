@@ -171,6 +171,18 @@ test("the clock position persists and falls back to the default for unknown valu
   }
 });
 
+test("the artwork in the background is on by default, persists, and falls back for unknown values", () => {
+  const key = "aerotizen.settings.v1";
+  const { settings, store } = loadSettings({});
+  assert.equal(settings.getSnapshot().continueWatchingBackdrop, true);
+  settings.update({ continueWatchingBackdrop: false });
+  assert.equal(loadSettings(store).settings.getSnapshot().continueWatchingBackdrop, false);
+  for (const continueWatchingBackdrop of [null, "no", 0]) {
+    const saved = { [key]: JSON.stringify({ continueWatchingBackdrop }) };
+    assert.equal(loadSettings(saved).settings.getSnapshot().continueWatchingBackdrop, true);
+  }
+});
+
 test("save writes only known settings under the current key", () => {
   const { settings, store } = loadSettings({});
   settings.update({ background: "snow" });

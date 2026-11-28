@@ -15,6 +15,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `AppCard`, `FireplaceCard`                                           | Launchable Home app and fireplace presentation                                  | Existing app commands through `HomeControl`                                  |
 | `ContinueWatchingRow`, `ContinueWatchingCard`                        | Feed section and item presentation                                              | Immutable feed items; live launch records stay in the service                |
 | `ContinueWatchingSourceBadge`                                      | Shared source badge for the card corner and the Cinema details                  | Feed source identity and shared app artwork                                  |
+| `ProgrammeStage`, `ProgrammeBackdrop`                                | Show the focused programme as a picture panel or as the Home backdrop           | Focused card from Home state; backdrop through the Continue Watching service |
 | `HorizontalScroller`                                                 | Shared clipping, track movement and offset limits for horizontal app/feed rows  | Each row owns its offset; the Home controller reveals the selected card      |
 | `InputDock`, `InputCard`                                             | Input collection and one input's label, artwork and connection state            | Existing input service capabilities and commands                             |
 | `shared/components/AppFallback`                                      | Shared app-name placeholder for Home and Settings                               | App presentation, image lifetime and visibility                              |
@@ -82,7 +83,8 @@ Private geometry buffers and DOM ref registries remain local to navigation.
 
 `shared/homeLayout.ts` defines layout IDs, settings choices, section order, app
 arrangement, vertical scroll mode, whether its rows sit at the bottom of Home and
-whether it looks up backdrops for Continue Watching. Home rendering and remote navigation
+whether it looks up backdrops for Continue Watching and offers the artwork-in-background
+setting. Home rendering and remote navigation
 read the same ordered groups, including sections below the first screen.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.

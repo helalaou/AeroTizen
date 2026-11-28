@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-preact";
-import { useLayoutEffect } from "preact/hooks";
+import { useCallback, useLayoutEffect, useState } from "preact/hooks";
 
 import { getHomeLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
@@ -30,6 +30,14 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const draft = useStoreSelector(env.state, (state) => state.draft);
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
+  const [backdropVisible, setBackdropVisible] = useState(false);
+  const showBackdrop = useCallback(
+    (visible: boolean) => {
+      setBackdropVisible(visible);
+      onBackdropVisibilityChange(visible);
+    },
+    [onBackdropVisibilityChange],
+  );
   const definition = getHomeLayout(settings.homeLayout);
   const { ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
@@ -116,11 +124,12 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
       class={onHome && rootClass ? styles.home + " " + rootClass : styles.home}
       data-home
       data-layout={settings.homeLayout}
+      data-backdrop={backdropVisible ? "true" : "false"}
       data-scroll-mode={scrollMode}
       data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
     >
       {ProgrammeFeature && showContinueWatching && (
-        <ProgrammeFeature env={env} items={items} onBackdropVisibilityChange={onBackdropVisibilityChange} />
+        <ProgrammeFeature env={env} items={items} onBackdropVisibilityChange={showBackdrop} />
       )}
       <HomeHeader env={env} />
       <div
