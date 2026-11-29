@@ -91,6 +91,9 @@ including sections below the first screen. A layout with separate screens
 returns to the Continue Watching card that was left.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.
+`InputCard` owns the shapes a layout can ask for with `variant`: `pill` and `inline`. `ContinueWatchingCard` takes
+`details`: `below` the artwork, `overlay` on it, or `bare` (the picture alone, with its progress, at the size the layout
+gives the card). Each shape lives in the card's own CSS.
 
 A layout that places its items on the screen rather than in rows supplies a `Page`
 instead of `Sections`. Home gives it the apps, inputs, Continue Watching items and

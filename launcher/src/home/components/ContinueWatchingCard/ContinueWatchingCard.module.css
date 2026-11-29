@@ -67,6 +67,37 @@
   &[data-details="overlay"]::after {
     display: none;
   }
+
+  &[data-details="bare"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+
+    &::after {
+      display: none;
+    }
+
+    .image {
+      object-fit: cover;
+    }
+
+    .progress {
+      position: absolute;
+      right: 20px;
+      bottom: 8px;
+      left: 20px;
+      overflow: hidden;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .progress[data-empty="true"] {
+      visibility: hidden;
+    }
+  }
 }
 
 .overlay {

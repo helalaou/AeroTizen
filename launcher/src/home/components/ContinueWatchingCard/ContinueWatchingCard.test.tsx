@@ -22,7 +22,7 @@ const item: ContinueItem = {
   playback: 0.001,
 };
 
-test.each(["below", "overlay"] as const)(
+test.each(["below", "overlay", "bare"] as const)(
   "prefers the thumbnail and falls back to series artwork with details=%s",
   (details) => {
     renderWithEnglish(<ContinueWatchingCard env={createCardEnvironment()} item={item} details={details} />);
@@ -80,4 +80,20 @@ test("overlay details put the title and the progress on the picture, and only th
   rerender(<ContinueWatchingCard details="overlay" env={env} item={item} />);
   expect(part("title")?.textContent).toBe(programme);
   expect(part("progress-fill")).toBeNull();
+});
+
+test("bare details keep the picture and its progress only", () => {
+  const env = createCardEnvironment();
+  const inProgress = { ...item, playback: 150 };
+  const { rerender } = renderWithEnglish(<ContinueWatchingCard details="bare" env={env} item={inProgress} />);
+  const card = screen.getByRole("button", { name: /Stremio programme.*S2 E9.*Stremio/ });
+  const part = (name: string) => card.querySelector<HTMLElement>(`[data-continue-part=${name}]`);
+  expect(part("image")).not.toBeNull();
+  expect(part("progress-fill")?.style.width).toBe("50%");
+  expect(part("title")).toBeNull();
+  expect(part("label")).toBeNull();
+  expect(part("source-badge")).toBeNull();
+
+  rerender(<ContinueWatchingCard details="bare" env={env} item={item} />);
+  expect(part("progress")?.getAttribute("data-empty")).toBe("true");
 });
