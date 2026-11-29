@@ -92,6 +92,16 @@ returns to the Continue Watching card that was left.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.
 
+A layout that places its items on the screen rather than in rows supplies a `Page`
+instead of `Sections`. Home gives it the apps, inputs, Continue Watching items and
+settings, and the page fills the height under the header. Its registry entry sets
+`navigation: "nearest"`, so an arrow moves to the nearest item in that direction
+(`home/state/layoutNavigation.ts`). The page marks each block of items with
+`data-layout-block`; blocks whose heights overlap form a band, and Left and Right stay
+in their band. `appsBesideInputs` makes the first row of apps and the inputs one band
+for navigation. `rememberMoves` sends the opposite Up or Down arrow back along the
+last moves, up to eight, and repeating a move just undone goes forward again.
+
 ## Preference ownership
 
 `services/createSettingsService.ts` owns preferences, immutable snapshots and persistence.
