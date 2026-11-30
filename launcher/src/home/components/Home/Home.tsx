@@ -31,7 +31,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
   const definition = getHomeLayout(settings.homeLayout);
-  const { ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
+  const { ProgrammeFeature, Sections, programmeCardDetails, rootClass } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
@@ -97,7 +97,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
           env={env}
           items={items}
           coverArt={settings.continueWatchingCoverArt}
-          showDetails={showProgrammeDetails}
+          details={programmeCardDetails}
           showHeading={settings.showContinueWatchingHeading}
           visible={showContinueWatching}
         />

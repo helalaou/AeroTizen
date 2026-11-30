@@ -77,8 +77,9 @@ Watching above a horizontally scrolling app row that uses your app size. Scroll
 down from apps to reach configured inputs. The Standard layout is the default.
 Cinema keeps your Standard arrangement preference for when you switch back.
 
-When a Continue Watching card is in focus, Cinema centres its title and source
-vertically between the header controls and the row. The backdrop fades into black
+Each Continue Watching card shows its title and a progress bar over the artwork. With
+Cover art on, the cards keep only the progress bar. When a card is in focus, Cinema
+centres its title and source vertically between the header controls and the row. The backdrop fades into black
 and the saved wallpaper returns when focus moves away from the card. Cinema can
 use a separate series backdrop while keeping the app or episode image on the card.
 

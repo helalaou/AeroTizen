@@ -131,8 +131,11 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
   await test.step("Show focused programme details and fade between Cinemeta backdrops", async () => {
     await page.keyboard.press("ArrowDown");
     await expect(programmes.first()).toBeFocused();
-    await expect(programmes.first()).toHaveText("");
-    await expect(programmes.first()).toHaveAccessibleName(/Stranger Things/);
+    await expect(programmes.first().locator('[data-continue-part="title"]')).toHaveText("Stranger Things");
+    await expect(programmes.first().locator('[data-continue-part="progress-fill"]')).toBeVisible();
+    await expect(programmes.nth(1).locator('[data-continue-part="title"]')).toHaveText("Road House");
+    await expect(programmes.nth(1).locator('[data-continue-part="progress-fill"]')).toHaveCount(0);
+    await expect(programmes.first()).toHaveAccessibleName(/Stranger Things.*S1 E3/);
     await expect(title).toHaveText("Stranger Things");
     await expect(sourceBadge).toHaveText("Netflix");
     await expect(feature).toContainText("S1 E3");
@@ -215,6 +218,8 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       "src",
       STRANGER_THINGS.poster,
     );
+    await expect(programmes.first().locator('[data-continue-part="title"]')).toHaveCount(0);
+    await expect(programmes.first().locator('[data-continue-part="progress-fill"]')).toBeVisible();
     await expectCentredDetails();
 
     await page.evaluate(() => AeroTizen.settings.update({ clockLayout: "custom", aeroClockStyle: "bold" }));

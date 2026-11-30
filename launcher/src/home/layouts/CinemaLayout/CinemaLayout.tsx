@@ -18,6 +18,6 @@ const CinemaSections = ({ definition, sections }: HomeLayoutSectionsProps) => (
 export const cinemaLayout: HomeLayoutView = {
   ProgrammeFeature: CinemaFeature,
   Sections: CinemaSections,
+  programmeCardDetails: "overlay",
   rootClass: styles.home,
-  showProgrammeDetails: false,
 };
