@@ -3,6 +3,7 @@ import de from "./de.json";
 import deCH from "./de-CH.json";
 import en from "./en.json";
 import fr from "./fr.json";
+import gsw from "./gsw.json";
 import it from "./it.json";
 import ptBR from "./pt-BR.json";
 import ru from "./ru.json";
@@ -14,6 +15,7 @@ const german = { name: "Deutsch", messages: de };
 const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: deCH };
 const english = { name: "English", messages: en };
 const french = { name: "Français", messages: fr };
+const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const italian = { name: "Italiano", messages: it };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
 const russian = { name: "Русский", messages: ru };
@@ -26,6 +28,7 @@ export const catalogues: Readonly<
   "de-CH": swissStandardGerman,
   en: english,
   fr: french,
+  gsw: swissGerman,
   it: italian,
   "pt-BR": brazilianPortuguese,
   ru: russian,
