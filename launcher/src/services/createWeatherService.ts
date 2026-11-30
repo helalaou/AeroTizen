@@ -6,9 +6,11 @@ import { equalRecord } from "../shared/state/equalRecord";
 import type { CachedWeather } from "./weather/readings";
 import {
   cachedWeather,
+  currentSolarDay,
   finiteNumber,
   locationCoordinates,
   MAX_AGE_MS,
+  nextSunEvent,
   parseSolar,
   record,
   solarPhase,
@@ -16,6 +18,8 @@ import {
 } from "./weather/readings";
 
 const CACHE_KEY = "aerotizen.weather.v2";
+const FORECAST_FIELDS =
+  "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min";
 const REFRESH_INTERVAL_MS = 20 * 60 * 1000;
 
 interface WeatherOptions {
@@ -79,12 +83,23 @@ export const createWeatherService = ({
   const getSnapshot = (): WeatherSnapshot => {
     const opt = options();
     const current = validReading(opt);
-    let temperature = current?.temp ?? null;
-    if (current && current.unit !== opt.unit && temperature !== null) {
-      temperature = opt.unit === "F" ? (temperature * 9) / 5 + 32 : ((temperature - 32) * 5) / 9;
-    }
+    const inUnit = (value: number | undefined) => {
+      if (value === undefined || !current) {
+        return null;
+      }
+      if (current.unit === opt.unit) {
+        return value;
+      }
+      return opt.unit === "F" ? (value * 9) / 5 + 32 : ((value - 32) * 5) / 9;
+    };
+    const day = currentSolarDay(current, now());
+    const sun = nextSunEvent(current, now());
     const next = {
-      temperature,
+      temperature: inUnit(current?.temp),
+      high: inUnit(day?.high),
+      low: inUnit(day?.low),
+      nextSun: sun?.kind ?? null,
+      nextSunAt: sun?.at ?? null,
       city: current?.city ?? "",
       timeZone: current?.zone ?? "",
       code: current?.code ?? null,
@@ -173,7 +188,8 @@ export const createWeatherService = ({
         coordinates.latitude +
         "&longitude=" +
         coordinates.longitude +
-        "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=UTC&forecast_days=2" +
+        FORECAST_FIELDS +
+        "&timezone=auto&timeformat=unixtime&forecast_days=2" +
         (opt.unit === "F" ? "&temperature_unit=fahrenheit" : "");
       requestJSON(
         url,

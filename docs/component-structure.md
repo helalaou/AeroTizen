@@ -10,7 +10,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `backgrounds/BackgroundLayer`                                        | Render the fixed wallpaper container and its visibility                         | Background snapshots; document background and shared text contrast hooks     |
 | `home/components/Home`                                               | Compose the screen and refresh focus when its inventory or layout changes       | Shared settings/inventory and Home controller                                |
 | `HomeHeader`                                                         | Shortcuts, page tabs and status placement                                       | Home navigation and shared status stores                                     |
-| `HomeGreeting`                                                       | Time-of-day greeting on the Cinema home screen                                  | Status clock, weather time zone and the translated greetings                 |
+| `HomeGreeting`                                                       | Greeting, day's weather and next sunrise or sunset on the Cinema home screen    | Status clock and weather, the clock formatter and translated text            |
 | `HeaderFocusIndicator`                                               | Measure a registered shortcut/tab and render its focus position                 | Explicit `shortcuts` or `tabs` group                                         |
 | `AppGrid`                                                            | Render one keyed page of apps, preserving artwork while another page is active  | Ordered IDs, app records, layout settings and visibility                     |
 | `AppCard`, `FireplaceCard`                                           | Launchable Home app and fireplace presentation                                  | Existing app commands through `HomeControl`                                  |
@@ -491,7 +491,7 @@ keys and values also remain compatible.
 | `backgrounds/BackgroundLayer/BackgroundLayer.module.css`                                         | Fixed wallpaper container geometry                                            |
 | `home/components/Home/Home.module.css`                                                           | Home viewport, fades, page reveals, section spacing and content clearance     |
 | `home/components/HomeHeader/HomeHeader.module.css`                                               | Header layout, shortcuts, tabs, clock position and expanded clock clearance   |
-| `home/components/HomeGreeting/HomeGreeting.module.css`                                           | Greeting type and its share of the free space                                 |
+| `home/components/HomeGreeting/HomeGreeting.module.css`                                           | Greeting and weather lines and their share of the free space                  |
 | `home/components/HeaderFocusIndicator/HeaderFocusIndicator.module.css`                           | Measured shortcut/tab focus plates and shared motion durations                |
 | `status/Clock/Clock.module.css`                                                                  | Compact, vertical, horizontal, minimal and bold time/date layouts             |
 | `status/HeaderStatus/HeaderStatus.module.css`                                                    | Compact/expanded status placement                                             |

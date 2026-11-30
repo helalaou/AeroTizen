@@ -76,7 +76,8 @@ Select **Settings → Appearance → Launcher layout → Cinema** for a Home of 
 screens. The first holds Continue Watching at the bottom. Press **Down** to turn
 to the second: the saved wallpaper returns with a greeting for the time of day, a
 horizontally scrolling row of apps at your app size, and the configured inputs
-below them. Press **Up** to go back to the card you left. When Continue Watching
+below them. When the weather is shown, the greeting adds the day's weather with its
+low and high, and the time of the next sunrise or sunset in your time format. Press **Up** to go back to the card you left. When Continue Watching
 is off or has nothing to show, Cinema opens on the second screen. The Standard
 layout is the default. Cinema keeps your Standard arrangement preference for when
 you switch back.
