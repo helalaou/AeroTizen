@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import type { ContinueItem } from "../../../contracts/launcher";
 import { cardArtwork } from "../../../shared/continueWatchingArtwork";
+import { getContinueProgress } from "../../../shared/continueWatchingProgress";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import text from "../../../shared/styles/text.module.css";
 import type { HomeEnvironment } from "../../types";
@@ -11,8 +12,6 @@ import { HomeControl } from "../HomeControl/HomeControl";
 
 import styles from "./ContinueWatchingCard.module.css";
 import { observeArtworkVisibility } from "./observeArtworkVisibility";
-
-const MIN_PLAYBACK_SECONDS = 1;
 
 export type ContinueCardDetails = "below" | "overlay";
 
@@ -79,10 +78,7 @@ export const ContinueWatchingCard = memo(
     const source = [useArtwork(thumbnail), useArtwork(background), useArtwork(sourcePoster)].find(({ src }) => src);
     const artwork = cover.src ? cover : source;
     const awaitingPoster = watchPoster && !poster;
-    const progress =
-      item.duration > 0 && item.playback >= MIN_PLAYBACK_SECONDS
-        ? Math.min(100, (item.playback / item.duration) * 100)
-        : 0;
+    const progress = getContinueProgress(item);
     return (
       <HomeControl
         env={env}

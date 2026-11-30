@@ -79,8 +79,8 @@ Cinema keeps your Standard arrangement preference for when you switch back.
 
 Each Continue Watching card shows its title and a progress bar over the artwork. With
 Cover art on, the cards keep only the progress bar. When a card is in focus, Cinema
-centres its title and source vertically between the header controls and the row. The backdrop fades into black
-and the saved wallpaper returns when focus moves away from the card. Cinema can
+centres its title, app name, episode and progress bar vertically between the header controls and the row. The
+backdrop fades into black and the saved wallpaper returns when focus moves away from the card. Cinema can
 use a separate series backdrop while keeping the app or episode image on the card.
 
 ### Cinema backdrops

@@ -34,7 +34,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
   const header = page.locator("[data-home-header]");
   const feature = page.locator("[data-cinema-feature]");
   const title = feature.locator("h1");
-  const sourceBadge = feature.locator('[data-continue-part="source-badge"]');
+  const sourceName = feature.locator('[data-continue-part="source-name"]');
   const backdrop = page.locator('[data-cinema-backdrop][data-visible="true"]');
   const backing = page.locator("[data-cinema-backing]");
   const wallpaper = page.locator("[data-background-blob]").first();
@@ -137,8 +137,9 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await expect(programmes.nth(1).locator('[data-continue-part="progress-fill"]')).toHaveCount(0);
     await expect(programmes.first()).toHaveAccessibleName(/Stranger Things.*S1 E3/);
     await expect(title).toHaveText("Stranger Things");
-    await expect(sourceBadge).toHaveText("Netflix");
+    await expect(sourceName).toHaveText("Netflix");
     await expect(feature).toContainText("S1 E3");
+    await expect(feature.locator('[data-continue-part="progress-fill"]')).toBeVisible();
     await expect
       .poll(() =>
         home.evaluate((node) => {

@@ -144,8 +144,7 @@ app and Continue Watching rows.
 
 `ContinueWatchingRow` owns its track spacing. `ContinueWatchingCard` owns focus,
 artwork, titles and progress, below the artwork in Standard and over it in Cinema.
-`ContinueWatchingSourceBadge` serves the card corner and
-the Cinema details. Episode titles combine a local display
+`ContinueWatchingSourceBadge` serves the card corner. Episode titles combine a local display
 modifier with the shared `truncate` utility; other titles keep their two-line clamp.
 Tests use `#continue-items > [data-key]`, `data-focused` and `data-continue-part`
 hooks. Keep card focus paint and motion with the card, rather than in `base.css`.

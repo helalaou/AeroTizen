@@ -73,14 +73,41 @@
   line-height: 1.04;
 }
 
-.source {
+.meta {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  width: var(--cinema-programme-width, 400px);
   margin-top: 12px;
   font-size: 26px;
   line-height: 1.25;
 }
 
 .episode {
-  -webkit-margin-start: 14px;
+  flex: 0 0 auto;
+  -webkit-margin-end: 16px;
+}
+
+.sourceName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-align="bar-end"] {
+    -webkit-margin-start: auto;
+  }
+}
+
+.progress {
+  width: var(--cinema-programme-width, 400px);
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--continue-progress-track);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--focus);
 }
