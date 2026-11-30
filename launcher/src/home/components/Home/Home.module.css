@@ -101,7 +101,8 @@
   transition: transform var(--motion-duration-viewport) cubic-bezier(0.2, 0.72, 0.25, 1);
 
   &[data-page="apps"],
-  &[data-docked="true"] {
+  &[data-docked="true"],
+  &[data-fill="true"] {
     height: 100%;
   }
 }
@@ -117,6 +118,10 @@
 
   &[data-page="apps"] {
     animation: appsReveal var(--motion-duration-page) ease-out both;
+  }
+
+  &[data-fill="true"] {
+    height: 100%;
   }
 
   &[data-docked="true"] {
