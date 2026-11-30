@@ -4,6 +4,7 @@ import type { StatusStores } from "../../contracts/status";
 import { useStore } from "../../shared/hooks/useStore";
 import { isDateVisible } from "../../shared/time/clockVisibility";
 import { Clock } from "../Clock/Clock";
+import { getClockTimeZone } from "../hooks/clockTimeZone";
 import { useClock } from "../hooks/useClock";
 import { useWeather } from "../hooks/useWeather";
 import { WeatherStatus } from "../WeatherStatus/WeatherStatus";
@@ -21,7 +22,7 @@ export const HeaderStatus = ({
 }) => {
   const settings = useStore(store);
   const weather = useWeather(status.weather);
-  const value = useClock(status.time, clock, settings, settings.timeZone === "weather" ? weather.timeZone : "");
+  const value = useClock(status.time, clock, settings, getClockTimeZone(settings.timeZone, weather.timeZone));
   const layout = settings.clockLayout === "custom" ? settings.aeroClockStyle : "compact";
   return (
     <div class={styles.status} data-header-status data-expanded={layout !== "compact" ? "true" : "false"}>

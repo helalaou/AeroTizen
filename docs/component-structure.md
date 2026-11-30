@@ -10,6 +10,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `backgrounds/BackgroundLayer`                                        | Render the fixed wallpaper container and its visibility                         | Background snapshots; document background and shared text contrast hooks     |
 | `home/components/Home`                                               | Compose the screen and refresh focus when its inventory or layout changes       | Shared settings/inventory and Home controller                                |
 | `HomeHeader`                                                         | Shortcuts, page tabs and status placement                                       | Home navigation and shared status stores                                     |
+| `HomeGreeting`                                                       | Time-of-day greeting on the Cinema home screen                                  | Status clock, weather time zone and the translated greetings                 |
 | `HeaderFocusIndicator`                                               | Measure a registered shortcut/tab and render its focus position                 | Explicit `shortcuts` or `tabs` group                                         |
 | `AppGrid`                                                            | Render one keyed page of apps, preserving artwork while another page is active  | Ordered IDs, app records, layout settings and visibility                     |
 | `AppCard`, `FireplaceCard`                                           | Launchable Home app and fireplace presentation                                  | Existing app commands through `HomeControl`                                  |
@@ -81,9 +82,11 @@ contracts. Navigation replaces position objects and app order arrays when they c
 Private geometry buffers and DOM ref registries remain local to navigation.
 
 `shared/homeLayout.ts` defines layout IDs, settings choices, section order, app
-arrangement, vertical scroll mode and whether the layout looks up backdrops for
-Continue Watching. Home rendering and remote navigation
-read the same ordered groups, including sections below the first screen.
+arrangement, vertical scroll mode, whether its first screen and the sections below
+it are separate screens, and whether the layout looks up backdrops for Continue
+Watching. Home rendering and remote navigation read the same ordered groups,
+including sections below the first screen. A layout with separate screens
+returns to the Continue Watching card that was left.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.
 
@@ -488,6 +491,7 @@ keys and values also remain compatible.
 | `backgrounds/BackgroundLayer/BackgroundLayer.module.css`                                         | Fixed wallpaper container geometry                                            |
 | `home/components/Home/Home.module.css`                                                           | Home viewport, fades, page reveals, section spacing and content clearance     |
 | `home/components/HomeHeader/HomeHeader.module.css`                                               | Header layout, shortcuts, tabs, clock position and expanded clock clearance   |
+| `home/components/HomeGreeting/HomeGreeting.module.css`                                           | Greeting type and its share of the free space                                 |
 | `home/components/HeaderFocusIndicator/HeaderFocusIndicator.module.css`                           | Measured shortcut/tab focus plates and shared motion durations                |
 | `status/Clock/Clock.module.css`                                                                  | Compact, vertical, horizontal, minimal and bold time/date layouts             |
 | `status/HeaderStatus/HeaderStatus.module.css`                                                    | Compact/expanded status placement                                             |

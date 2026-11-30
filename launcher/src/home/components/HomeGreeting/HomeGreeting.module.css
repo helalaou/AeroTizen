@@ -1,0 +1,11 @@
+.greeting {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 58px;
+  font-weight: var(--home-section-heading-weight, 500);
+  line-height: 1.04;
+  color: var(--home-section-heading-text);
+  text-shadow: var(--home-section-heading-shadow);
+}

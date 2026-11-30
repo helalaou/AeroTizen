@@ -72,10 +72,14 @@ poster fills the full height of the original card.
 
 ## Cinema layout
 
-Select **Settings → Appearance → Launcher layout → Cinema** to put Continue
-Watching above a horizontally scrolling app row that uses your app size. Scroll
-down from apps to reach configured inputs. The Standard layout is the default.
-Cinema keeps your Standard arrangement preference for when you switch back.
+Select **Settings → Appearance → Launcher layout → Cinema** for a Home of two
+screens. The first holds Continue Watching at the bottom. Press **Down** to turn
+to the second: the saved wallpaper returns with a greeting for the time of day, a
+horizontally scrolling row of apps at your app size, and the configured inputs
+below them. Press **Up** to go back to the card you left. When Continue Watching
+is off or has nothing to show, Cinema opens on the second screen. The Standard
+layout is the default. Cinema keeps your Standard arrangement preference for when
+you switch back.
 
 Each Continue Watching card shows its title and a progress bar over the artwork. With
 Cover art on, the cards keep only the progress bar. When a card is in focus, Cinema
