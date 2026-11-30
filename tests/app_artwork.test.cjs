@@ -54,6 +54,23 @@ test("uncatalogued apps use TV-provided store IDs and only local Samsung files",
   assert.deepEqual(Array.from(A.artwork.sources({ id: "unknown.app", storeId: "../../bad", name: "Unknown app" })), []);
 });
 
+test("Amazon Luna, Workspace and Xbox prefer square Samsung artwork to their package icons", () => {
+  const { A } = runtime(true);
+  const apps = [
+    { id: "CmeyUlnhYY.LunaWebApp", name: "Amazon Luna", storeId: "3202203026819" },
+    { id: "WSRedi0001.WorkspaceRedi", name: "Workspace", storeId: "6261015084701" },
+    { id: "GHI3a0zMSx.XboxGamePass", name: "Xbox", storeId: "3202203026799" },
+  ];
+  for (const { id, name, storeId } of apps) {
+    const icon = `local/${id}.png`;
+    assert.deepEqual(Array.from(A.artwork.sources({ id, name, icon })), [
+      `/opt/share/webappservice/apps_icon/all/${storeId}/304x304.png`,
+      `/opt/share/webappservice/apps_icon/FirstScreen/${storeId}/250x250.png`,
+      icon,
+    ]);
+  }
+});
+
 test("a TV-provided store ID takes precedence over model-specific catalogue IDs", () => {
   const { A } = runtime(true);
   const fromCache = A.artwork.sources({

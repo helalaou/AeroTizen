@@ -14,6 +14,16 @@
       }
     },
     {
+      "key": "amazon-luna",
+      "name": "Amazon Luna",
+      "variants": [
+        {
+          "appId": "CmeyUlnhYY.LunaWebApp",
+          "storeId": "3202203026819"
+        }
+      ]
+    },
+    {
       "key": "apple-tv",
       "name": "Apple TV",
       "variants": [
@@ -285,6 +295,26 @@
       "legacy": {
         "artworkNames": ["u", "uktv play"]
       }
+    },
+    {
+      "key": "workspace",
+      "name": "Workspace",
+      "variants": [
+        {
+          "appId": "WSRedi0001.WorkspaceRedi",
+          "storeId": "6261015084701"
+        }
+      ]
+    },
+    {
+      "key": "xbox",
+      "name": "Xbox",
+      "variants": [
+        {
+          "appId": "GHI3a0zMSx.XboxGamePass",
+          "storeId": "3202203026799"
+        }
+      ]
     },
     {
       "key": "youtube",
