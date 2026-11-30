@@ -16,7 +16,6 @@
 
   [data-app-grid][data-page="home"] {
     --app-column-gap: var(--cinema-rail-gap);
-    --app-card-size: calc((var(--cinema-programme-width) - var(--app-column-gap)) / 2);
 
     margin: 0;
   }

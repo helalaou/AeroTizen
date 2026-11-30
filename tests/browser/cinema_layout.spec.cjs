@@ -117,18 +117,15 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await expect(page.locator("#home-tab")).toBeFocused();
     const firstCard = await programmes.first().boundingBox();
     expect(firstCard.width / firstCard.height).toBeCloseTo(16 / 9);
-    await expect
-      .poll(() =>
-        home.evaluate((node) => {
-          const card = node.querySelector("#continue-items > [data-key]").getBoundingClientRect();
-          const [first, second] = node.querySelectorAll("#grid > [data-id]");
-          return Math.max(
-            Math.abs(card.left - first.getBoundingClientRect().left),
-            Math.abs(card.right - second.getBoundingClientRect().right),
-          );
-        }),
-      )
-      .toBeLessThan(1);
+  });
+
+  await test.step("Size the apps from the app size setting", async () => {
+    const appWidth = () => apps.first().evaluate((node) => node.getBoundingClientRect().width);
+    const largeApps = await appWidth();
+    await page.evaluate(() => AeroTizen.settings.update({ homeCardColumns: 6 }));
+    await expect.poll(appWidth).toBeLessThan(largeApps);
+    await page.evaluate(() => AeroTizen.settings.update({ homeCardColumns: 4 }));
+    await expect.poll(appWidth).toBe(largeApps);
   });
 
   await test.step("Show focused programme details and fade between Cinemeta backdrops", async () => {
@@ -190,8 +187,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await expectDocked(focusedApp);
     expect((await programmes.first().boundingBox()).y).toBeLessThan(programmePosition.y);
     expect(await header.boundingBox()).toEqual(headerPosition);
-    await expect(apps.last()).toBeInViewport();
-    await expect(apps.last()).not.toBeInViewport({ ratio: 0.95 });
+    await expect(apps.last()).not.toBeInViewport();
     await expect(feature).toBeHidden();
     await expect(backing).toHaveCSS("opacity", "0");
     await expect(wallpaper).toHaveCSS("animation-play-state", "running");

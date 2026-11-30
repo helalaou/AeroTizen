@@ -73,9 +73,9 @@ poster fills the full height of the original card.
 ## Cinema layout
 
 Select **Settings → Appearance → Launcher layout → Cinema** to put Continue
-Watching above a fixed-size, horizontally scrolling app row. Scroll down from
-apps to reach configured inputs. The Standard layout is the default. Cinema
-keeps your Standard app size and arrangement preferences for when you switch back.
+Watching above a horizontally scrolling app row that uses your app size. Scroll
+down from apps to reach configured inputs. The Standard layout is the default.
+Cinema keeps your Standard arrangement preference for when you switch back.
 
 When a Continue Watching card is in focus, Cinema centres its title and source
 vertically between the header controls and the row. The backdrop fades into black
