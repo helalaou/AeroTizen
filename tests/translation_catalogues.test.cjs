@@ -66,7 +66,7 @@ test("fixed names work with caller values, language changes and the English fall
   assert.equal(translations.getSnapshot().t("common.samsungHome"), "واجهة Samsung الرئيسية");
   assert.equal(translations.getSnapshot().t("network.ethernet"), "إيثرنت");
 
-  translations.setLanguage("de");
+  translations.setLanguage("es");
   assert.equal(
     translations.getSnapshot().t("settings.about.installedVersion", { version }),
     `AeroTizen version: ${version}`,

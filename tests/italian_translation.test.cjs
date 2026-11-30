@@ -10,7 +10,7 @@ test("Italian uses the shared catalogue, locale resolution and interpolation", (
   assert.equal(resolveLanguage("auto", ["it-IT"]), "it");
   assert.equal(resolveLanguage("auto", ["it"]), "it");
   assert.equal(resolveLanguage("it", ["en-US"]), "it");
-  assert.equal(resolveLanguage("auto", ["de-DE"]), "en");
+  assert.equal(resolveLanguage("auto", ["es-ES"]), "en");
   assert.equal(resolveLanguage("ru", ["it-IT"]), "ru");
   const translations = createTranslations("it");
   assert.equal(
