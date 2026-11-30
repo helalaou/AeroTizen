@@ -24,6 +24,20 @@ Check your model in the [TV reports](tv-compatibility.md). Run `aerotizen --vers
 to identify your CLI. If you run from the extracted folder, use `./aerotizen` on
 macOS or Linux, or `.\aerotizen.exe` in PowerShell. Replace `TV_IP` with the TV address.
 
+### Network access
+
+If a firewall filters traffic between your computer and TV, allow these connections.
+
+- **Computer to TV, TCP 26101** for SDB.
+- **Computer to TV, TCP 8001** for Samsung's HTTP API. The first Home backup
+  needs live model metadata. If the API is unavailable later, Home commands can
+  use model and platform metadata from a valid original backup for that TV. The
+  CLI still checks device identity, firmware, CPU and native values over SDB.
+- **TV to computer, TCP callback** for Home commands that use the SDK transport,
+  including `home probe`. The computer's OS assigns the port when the command
+  runs. Restrict any temporary firewall exception to the TV and computer, and
+  remove it when you finish.
+
 ### Before first launch
 
 Before you open AeroTizen, save the original Home and startup settings:
@@ -134,11 +148,6 @@ or backing up this folder.
 The small persistent handoff state on the TV is still needed to keep the watcher
 disabled across restarts. It is separate from the PC's recovery backup. There is
 no app-private backup upload or download command in this flow.
-
-If Samsung's HTTP API on port 8001 is unavailable, Home commands can use model and
-platform metadata from a valid original backup for the connected TV. The CLI still
-checks the device identity, firmware, CPU and native values over SDB. The first
-backup needs live model metadata.
 
 ## Compatibility and testing on another TV
 
