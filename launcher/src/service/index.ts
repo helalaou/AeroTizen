@@ -489,9 +489,11 @@ function snapshot(cb: (value: AppSnapshot) => void): () => void {
   settle();
   return stop;
 }
-function standAside(result: AppSnapshot, knownApp?: string | null) {
+// With visibleOnly, an app that only started running does not count: Samsung Home starts apps
+// such as YouTube in the background when Home is pressed in another app.
+function standAside(result: AppSnapshot, knownApp?: string | null, visibleOnly = false) {
   let id = result.visible;
-  if (!id) {
+  if (!id && !visibleOnly) {
     for (const key in result.running) {
       if (key !== knownApp && result.running[key] && !state.running[key]) {
         id = key;
@@ -657,7 +659,7 @@ function recheck(candidate: LaunchCandidate, cb: () => void) {
             cancel(candidate, "app inventory unavailable");
             return;
           }
-          if (standAside(result, candidate.watched)) {
+          if (standAside(result, candidate.watched, true)) {
             return;
           }
           ready();
