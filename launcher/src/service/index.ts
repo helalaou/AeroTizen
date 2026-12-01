@@ -344,7 +344,16 @@ function get(path: string, cb: (value: ApiReply | null, unavailable: boolean) =>
     cb(value, unavailable);
   }
   try {
-    req = http.get({ host: LOOPBACK_HOST, port: SAMSUNG_API_PORT, path: path }, function (res) {
+    // A new connection per request: the TV closes the socket after each reply without sending
+    // "Connection: close", so a reused keep-alive socket fails with "socket hang up".
+    const options = {
+      host: LOOPBACK_HOST,
+      port: SAMSUNG_API_PORT,
+      path: path,
+      agent: false,
+      headers: { Connection: "close" },
+    };
+    req = http.get(options, function (res) {
       let body = "";
       res.on("data", function (chunk: string | Buffer) {
         body += chunk.toString();
