@@ -31,7 +31,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
   const definition = getHomeLayout(settings.homeLayout);
-  const { ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
+  const { ProgrammeFeature, Sections, programmeCardDetails, rootClass } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
@@ -97,7 +97,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
           env={env}
           items={items}
           coverArt={settings.continueWatchingCoverArt}
-          showDetails={showProgrammeDetails}
+          details={programmeCardDetails}
           showHeading={settings.showContinueWatchingHeading}
           visible={showContinueWatching}
         />
@@ -146,7 +146,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
-                <Sections definition={definition} sections={homeSections} />
+                <Sections definition={definition} env={env} sections={homeSections} />
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}

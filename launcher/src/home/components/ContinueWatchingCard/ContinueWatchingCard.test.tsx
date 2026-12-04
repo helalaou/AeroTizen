@@ -22,10 +22,10 @@ const item: ContinueItem = {
   playback: 0.001,
 };
 
-test.each([false, true])(
-  "prefers the thumbnail and falls back to series artwork with showDetails=%s",
-  (showDetails) => {
-    renderWithEnglish(<ContinueWatchingCard env={createCardEnvironment()} item={item} showDetails={showDetails} />);
+test.each(["below", "overlay"] as const)(
+  "prefers the thumbnail and falls back to series artwork with details=%s",
+  (details) => {
+    renderWithEnglish(<ContinueWatchingCard env={createCardEnvironment()} item={item} details={details} />);
     const card = screen.getByRole("button", { name: /Stremio programme.*Stremio/ });
     const image = () => card.querySelector<HTMLImageElement>("[data-continue-part=image]")!;
     expect(image().getAttribute("src")).toBe(item.thumbnailImage);
@@ -59,4 +59,25 @@ test("shows the thumbnail footer and hides it in cover art mode", () => {
   rerender(<ContinueWatchingCard env={env} item={inProgress} />);
   expect(screen.getByText(programme)).toBeTruthy();
   expect(progressFill()?.style.width).toBe("50%");
+});
+
+test("overlay details put the title and the progress on the picture, and only the progress in cover art mode", () => {
+  const env = createCardEnvironment();
+  const inProgress = { ...item, playback: 150 };
+  const { rerender } = renderWithEnglish(<ContinueWatchingCard details="overlay" env={env} item={inProgress} />);
+  const card = screen.getByRole("button", { name: /Stremio programme.*S2 E9.*Stremio/ });
+  const part = (name: string) => card.querySelector<HTMLElement>(`[data-continue-part=${name}]`);
+  expect(part("title")?.textContent).toBe(programme);
+  expect(part("progress-fill")?.style.width).toBe("50%");
+  expect(part("episode")).toBeNull();
+  expect(part("source-badge")).toBeNull();
+  expect(part("label")).toBeNull();
+
+  rerender(<ContinueWatchingCard coverArt details="overlay" env={env} item={inProgress} />);
+  expect(part("title")).toBeNull();
+  expect(part("progress-fill")?.style.width).toBe("50%");
+
+  rerender(<ContinueWatchingCard details="overlay" env={env} item={item} />);
+  expect(part("title")?.textContent).toBe(programme);
+  expect(part("progress-fill")).toBeNull();
 });

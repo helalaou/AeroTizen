@@ -7,6 +7,7 @@ import { ADD_APPS_KEY } from "../homeControls";
 import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types";
 
 import { revealHorizontalItem } from "./horizontalScroll";
+import { createProgrammeMemory } from "./programmeMemory";
 
 const HEADER_KEYS = ["gear", "samsung-home-shortcut", "home-tab", "apps-tab"] as const;
 const CLOCK_FIRST_HEADER_KEYS = ["home-tab", "apps-tab", "gear", "samsung-home-shortcut"] as const;
@@ -63,6 +64,14 @@ const getScrollOffset = ({
     return Math.max(0, top - origin - TOP_SCROLL_CLEARANCE);
   }
   return previous;
+};
+
+const getNativeScrollAnchor = (node: HTMLElement, viewport: HTMLElement) => {
+  const screen = node.closest("[data-home-screen]");
+  if (screen && Math.round(screen.getBoundingClientRect().height) <= viewport.clientHeight) {
+    return screen;
+  }
+  return node.closest("[data-home-scroll-anchor]");
 };
 
 const moveItem = (items: readonly string[], from: number, to: number, item: string) => {
@@ -142,6 +151,7 @@ export const createHomeController = (
   let enterDown = false;
   let started = false;
   let navigated = false;
+  const programmeMemory = createProgrammeMemory();
   const cancelPress = () => {
     if (timer !== undefined) {
       window.clearTimeout(timer);
@@ -234,6 +244,7 @@ export const createHomeController = (
     if (list[1]?.length) {
       started = true;
     }
+    programmeMemory.remember(selected);
     if (old !== selected) {
       cancelPress();
     }
@@ -259,8 +270,8 @@ export const createHomeController = (
     if (scrollMode === "native") {
       const viewport = env.viewport.current;
       if (viewport && !withinRow) {
-        const anchor = node.closest("[data-home-scroll-anchor]");
-        // Align the whole rail so focus scaling cannot move its resting position.
+        const anchor = getNativeScrollAnchor(node, viewport);
+        // Align the whole screen, or its rail when the screen is taller than the viewport, so focus scaling cannot move its resting position.
         const offset = anchor
           ? viewport.scrollTop + anchor.getBoundingClientRect().bottom - viewport.getBoundingClientRect().bottom
           : 0;
@@ -473,7 +484,11 @@ export const createHomeController = (
             nodes,
             getViewport: (key) => getScroller(key)?.viewport || null,
           });
-      select(all[target][Math.max(0, Math.min(all[target].length - 1, column))], horizontal);
+      const remembered =
+        !horizontal && getHomeLayout(settings.getSnapshot().homeLayout).screens
+          ? programmeMemory.recall(all[target])
+          : undefined;
+      select(remembered ?? all[target][Math.max(0, Math.min(all[target].length - 1, column))], horizontal);
     });
   const keyup = (code: number) => {
     if (code !== K.ENTER) {

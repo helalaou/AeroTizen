@@ -23,8 +23,11 @@ Weather requests remain enabled when the header weather widget is hidden but the
 wallpaper is enabled; disabling both consumers stops automatic weather requests.
 The usual approximate IP-location lookup is used only if no city is saved.
 
-Sunrise/sunset are requested with UTC timestamps and converted to epoch milliseconds,
-so the saved city's solar phase does not depend on the TV's timezone. Clear or
+Sunrise/sunset are requested as Unix timestamps and kept as epoch milliseconds,
+so the saved city's solar phase does not depend on the TV's timezone. The request
+uses the location's time zone for its days, so each day's low and high cover the
+local day. The Cinema home screen shows them with the time of the next sunrise or
+sunset. Clear or
 partly cloudy conditions use sunset from 45 minutes before sunset until 20 minutes
 after. Night takes precedence for all weather codes. When the cached reading lacks usable solar data for the current solar day,
 enabling wallpapers promptly requests a forecast through the existing weather
