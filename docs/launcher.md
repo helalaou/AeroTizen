@@ -92,4 +92,21 @@ and content ID for up to 30 days. A complete title search with no match uses the
 source app’s artwork for 24 hours before it can search again.
 
 YouTube and titles without a clear backdrop match use the source app's artwork.
-Separate backdrops are available in Cinema.
+Separate backdrops are available in Cinema and Lounge.
+
+## Lounge layout
+
+Select **Settings → Appearance → Launcher layout → Lounge** to see Continue
+Watching, your apps and your inputs one under the other. The first screen holds
+the programme in focus, the Continue Watching row and your apps, with the apps
+against the bottom of the screen. Scroll down from the apps to reach the inputs.
+Without Continue Watching, the apps and the inputs sit at the bottom of the
+screen. Lounge draws the apps in a scrolling row at your **App size**. Your
+Home app layout choice comes back when you switch to Standard.
+
+When a Continue Watching card is in focus, its title and details appear above
+the row. **Settings → Apps → Continue Watching → Artwork in the background**
+(on by default) puts the programme's picture behind the whole page, fading into
+black. Turned off, the picture stays in a panel above the row. The saved
+wallpaper returns when focus moves to the apps. Lounge looks up backdrops the
+same way as Cinema.

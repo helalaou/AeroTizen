@@ -103,6 +103,7 @@ export const normalizeSettings = (
         : defaults.timeFormat || locale.timeFormat(),
     continueWatching: boolean(data.continueWatching, defaults.continueWatching),
     continueWatchingApps: ids(data.continueWatchingApps, 100),
+    continueWatchingBackdrop: boolean(data.continueWatchingBackdrop, defaults.continueWatchingBackdrop),
     continueWatchingCoverArt: boolean(data.continueWatchingCoverArt, defaults.continueWatchingCoverArt),
     showContinueWatchingHeading: boolean(data.showContinueWatchingHeading, defaults.showContinueWatchingHeading),
     showInputsHeading: boolean(data.showInputsHeading, defaults.showInputsHeading),

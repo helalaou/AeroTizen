@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-preact";
-import { useLayoutEffect } from "preact/hooks";
+import { useCallback, useLayoutEffect, useState } from "preact/hooks";
 
 import { getHomeLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
@@ -30,6 +30,14 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const draft = useStoreSelector(env.state, (state) => state.draft);
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
+  const [backdropVisible, setBackdropVisible] = useState(false);
+  const showBackdrop = useCallback(
+    (visible: boolean) => {
+      setBackdropVisible(visible);
+      onBackdropVisibilityChange(visible);
+    },
+    [onBackdropVisibilityChange],
+  );
   const definition = getHomeLayout(settings.homeLayout);
   const { ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
@@ -46,6 +54,9 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     !showContinueWatching &&
     visibleHome.length > 0 &&
     (usesHomeAppRail(settings) || visibleHome.length <= settings.homeCardColumns);
+  const bottomAligned = definition.bottomAligned && onHome;
+  const bottomDocked = bottomAligned && !showContinueWatching;
+  const filled = bottomAligned && showContinueWatching;
   const atAppsEnd = page === "apps" && scroll === appsEndOffset;
   useLayoutEffect(() => {
     const viewport = env.viewport.current;
@@ -115,11 +126,12 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
       class={onHome && rootClass ? styles.home + " " + rootClass : styles.home}
       data-home
       data-layout={settings.homeLayout}
+      data-backdrop={backdropVisible ? "true" : "false"}
       data-scroll-mode={scrollMode}
       data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
     >
       {ProgrammeFeature && showContinueWatching && (
-        <ProgrammeFeature env={env} items={items} onBackdropVisibilityChange={onBackdropVisibilityChange} />
+        <ProgrammeFeature env={env} items={items} onBackdropVisibilityChange={showBackdrop} />
       )}
       <HomeHeader env={env} />
       <div
@@ -142,11 +154,24 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               data-home-content
               data-page={page}
               data-docked={dockInputs ? "true" : "false"}
+              data-fill={bottomDocked || filled ? "true" : "false"}
               ref={env.rows}
               style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
             >
-              <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
-                <Sections definition={definition} sections={homeSections} />
+              <div
+                class={styles.page}
+                data-home-page
+                data-page={page}
+                data-docked={dockInputs ? "true" : "false"}
+                data-fill={filled ? "true" : "false"}
+                data-bottom={bottomDocked ? "true" : "false"}
+              >
+                <Sections
+                  definition={definition}
+                  env={env}
+                  items={showContinueWatching ? items : []}
+                  sections={homeSections}
+                />
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}

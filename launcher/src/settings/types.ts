@@ -72,6 +72,7 @@ export interface SettingsActions {
   setClockLayout(layout: "classic" | SettingsValues["aeroClockStyle"]): void;
   setClockPosition(position: SettingsValues["clockPosition"]): void;
   setContinueWatching(enabled: boolean): void;
+  setContinueWatchingBackdrop(enabled: boolean): void;
   setContinueWatchingCoverArt(enabled: boolean): void;
   setContinueWatchingHeadingVisible(visible: boolean): void;
   setDateFormat(format: DateFormat): void;

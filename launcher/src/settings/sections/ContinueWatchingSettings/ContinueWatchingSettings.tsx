@@ -1,4 +1,5 @@
 import type { ContinueSource } from "../../../contracts/launcher";
+import { getHomeLayout } from "../../../shared/homeLayout";
 import type { MessageKey } from "../../../shared/i18n/catalogues";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
@@ -46,6 +47,16 @@ export const ContinueWatchingSettings = ({ settings, actions, sources, message, 
               onChange={actions.setContinueWatchingCoverArt}
             />
           </SettingsField>
+          {getHomeLayout(settings.homeLayout).pictureInBackground && (
+            <SettingsField title={t("continue.backdrop")} description={t("continue.backdropHint")}>
+              <SettingsToggle
+                focusKey="continue-watching-backdrop"
+                label={t("continue.backdrop")}
+                checked={settings.continueWatchingBackdrop}
+                onChange={actions.setContinueWatchingBackdrop}
+              />
+            </SettingsField>
+          )}
           {sources.length > 0 && <SettingsHint class={styles.hint}>{t("continue.chooseApps")}</SettingsHint>}
           {message && (
             <SettingsHint class={styles.hint} role="status">
