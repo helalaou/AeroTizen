@@ -71,6 +71,16 @@ test("each store identity pair resolves directly without matching the display na
   }
 });
 
+// Seen on a 2025 Frame (Tizen 10): Jellyfin is installed as rTn6ClEurC.Jellyfin and reports itself
+// visible only under its store ID.
+test("a display name finds the store ID of a package installed under another app ID", () => {
+  const { A } = runtime();
+  assert.equal(A.catalog.storeId("rTn6ClEurC.Jellyfin"), null);
+  assert.equal(A.catalog.storeIdByName("Jellyfin"), "3202007021208");
+  assert.equal(A.catalog.storeIdByName("jellyfin"), "3202007021208");
+  assert.equal(A.catalog.storeIdByName("Unrelated name"), null);
+});
+
 test("TizenBrew is the explicit sideloaded exception and never maps to a store", () => {
   const { A } = runtime();
   const sideloaded = A.catalog.apps.filter((entry) => entry.variants.some((variant) => variant.sideloaded));
