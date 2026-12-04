@@ -68,6 +68,7 @@ EVENTS = set(
         "service.start",
         "service.start_failed",
         "service.ready",
+        "service.duplicate",
         "service.launch_accepted",
         "service.exit",
         "service.mode",
