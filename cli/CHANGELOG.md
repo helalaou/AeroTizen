@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.1...cli-v3.2.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **launcher:** run the watcher only in the service instance that owns its port ([#393](https://github.com/helalaou/AeroTizen/issues/393)) ([e104ca4](https://github.com/helalaou/AeroTizen/commit/e104ca4ea722103b132eac023bdb6213e800b837))
+
 ## [3.2.1](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.0...cli-v3.2.1) (2026-11-26)
 
 
