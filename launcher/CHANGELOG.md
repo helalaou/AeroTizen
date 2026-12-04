@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.5.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.4.0...launcher-v3.5.0) (2026-12-04)
+
+
+### Features
+
+* **launcher:** add a clock position setting ([#373](https://github.com/helalaou/AeroTizen/issues/373)) ([f117b6e](https://github.com/helalaou/AeroTizen/commit/f117b6e4344ed4fe89a195eeb123cad717c5ba39))
+* **launcher:** add German translation ([#380](https://github.com/helalaou/AeroTizen/issues/380)) ([2b13373](https://github.com/helalaou/AeroTizen/commit/2b133736c987e625d2abb41748d2e7e35f06cc7c))
+* **launcher:** add opt-in Swiss German (gsw) translation ([#381](https://github.com/helalaou/AeroTizen/issues/381)) ([1f5daae](https://github.com/helalaou/AeroTizen/commit/1f5daaea1c85fcae86689404e5901c29947ee6ea))
+
+
+### Bug Fixes
+
+* **launcher:** add CANAL+ and france.tv app IDs ([#374](https://github.com/helalaou/AeroTizen/issues/374)) ([30f5299](https://github.com/helalaou/AeroTizen/commit/30f529982147fb4fb75c69a2a69552bc4fdc0fee))
+* **launcher:** Adjust "Mint" theme focus colors ([#370](https://github.com/helalaou/AeroTizen/issues/370)) ([5963af6](https://github.com/helalaou/AeroTizen/commit/5963af6606fc21cf16770b75ef1e0579d0058674))
+* **launcher:** also watch an app's store ID ([#395](https://github.com/helalaou/AeroTizen/issues/395)) ([601744c](https://github.com/helalaou/AeroTizen/commit/601744c3925a928b3096ded3701935843cab9b08))
+* **launcher:** ignore background apps when Home leaves a seen app ([#394](https://github.com/helalaou/AeroTizen/issues/394)) ([8537e82](https://github.com/helalaou/AeroTizen/commit/8537e821a7913ed5df0ed350b99ddb35f3fc9cae))
+* **launcher:** run the watcher only in the service instance that owns its port ([#393](https://github.com/helalaou/AeroTizen/issues/393)) ([e104ca4](https://github.com/helalaou/AeroTizen/commit/e104ca4ea722103b132eac023bdb6213e800b837))
+* **launcher:** show full square artwork for Luna, Workspace and Xbox ([#388](https://github.com/helalaou/AeroTizen/issues/388)) ([28967d9](https://github.com/helalaou/AeroTizen/commit/28967d90861c91611a2d6fc35bca13da77b3a6b4))
+* **launcher:** use a new connection for each TV API request ([#392](https://github.com/helalaou/AeroTizen/issues/392)) ([b04cf0f](https://github.com/helalaou/AeroTizen/commit/b04cf0f8484d5bb202725eeed2c754e4dd0c8814))
+
 ## [3.4.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.3.2...launcher-v3.4.0) (2026-11-23)
 
 
