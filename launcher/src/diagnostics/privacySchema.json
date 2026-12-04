@@ -26,6 +26,7 @@
     "service.mode",
     "service.request",
     "service.ready",
+    "service.duplicate",
     "service.start",
     "service.start_failed",
     "service.unavailable",

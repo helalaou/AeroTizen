@@ -259,8 +259,11 @@ const state: WatcherState = {
 };
 const createHomeMode = require("./home-mode");
 let homeMode = createHomeMode(null, updateMode, true);
+// The TV can start this service twice. Only the instance that owns WATCHER_PORT gets the
+// launcher's inventory and watch requests, so no other instance may reclaim Home.
+let ownsPort = false;
 function watcherEnabled() {
-  return !stopped && homeMode.read().mode === "watcher";
+  return !stopped && ownsPort && homeMode.read().mode === "watcher";
 }
 
 function record(kind: string, detail: string) {
@@ -1173,6 +1176,17 @@ export const onStart = () => {
       "Cache-Control": "no-store",
     });
     res.end(JSON.stringify(response));
+  });
+  server.on("listening", function () {
+    ownsPort = true;
+    updateMode();
+  });
+  server.on("error", function (e?: { code?: string } | null) {
+    if (e && e.code === "EADDRINUSE") {
+      diagnostics.record("service.duplicate");
+    }
+    ownsPort = false;
+    updateMode();
   });
   server.listen(WATCHER_PORT, LOOPBACK_HOST);
   require("./home-store")(typeof tizen !== "undefined" ? tizen : null, function (storage, failed) {

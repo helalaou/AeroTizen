@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { EventEmitter } = require("node:events");
 const { execFileSync } = require("node:child_process");
 const { readFileSync, readdirSync, existsSync } = require("node:fs");
 const path = require("node:path");
@@ -237,10 +238,15 @@ test("the generated service keeps Tizen lifecycle exports and optional diagnosti
       requests.push(options);
       return { on() {}, destroy() {} };
     },
-    createServer: () => ({
-      listen: (port, host) => listeners.push({ port, host }),
-      close: () => closed++,
-    }),
+    createServer: () => {
+      const server = new EventEmitter();
+      server.listen = (port, host) => {
+        listeners.push({ port, host });
+        server.emit("listening");
+      };
+      server.close = () => closed++;
+      return server;
+    },
   };
   vm.runInNewContext(read(output, "service/index.js"), {
     module,

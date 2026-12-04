@@ -123,6 +123,8 @@ function harness(options = {}) {
       server.listen = (port, host) => {
         server.port = port;
         server.host = host;
+        if (options.portInUse) server.emit("error", Object.assign(new Error("in use"), { code: "EADDRINUSE" }));
+        else server.emit("listening");
       };
       server.close = () => {
         server.closed = true;
@@ -1257,6 +1259,18 @@ test("Home from a seen app ignores an app started in the background, not a visib
       assert.equal(h.launches.length, 1);
     }
   }
+});
+
+// Seen on a 2025 Frame (Tizen 10): a second instance without the port had no inventory and reopened
+// the launcher over every app.
+test("a second service instance that cannot own the port never watches", () => {
+  const h = ready({ portInUse: true });
+  h.control("/apps?ids=AppA");
+  h.advance(30000);
+  assert.equal(h.launches.length, 0);
+  assert.equal(h.artReplies.length, 0);
+  assert.equal(h.state().heartbeats, 0);
+  assert.equal(h.requests.length, 0, "a duplicate never polls the TV");
 });
 
 let failed = 0;
