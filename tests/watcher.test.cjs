@@ -1219,6 +1219,19 @@ test("a scan is cancelled before busy is released and again when the state chang
   assert.equal(inventoryRequests(h).length, before, "no inventory request starts after /leave");
 });
 
+// Seen on a 2025 Frame (Tizen 10): every other request on a reused socket failed, so the inventory
+// was never complete and Home never came back.
+test("TV API requests never reuse a connection the TV closes after each reply", () => {
+  const h = ready();
+  h.control("/apps?ids=AppA,AppB");
+  h.advance(10000);
+  assert.ok(h.requests.length > 2);
+  for (const item of h.requests) {
+    assert.equal(item.options.agent, false);
+    assert.equal(item.options.headers.Connection, "close");
+  }
+});
+
 // Seen on a 2025 Frame (Tizen 10): Samsung Home started YouTube in the background on Home.
 test("Home from a seen app ignores an app started in the background, not a visible one", () => {
   for (const visible of [false, true]) {
