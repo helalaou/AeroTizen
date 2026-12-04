@@ -24,11 +24,13 @@ export interface AppCatalog {
   artworkStoreId(app: ArtworkIdentity): string | null;
   preloadedStoreId(id: string): string | null;
   storeId(id: string): string | null;
+  storeIdByName(name: string): string | null;
 }
 
 export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalog => {
   const byId = new Map<string, string | null>();
   const byName = new Map<string, string | null>();
+  const byEntryName = new Map<string, string>();
   const preloaded = new Map<string, string>();
   for (const entry of entries) {
     for (const variant of entry.variants) {
@@ -42,6 +44,10 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
       if (variant.preloaded && variant.storeId) {
         preloaded.set(variant.appId, variant.storeId);
       }
+    }
+    const entryStoreId = entry.variants.find((variant) => !!variant.storeId)?.storeId;
+    if (entryStoreId && !byEntryName.has(artworkAlias(entry.name))) {
+      byEntryName.set(artworkAlias(entry.name), entryStoreId);
     }
     for (const name of entry.legacy?.artworkNames || []) {
       if (!byName.has(name)) {
@@ -59,6 +65,7 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
     },
     preloadedStoreId: (id: string) => preloaded.get(id) || null,
     storeId: (id: string) => byId.get(id) || null,
+    storeIdByName: (name: string) => byEntryName.get(artworkAlias(name)) || null,
   });
 };
 

@@ -5,7 +5,11 @@ import { equalRecord } from "../shared/state/equalRecord";
 import { snapshotList } from "../shared/state/snapshotList";
 
 interface AppsDependencies {
-  catalog: { preloadedStoreId(id: string): string | null };
+  catalog: {
+    preloadedStoreId(id: string): string | null;
+    storeId?(id: string): string | null;
+    storeIdByName?(name: string): string | null;
+  };
   config: AppsConfig;
   platform: AppsPlatform;
   storage: Pick<Storage, "getItem" | "setItem">;
@@ -81,6 +85,13 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
       store.set(Object.freeze({ all: nextApps, inventory: nextInventory, realIds: nextIds, ready }));
     }
   };
+  // The watcher also gets each app's store ID, found by name when the installed package differs
+  // from the catalogue's. Some TVs report an app as visible only under its store ID.
+  const watcherIds = (app: AppRecord) => {
+    const id = catalog.preloadedStoreId(app.id) || app.id;
+    const storeId = catalog.storeId?.(app.id) || catalog.storeIdByName?.(app.name || "");
+    return storeId && storeId !== id ? [id, storeId] : [id];
+  };
   const isRealApp = (app: AppRecord) =>
     app.show !== false && (config.STORE_PACKAGE.test(app.packageId || "") || !!catalog.preloadedStoreId(app.id));
   const service: AppsService = {
@@ -151,7 +162,8 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
         }
         const realIds = inventory
           .filter((app) => (isRealApp(app) || app.id === config.HBBTV_APP_ID) && !/service|DclHome001/i.test(app.id))
-          .map((app) => catalog.preloadedStoreId(app.id) || app.id);
+          .reduce<string[]>((ids, app) => ids.concat(watcherIds(app)), [])
+          .filter((id, index, ids) => ids.indexOf(id) === index);
         const all = inventory
           .filter(
             (app) =>

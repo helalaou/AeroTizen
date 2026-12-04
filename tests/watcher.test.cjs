@@ -1221,6 +1221,46 @@ test("a scan is cancelled before busy is released and again when the state chang
   assert.equal(inventoryRequests(h).length, before, "no inventory request starts after /leave");
 });
 
+// Seen on a 2025 Frame (Tizen 10): every other request on a reused socket failed, so the inventory
+// was never complete and Home never came back.
+test("TV API requests never reuse a connection the TV closes after each reply", () => {
+  const h = ready();
+  h.control("/apps?ids=AppA,AppB");
+  h.advance(10000);
+  assert.ok(h.requests.length > 2);
+  for (const item of h.requests) {
+    assert.equal(item.options.agent, false);
+    assert.equal(item.options.headers.Connection, "close");
+  }
+});
+
+// Seen on a 2025 Frame (Tizen 10): Samsung Home started YouTube in the background on Home.
+test("Home from a seen app ignores an app started in the background, not a visible one", () => {
+  for (const visible of [false, true]) {
+    const h = ready();
+    h.statuses.set("AppA", { running: true, visible: true });
+    h.statuses.set("Other", { running: false, visible: false });
+    h.control("/apps?ids=AppA,Other");
+    h.control("/watch?id=AppA");
+    h.advance(4500);
+    assert.equal(h.state().seen, true);
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.statuses.set("Other", { running: true, visible });
+    h.advance(1800);
+    h.answerArt("off");
+    h.advance(0);
+    if (visible) {
+      assert.equal(h.artReplies.length, 0);
+      assert.equal(h.state().watched, "Other");
+      assert.equal(h.launches.length, 0);
+    } else {
+      h.answerArt("off");
+      h.advance(0);
+      assert.equal(h.launches.length, 1);
+    }
+  }
+});
+
 // Seen on a 2025 Frame (Tizen 10): a second instance without the port had no inventory and reopened
 // the launcher over every app.
 test("a second service instance that cannot own the port never watches", () => {

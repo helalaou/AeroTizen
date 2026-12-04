@@ -40,7 +40,7 @@ function harness(options = {}) {
   const service = createAppsService({
     config,
     platform: options.preview ? createPreviewPlatforms(() => true).apps(platform) : platform,
-    catalog: { preloadedStoreId: (id) => (id === "preloaded" ? "12345" : null) },
+    catalog: options.catalog || { preloadedStoreId: (id) => (id === "preloaded" ? "12345" : null) },
     storage: { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
   });
   return { service, requests, launches, data, calls };
@@ -69,6 +69,19 @@ test("cached labels are validated without marking discovery ready or losing unkn
     assert.deepEqual(invalid.service.getSnapshot().all, []);
     assert.equal(invalid.service.getSnapshot().ready, false);
   }
+});
+
+test("watcher IDs add the store ID, also for a package installed under another app ID", () => {
+  const h = harness({
+    catalog: {
+      preloadedStoreId: (id) => (id === "preloaded" ? "12345" : null),
+      storeId: (id) => ({ video: "777", preloaded: "12345" })[id] || null,
+      storeIdByName: (name) => (name === "YouTube" ? "999" : null),
+    },
+  });
+  h.service.load();
+  h.requests[0].done([{ ...first }, { ...second }, { id: "preloaded", name: "Native", packageId: "native" }]);
+  assert.deepEqual(h.service.getSnapshot().realIds, ["youtube", "999", "video", "777", "12345"]);
 });
 
 test("discovery keeps hidden provider records, resolves watcher IDs and saves only visible app labels", () => {

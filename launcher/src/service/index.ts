@@ -347,7 +347,16 @@ function get(path: string, cb: (value: ApiReply | null, unavailable: boolean) =>
     cb(value, unavailable);
   }
   try {
-    req = http.get({ host: LOOPBACK_HOST, port: SAMSUNG_API_PORT, path: path }, function (res) {
+    // A new connection per request: the TV closes the socket after each reply without sending
+    // "Connection: close", so a reused keep-alive socket fails with "socket hang up".
+    const options = {
+      host: LOOPBACK_HOST,
+      port: SAMSUNG_API_PORT,
+      path: path,
+      agent: false,
+      headers: { Connection: "close" },
+    };
+    req = http.get(options, function (res) {
       let body = "";
       res.on("data", function (chunk: string | Buffer) {
         body += chunk.toString();
@@ -492,9 +501,11 @@ function snapshot(cb: (value: AppSnapshot) => void): () => void {
   settle();
   return stop;
 }
-function standAside(result: AppSnapshot, knownApp?: string | null) {
+// With visibleOnly, an app that only started running does not count: Samsung Home starts apps
+// such as YouTube in the background when Home is pressed in another app.
+function standAside(result: AppSnapshot, knownApp?: string | null, visibleOnly = false) {
   let id = result.visible;
-  if (!id) {
+  if (!id && !visibleOnly) {
     for (const key in result.running) {
       if (key !== knownApp && result.running[key] && !state.running[key]) {
         id = key;
@@ -660,7 +671,7 @@ function recheck(candidate: LaunchCandidate, cb: () => void) {
             cancel(candidate, "app inventory unavailable");
             return;
           }
-          if (standAside(result, candidate.watched)) {
+          if (standAside(result, candidate.watched, true)) {
             return;
           }
           ready();
