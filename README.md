@@ -137,6 +137,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/minecraft8472025"><img src="https://github.com/minecraft8472025.png?size=100" width="64" height="64" alt="minecraft8472025"><br><sub>minecraft8472025</sub></a></td>
+    <td align="center"><a href="https://github.com/NyiriOwner"><img src="https://github.com/NyiriOwner.png?size=100" width="64" height="64" alt="NyiriOwner"><br><sub>NyiriOwner</sub></a></td>
   </tr>
 </table>
 <!-- contributors:end -->
