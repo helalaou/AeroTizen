@@ -118,6 +118,17 @@
       ]
     },
     {
+      "key": "globoplay",
+      "name": "Globoplay",
+      "variants": [
+        {
+          "appId": "org.tizen.globoplayapp",
+          "storeId": "3202007021424",
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "hulu",
       "name": "Hulu",
       "variants": [
