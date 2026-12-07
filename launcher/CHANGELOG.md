@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.1](https://github.com/helalaou/AeroTizen/compare/launcher-v3.5.0...launcher-v3.5.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **launcher:** add Globoplay app ID ([#400](https://github.com/helalaou/AeroTizen/issues/400)) ([fb73008](https://github.com/helalaou/AeroTizen/commit/fb7300801d94cec94d5aa06a0538bae66b3686e7))
+* **launcher:** add Prime Video artwork mapping for 2019 TVs ([#407](https://github.com/helalaou/AeroTizen/issues/407)) ([957094b](https://github.com/helalaou/AeroTizen/commit/957094b37eebc7d5d67f4b463eaec10466319341))
+
 ## [3.5.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.4.0...launcher-v3.5.0) (2026-12-04)
 
 
