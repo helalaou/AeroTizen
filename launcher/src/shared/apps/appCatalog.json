@@ -219,6 +219,10 @@
           "appId": "org.tizen.primevideo",
           "storeId": "3201910019365",
           "preloaded": true
+        },
+        {
+          "appId": "evKhCgZelL.AmazonIgnitionLauncher2",
+          "storeId": "3201512006785"
         }
       ],
       "legacy": {
