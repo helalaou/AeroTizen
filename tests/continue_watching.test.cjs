@@ -58,7 +58,7 @@ function harness(providers, artwork) {
       },
     },
     tiles: { shortName: (name) => name.replace(/ - .*/, "") },
-    catalog: { storeId: (id) => (id === source.id ? source.storeId : null) },
+    catalog: { storeId: (id) => (id === source.id ? source.storeId : null), alternateStoreIds: () => [] },
     tizen: {
       application: {
         getAppMetaData: () => {
@@ -255,6 +255,13 @@ test("normalization keeps zero progress and distinct episodes, rejects other app
   assert.equal(h.cw.getSnapshot().items[2].timestamp, 0);
   assert.throws(() => h.normalize({}), /Invalid feed/);
   assert.equal(h.normalize([card("millis", 1700000000000)])[0].timestamp, 1700000000);
+});
+test("records from a source's alternate store IDs are kept and other apps are still rejected", () => {
+  const records = [card("primary"), card("alternate", 1000, { app_id: 456 }), card("other", 1000, { app_id: "789" })];
+  assert.deepEqual(
+    normalizeContinueItems({ ...source, alternateStoreIds: ["456"] }, records, 0).map((item) => item.key),
+    ["video.app:primary", "video.app:alternate"],
+  );
 });
 test("only a source with separate artwork supplies a Cinema backdrop", () => {
   const background = "https://artwork.test/series.jpg";

@@ -35,9 +35,14 @@ test("catalogue records have unique keys and unambiguous string IDs", () => {
         assert.equal(typeof variant.storeId, "string", `Missing store ID: ${entry.key}`);
         assert.ok(variant.storeId, `Empty store ID: ${entry.key}`);
       }
-      for (const field of ["appId", "storeId"]) {
-        if (variant[field] === undefined) continue;
-        const id = variant[field];
+      if (variant.alternateStoreIds !== undefined) {
+        assert.ok(Array.isArray(variant.alternateStoreIds), `${entry.key}.alternateStoreIds must be a list`);
+        assert.ok(variant.alternateStoreIds.length > 0, `Empty alternate store IDs: ${entry.key}`);
+        assert.ok(variant.storeId, `Alternate store IDs need a primary store ID: ${entry.key}`);
+      }
+      const storeIds = [variant.storeId, ...(variant.alternateStoreIds || [])];
+      for (const [field, id] of [["appId", variant.appId], ...storeIds.map((storeId) => ["storeId", storeId])]) {
+        if (id === undefined) continue;
         assert.equal(typeof id, "string", `${entry.key}.${field} must be a string`);
         assert.match(id, field === "storeId" ? /^\d+$/ : /^[A-Za-z0-9_.-]+$/);
         assert.ok(!ids.has(id), `Duplicate app/store ID: ${id}`);
@@ -153,6 +158,19 @@ test("each app variant retains its paired store ID", () => {
   assert.equal(A.catalog.artworkStoreId({ id: "example.first" }), "123");
   assert.equal(A.catalog.artworkStoreId({ id: "example.second" }), "456");
   assert.equal(A.catalog.artworkStoreId({ id: "456" }), "456");
+});
+
+// Spotify reports 3201606009684 on a 2025 Neo QLED (Tizen 9, Brazil) and 3202007021175 elsewhere (#402).
+test("Spotify keeps its first store ID and lists the alternate one reported by other TVs", () => {
+  const { A } = runtime();
+  for (const id of ["rJeHak5zRg.Spotify", "3202007021175"]) {
+    assert.equal(A.catalog.storeId(id), "3202007021175");
+    assert.deepEqual(Array.from(A.catalog.alternateStoreIds(id)), ["3201606009684"]);
+  }
+  assert.equal(A.catalog.storeId("3201606009684"), "3201606009684");
+  assert.equal(A.catalog.artworkStoreId({ id: "3201606009684", name: "Unrelated name" }), "3201606009684");
+  assert.deepEqual(Array.from(A.catalog.alternateStoreIds("IkWsFHtOY9.Stremio")), []);
+  assert.deepEqual(Array.from(A.catalog.alternateStoreIds("unknown.app")), []);
 });
 
 test("HBO Max variants retain both verified app and store ID pairs", () => {

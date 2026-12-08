@@ -37,6 +37,9 @@ const activity = (value: unknown, now: number) => {
   return seconds > 0 && seconds <= now / 1000 + 86400 ? seconds : 0;
 };
 
+const isSourceStoreId = (source: ContinueSource, storeId: unknown) =>
+  storeId === source.storeId || (typeof storeId === "string" && !!source.alternateStoreIds?.includes(storeId));
+
 export const normalizeContinueItems = (source: ContinueSource, records: unknown, now: number): ContinueFeedItem[] => {
   if (!Array.isArray(records)) {
     throw new Error("Invalid feed");
@@ -52,7 +55,7 @@ export const normalizeContinueItems = (source: ContinueSource, records: unknown,
     const id = text(record.content_id, 500);
     const payload = text(record.payload, 16000);
     if (
-      storeId !== source.storeId ||
+      !isSourceStoreId(source, storeId) ||
       !title ||
       !id ||
       !payload ||

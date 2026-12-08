@@ -248,7 +248,8 @@
       "variants": [
         {
           "appId": "rJeHak5zRg.Spotify",
-          "storeId": "3202007021175"
+          "storeId": "3202007021175",
+          "alternateStoreIds": ["3201606009684"]
         }
       ],
       "legacy": {

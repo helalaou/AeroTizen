@@ -27,7 +27,7 @@ type FeedRequest = Pick<
 >;
 
 interface Dependencies {
-  catalog: Pick<AppCatalog, "storeId">;
+  catalog: Pick<AppCatalog, "alternateStoreIds" | "storeId">;
   createRequest(): FeedRequest;
   now(): number;
   runtime: Pick<LauncherRuntime, "config" | "homewatch" | "tizen" | "toast" | "translate">;
@@ -47,6 +47,7 @@ const supportsContinueWatching = (entry: unknown) => {
     (entry.key === METADATA_PREFIX + "use.continue_watching" && entry.value === "bg_service")
   );
 };
+const hasNoRecords = (records: unknown) => Array.isArray(records) && records.length === 0;
 const cancelled = (error: unknown) =>
   !!error && typeof error === "object" && "cancelled" in error && error.cancelled === true;
 
@@ -71,6 +72,54 @@ export const createSamsungContinueWatchingProvider = ({
         /* Other pending reads must still be cancelled. */
       }
     });
+  };
+  const readFeed = (storeId: string, done: (error: boolean, records?: unknown) => void) => {
+    if (disposed) {
+      done(true);
+      return;
+    }
+    let request: FeedRequest;
+    try {
+      request = createRequest();
+    } catch {
+      done(true);
+      return;
+    }
+    let settled = false;
+    const finish = (error: boolean, records?: unknown) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      requests.delete(request);
+      done(error, records);
+    };
+    requests.set(request, () => finish(true));
+    request.onload = () => {
+      let records: unknown;
+      try {
+        if (request.status !== 200 || request.responseText.length > MAX_RESPONSE_CHARACTERS) {
+          finish(true);
+          return;
+        }
+        records = JSON.parse(request.responseText) as unknown;
+      } catch {
+        finish(true);
+        return;
+      }
+      finish(!Array.isArray(records), records);
+    };
+    request.onerror = request.ontimeout = request.onabort = () => finish(true);
+    try {
+      // app_id alone is not a cache key. Keep every source and retry fresh.
+      const key = storeId + "-" + now() + "-" + ++requestId;
+      request.open("GET", ENDPOINT + "&_aerotizen=" + encodeURIComponent(key), true);
+      request.timeout = TIMEOUT_MS;
+      request.setRequestHeader("app_id", storeId);
+      request.send();
+    } catch {
+      finish(true);
+    }
   };
   return {
     discover(inventory) {
@@ -106,63 +155,30 @@ export const createSamsungContinueWatchingProvider = ({
           return;
         }
         const storeId = catalog.storeId(app.id);
+        const alternateStoreIds = storeId ? catalog.alternateStoreIds(app.id) : [];
         found.push({
           id: app.id,
           name: shortAppName(app.name || ""),
           icon: app.iconPath || "",
           storeId: storeId || "",
           status: storeId ? "Not selected" : "App ID unavailable",
+          ...(alternateStoreIds.length ? { alternateStoreIds } : {}),
         });
       });
       return found;
     },
     read(source, done) {
-      if (disposed) {
-        done(true);
-        return;
-      }
-      let request: FeedRequest;
-      try {
-        request = createRequest();
-      } catch {
-        done(true);
-        return;
-      }
-      let settled = false;
-      const finish = (error: boolean, records?: unknown) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        requests.delete(request);
-        done(error, records);
-      };
-      requests.set(request, () => finish(true));
-      request.onload = () => {
-        let records: unknown;
-        try {
-          if (request.status !== 200 || request.responseText.length > MAX_RESPONSE_CHARACTERS) {
-            finish(true);
+      const storeIds = [source.storeId, ...(source.alternateStoreIds || [])];
+      // An alternate ID is read only when the previous one answers with an empty feed.
+      const readFrom = (index: number) =>
+        readFeed(storeIds[index], (error, records) => {
+          if (!error && hasNoRecords(records) && index + 1 < storeIds.length) {
+            readFrom(index + 1);
             return;
           }
-          records = JSON.parse(request.responseText) as unknown;
-        } catch {
-          finish(true);
-          return;
-        }
-        finish(!Array.isArray(records), records);
-      };
-      request.onerror = request.ontimeout = request.onabort = () => finish(true);
-      try {
-        // app_id alone is not a cache key. Keep every source and retry fresh.
-        const key = source.storeId + "-" + now() + "-" + ++requestId;
-        request.open("GET", ENDPOINT + "&_aerotizen=" + encodeURIComponent(key), true);
-        request.timeout = TIMEOUT_MS;
-        request.setRequestHeader("app_id", source.storeId);
-        request.send();
-      } catch {
-        finish(true);
-      }
+          done(error, records);
+        });
+      readFrom(0);
     },
     cancel,
     open(item) {
