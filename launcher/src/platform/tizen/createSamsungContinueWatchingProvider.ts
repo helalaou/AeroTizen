@@ -27,7 +27,7 @@ type FeedRequest = Pick<
 >;
 
 interface Dependencies {
-  catalog: Pick<AppCatalog, "alternateStoreIds" | "storeId">;
+  catalog: Pick<AppCatalog, "storeIds">;
   createRequest(): FeedRequest;
   now(): number;
   runtime: Pick<LauncherRuntime, "config" | "homewatch" | "tizen" | "toast" | "translate">;
@@ -149,26 +149,30 @@ export const createSamsungContinueWatchingProvider = ({
         const foreground = group.apps.filter(
           (app) => app.show !== false && app.name && !runtime.config.HIDDEN_APPS.test(app.id),
         );
-        foreground.sort((left, right) => Number(!!catalog.storeId(right.id)) - Number(!!catalog.storeId(left.id)));
+        foreground.sort(
+          (left, right) => Number(catalog.storeIds(right.id).length > 0) - Number(catalog.storeIds(left.id).length > 0),
+        );
         const app = foreground[0];
         if (!app) {
           return;
         }
-        const storeId = catalog.storeId(app.id);
-        const alternateStoreIds = storeId ? catalog.alternateStoreIds(app.id) : [];
+        const storeIds = catalog.storeIds(app.id);
         found.push({
           id: app.id,
           name: shortAppName(app.name || ""),
           icon: app.iconPath || "",
-          storeId: storeId || "",
-          status: storeId ? "Not selected" : "App ID unavailable",
-          ...(alternateStoreIds.length ? { alternateStoreIds } : {}),
+          storeIds,
+          status: storeIds.length ? "Not selected" : "App ID unavailable",
         });
       });
       return found;
     },
     read(source, done) {
-      const storeIds = [source.storeId, ...(source.alternateStoreIds || [])];
+      const { storeIds } = source;
+      if (!storeIds.length) {
+        done(true);
+        return;
+      }
       // An alternate ID is read only when the previous one answers with an empty feed.
       const readFrom = (index: number) =>
         readFeed(storeIds[index], (error, records) => {

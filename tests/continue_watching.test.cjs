@@ -11,7 +11,7 @@ const { createSamsungContinueWatchingProvider } = loadTypeScript(
 const vm = require("node:vm");
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const prefix = "http://samsung.com/tv/metadata/";
-const source = { id: "video.app", name: "Video", storeId: "123" };
+const source = { id: "video.app", name: "Video", storeIds: ["123"] };
 const card = (id, timestamp = 1000, extra = {}) => ({
   app_id: "123",
   content_id: id,
@@ -58,7 +58,7 @@ function harness(providers, artwork) {
       },
     },
     tiles: { shortName: (name) => name.replace(/ - .*/, "") },
-    catalog: { storeId: (id) => (id === source.id ? source.storeId : null), alternateStoreIds: () => [] },
+    catalog: { storeIds: (id) => (id === source.id ? source.storeIds : []) },
     tizen: {
       application: {
         getAppMetaData: () => {
@@ -226,7 +226,7 @@ test("source discovery groups hidden services by package and ignores preview-onl
   assert.deepEqual(plain(h.cw.getSnapshot().sources), [
     { ...source, name: "Renamed app", icon: "", status: "Not selected" },
   ]);
-  h.A.catalog.storeId = () => null;
+  h.A.catalog.storeIds = () => [];
   h.cw.refresh();
   assert.equal(h.cw.getSnapshot().sources[0].status, "App ID unavailable");
 });
@@ -259,7 +259,7 @@ test("normalization keeps zero progress and distinct episodes, rejects other app
 test("records from a source's alternate store IDs are kept and other apps are still rejected", () => {
   const records = [card("primary"), card("alternate", 1000, { app_id: 456 }), card("other", 1000, { app_id: "789" })];
   assert.deepEqual(
-    normalizeContinueItems({ ...source, alternateStoreIds: ["456"] }, records, 0).map((item) => item.key),
+    normalizeContinueItems({ ...source, storeIds: ["123", "456"] }, records, 0).map((item) => item.key),
     ["video.app:primary", "video.app:alternate"],
   );
 });
@@ -516,7 +516,7 @@ test("startup retries survive wall-clock changes and still end after five elapse
 
 function twoSources(h) {
   h.A.apps.inventory.push({ id: "other.app", packageId: "other", name: "Other" });
-  h.A.catalog.storeId = (id) => (id === source.id ? "123" : "456");
+  h.A.catalog.storeIds = (id) => (id === source.id ? ["123"] : ["456"]);
   h.A.settings.update({ continueWatching: true });
   h.A.settings.update({ continueWatchingApps: [source.id, "other.app"] });
   h.cw.start();

@@ -6,7 +6,7 @@
       "variants": [
         {
           "appId": "EkzyZtmneG.My5",
-          "storeId": "121299000612"
+          "storeIds": ["121299000612"]
         }
       ],
       "legacy": {
@@ -19,7 +19,7 @@
       "variants": [
         {
           "appId": "CmeyUlnhYY.LunaWebApp",
-          "storeId": "3202203026819"
+          "storeIds": ["3202203026819"]
         }
       ]
     },
@@ -29,7 +29,7 @@
       "variants": [
         {
           "appId": "com.samsung.tv.aria-video",
-          "storeId": "3201807016597",
+          "storeIds": ["3201807016597"],
           "preloaded": true
         }
       ]
@@ -40,7 +40,7 @@
       "variants": [
         {
           "appId": "DqEoaplKlw.bbchybrid",
-          "storeId": "3201601007670"
+          "storeIds": ["3201601007670"]
         }
       ],
       "legacy": {
@@ -53,7 +53,7 @@
       "variants": [
         {
           "appId": "GR7TWEBh5d.BBCSounds",
-          "storeId": "3202003020365"
+          "storeIds": ["3202003020365"]
         }
       ],
       "legacy": {
@@ -66,7 +66,7 @@
       "variants": [
         {
           "appId": "QmpwflxWdt.CanalPlusLauncher",
-          "storeId": "3202010022094"
+          "storeIds": ["3202010022094"]
         }
       ]
     },
@@ -76,7 +76,7 @@
       "variants": [
         {
           "appId": "OCaxbgg9v6.chfourctv",
-          "storeId": "111299002148"
+          "storeIds": ["111299002148"]
         }
       ],
       "legacy": {
@@ -89,7 +89,7 @@
       "variants": [
         {
           "appId": "OGLLvqej7u.CrunchyrollWebApp",
-          "storeId": "3202302030097"
+          "storeIds": ["3202302030097"]
         }
       ]
     },
@@ -99,7 +99,7 @@
       "variants": [
         {
           "appId": "MCmYXNxgcu.DisneyPlus",
-          "storeId": "3201901017640",
+          "storeIds": ["3201901017640"],
           "preloaded": true
         }
       ],
@@ -113,7 +113,7 @@
       "variants": [
         {
           "appId": "QY16tZ64E3.francetv",
-          "storeId": "3202103023232"
+          "storeIds": ["3202103023232"]
         }
       ]
     },
@@ -123,7 +123,7 @@
       "variants": [
         {
           "appId": "org.tizen.globoplayapp",
-          "storeId": "3202007021424",
+          "storeIds": ["3202007021424"],
           "preloaded": true
         }
       ]
@@ -134,7 +134,7 @@
       "variants": [
         {
           "appId": "LBUAQX1exg.Hulu",
-          "storeId": "3201601007625"
+          "storeIds": ["3201601007625"]
         }
       ]
     },
@@ -144,7 +144,7 @@
       "variants": [
         {
           "appId": "OEvCiupaFR.ITVHub",
-          "storeId": "121299000089"
+          "storeIds": ["121299000089"]
         }
       ],
       "legacy": {
@@ -157,7 +157,7 @@
       "variants": [
         {
           "appId": "AprZAARz4r.Jellyfin",
-          "storeId": "3202007021208"
+          "storeIds": ["3202007021208"]
         }
       ]
     },
@@ -167,11 +167,11 @@
       "variants": [
         {
           "appId": "5b8c3eb16b.BeamCTVDev",
-          "storeId": "3202301029760"
+          "storeIds": ["3202301029760"]
         },
         {
           "appId": "fjpfQryJuR.HBOMaxCTV",
-          "storeId": "3202311033168",
+          "storeIds": ["3202311033168"],
           "preloaded": true
         }
       ]
@@ -182,7 +182,7 @@
       "variants": [
         {
           "appId": "org.tizen.netflix-app",
-          "storeId": "3201907018807",
+          "storeIds": ["3201907018807"],
           "preloaded": true
         }
       ]
@@ -193,11 +193,11 @@
       "variants": [
         {
           "appId": "rJyOSqC6Up.CBSAllAccess",
-          "storeId": "3201710014981"
+          "storeIds": ["3201710014981"]
         },
         {
           "appId": "rJyOSqC6Up.PPlusIntl",
-          "storeId": "3202110025305"
+          "storeIds": ["3202110025305"]
         }
       ]
     },
@@ -207,7 +207,7 @@
       "variants": [
         {
           "appId": "kIciSQlYEM.plex",
-          "storeId": "3201512006963"
+          "storeIds": ["3201512006963"]
         }
       ]
     },
@@ -217,12 +217,12 @@
       "variants": [
         {
           "appId": "org.tizen.primevideo",
-          "storeId": "3201910019365",
+          "storeIds": ["3201910019365"],
           "preloaded": true
         },
         {
           "appId": "evKhCgZelL.AmazonIgnitionLauncher2",
-          "storeId": "3201512006785"
+          "storeIds": ["3201512006785"]
         }
       ],
       "legacy": {
@@ -235,7 +235,7 @@
       "variants": [
         {
           "appId": "HEPsqFNie0.tvplusstandalone",
-          "storeId": "3202405035480"
+          "storeIds": ["3202405035480"]
         }
       ],
       "legacy": {
@@ -248,8 +248,7 @@
       "variants": [
         {
           "appId": "rJeHak5zRg.Spotify",
-          "storeId": "3202007021175",
-          "alternateStoreIds": ["3201606009684"]
+          "storeIds": ["3202007021175", "3201606009684"]
         }
       ],
       "legacy": {
@@ -262,7 +261,7 @@
       "variants": [
         {
           "appId": "IkWsFHtOY9.Stremio",
-          "storeId": "3202306031311"
+          "storeIds": ["3202306031311"]
         }
       ],
       "legacy": {
@@ -275,7 +274,8 @@
       "variants": [
         {
           "appId": "xvvl3S1bvH.TizenBrewStandalone",
-          "sideloaded": true
+          "sideloaded": true,
+          "storeIds": []
         }
       ]
     },
@@ -285,7 +285,7 @@
       "variants": [
         {
           "appId": "3KA0pm7a7V.TubiTV",
-          "storeId": "3201504001965"
+          "storeIds": ["3201504001965"]
         }
       ]
     },
@@ -295,7 +295,7 @@
       "variants": [
         {
           "appId": "Jz7aUrV2Q4.Twitch",
-          "storeId": "3202203026841"
+          "storeIds": ["3202203026841"]
         }
       ]
     },
@@ -305,7 +305,7 @@
       "variants": [
         {
           "appId": "VQr0RGkyS9.UKTVPlay",
-          "storeId": "3201806016432"
+          "storeIds": ["3201806016432"]
         }
       ],
       "legacy": {
@@ -318,7 +318,7 @@
       "variants": [
         {
           "appId": "WSRedi0001.WorkspaceRedi",
-          "storeId": "6261015084701"
+          "storeIds": ["6261015084701"]
         }
       ]
     },
@@ -328,7 +328,7 @@
       "variants": [
         {
           "appId": "GHI3a0zMSx.XboxGamePass",
-          "storeId": "3202203026799"
+          "storeIds": ["3202203026799"]
         }
       ]
     },
@@ -338,7 +338,7 @@
       "variants": [
         {
           "appId": "9Ur5IzDKqV.TizenYouTube",
-          "storeId": "111299001912",
+          "storeIds": ["111299001912"],
           "preloaded": true
         }
       ],

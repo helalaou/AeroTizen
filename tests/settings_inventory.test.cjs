@@ -57,7 +57,9 @@ test("feed status updates reach Settings and release their subscription", () => 
   const listeners = new Set();
   const appSnapshot = Object.freeze({ all: Object.freeze([]) });
   let feed = Object.freeze({
-    sources: Object.freeze([Object.freeze({ id: "app", name: "Video", storeId: "123", status: "Not selected" })]),
+    sources: Object.freeze([
+      Object.freeze({ id: "app", name: "Video", storeIds: Object.freeze(["123"]), status: "Not selected" }),
+    ]),
     messageKey: "",
   });
   const runtime = {

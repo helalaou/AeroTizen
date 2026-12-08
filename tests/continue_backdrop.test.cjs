@@ -8,9 +8,9 @@ const { createCinemetaArtworkLookup } = loadTypeScript(
   "launcher/src/services/continueWatching/createCinemetaArtworkLookup.ts",
 );
 
-const prime = { id: "org.tizen.primevideo", storeId: "1", name: "Prime Video" };
-const stremio = { id: "stremio.app", storeId: "2", name: "Stremio", supportsSeparateBackdrop: true };
-const youtube = { id: "youtube.app", storeId: "3", name: "YouTube" };
+const prime = { id: "org.tizen.primevideo", storeIds: ["1"], name: "Prime Video" };
+const stremio = { id: "stremio.app", storeIds: ["2"], name: "Stremio", supportsSeparateBackdrop: true };
+const youtube = { id: "youtube.app", storeIds: ["3"], name: "YouTube" };
 const cardImage = "https://artwork.test/episode.jpg";
 const backdrop = (id) => `https://images.metahub.space/background/medium/${id}/img`;
 const feedItem = (fields, app = prime) =>
@@ -18,7 +18,7 @@ const feedItem = (fields, app = prime) =>
     app,
     [
       {
-        app_id: app.storeId,
+        app_id: app.storeIds[0],
         content_id: "provider-id",
         content_title: "A Show",
         image_url: cardImage,

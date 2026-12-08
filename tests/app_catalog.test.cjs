@@ -28,30 +28,26 @@ test("catalogue records have unique keys and unambiguous string IDs", () => {
     for (const variant of entry.variants) {
       assert.equal(typeof variant.appId, "string", `Missing app ID: ${entry.key}`);
       assert.ok(variant.appId, `Empty app ID: ${entry.key}`);
+      assert.match(variant.appId, /^[A-Za-z0-9_.-]+$/);
+      assert.ok(Array.isArray(variant.storeIds), `${entry.key}.storeIds must be a list`);
       if (variant.sideloaded === true) {
-        assert.equal(variant.storeId, undefined, `Sideloaded app has a store ID: ${entry.key}`);
+        assert.equal(variant.storeIds.length, 0, `Sideloaded app has a store ID: ${entry.key}`);
         assert.ok(!variant.preloaded, `Sideloaded app cannot use a store watcher ID: ${entry.key}`);
       } else {
-        assert.equal(typeof variant.storeId, "string", `Missing store ID: ${entry.key}`);
-        assert.ok(variant.storeId, `Empty store ID: ${entry.key}`);
+        assert.ok(variant.storeIds.length, `Missing store ID: ${entry.key}`);
       }
-      if (variant.alternateStoreIds !== undefined) {
-        assert.ok(Array.isArray(variant.alternateStoreIds), `${entry.key}.alternateStoreIds must be a list`);
-        assert.ok(variant.alternateStoreIds.length > 0, `Empty alternate store IDs: ${entry.key}`);
-        assert.ok(variant.storeId, `Alternate store IDs need a primary store ID: ${entry.key}`);
+      for (const id of variant.storeIds) {
+        assert.equal(typeof id, "string", `${entry.key}.storeIds must contain strings`);
+        assert.match(id, /^\d+$/);
       }
-      const storeIds = [variant.storeId, ...(variant.alternateStoreIds || [])];
-      for (const [field, id] of [["appId", variant.appId], ...storeIds.map((storeId) => ["storeId", storeId])]) {
-        if (id === undefined) continue;
-        assert.equal(typeof id, "string", `${entry.key}.${field} must be a string`);
-        assert.match(id, field === "storeId" ? /^\d+$/ : /^[A-Za-z0-9_.-]+$/);
+      for (const id of [variant.appId, ...variant.storeIds]) {
         assert.ok(!ids.has(id), `Duplicate app/store ID: ${id}`);
         ids.add(id);
       }
       if (variant.sideloaded !== undefined) assert.equal(typeof variant.sideloaded, "boolean");
       if (variant.preloaded !== undefined) {
         assert.equal(typeof variant.preloaded, "boolean");
-        assert.ok(variant.appId && variant.storeId, `Preloaded app needs both IDs: ${entry.key}`);
+        assert.ok(variant.storeIds.length, `Preloaded app needs both IDs: ${entry.key}`);
       }
     }
   }
@@ -66,11 +62,12 @@ test("each store identity pair resolves directly without matching the display na
   const { A } = runtime();
   for (const entry of A.catalog.apps) {
     for (const variant of entry.variants) {
-      const expected = variant.storeId || null;
+      const expected = variant.storeIds[0] ?? null;
       assert.equal(A.catalog.storeId(variant.appId), expected, entry.key);
+      assert.deepEqual(Array.from(A.catalog.storeIds(variant.appId)), Array.from(variant.storeIds), entry.key);
       assert.equal(A.catalog.artworkStoreId({ id: variant.appId, name: "Unrelated name" }), expected, entry.key);
-      if (variant.storeId) {
-        assert.equal(A.catalog.artworkStoreId({ id: variant.storeId, name: "Unrelated name" }), expected, entry.key);
+      for (const id of variant.storeIds) {
+        assert.equal(A.catalog.artworkStoreId({ id, name: "Unrelated name" }), id, entry.key);
       }
     }
   }
@@ -117,7 +114,7 @@ test("catalogue stores identities and artwork aliases without fallback branding"
     if (!aliases) continue;
     assert.ok(Array.isArray(aliases));
     assert.ok(
-      entry.variants.some((variant) => variant.storeId),
+      entry.variants.some((variant) => variant.storeIds.length),
       `Artwork rule needs store ID: ${entry.key}`,
     );
     for (const alias of aliases) {
@@ -150,8 +147,8 @@ test("each app variant retains its paired store ID", () => {
       key: "example",
       name: "Example",
       variants: [
-        { appId: "example.first", storeId: "123" },
-        { appId: "example.second", storeId: "456" },
+        { appId: "example.first", storeIds: ["123"] },
+        { appId: "example.second", storeIds: ["456"] },
       ],
     },
   ]);
@@ -161,16 +158,16 @@ test("each app variant retains its paired store ID", () => {
 });
 
 // Spotify reports 3201606009684 on a 2025 Neo QLED (Tizen 9, Brazil) and 3202007021175 elsewhere (#402).
-test("Spotify keeps its first store ID and lists the alternate one reported by other TVs", () => {
+test("Spotify uses the default store ID first and retains the alternate ID", () => {
   const { A } = runtime();
   for (const id of ["rJeHak5zRg.Spotify", "3202007021175"]) {
     assert.equal(A.catalog.storeId(id), "3202007021175");
-    assert.deepEqual(Array.from(A.catalog.alternateStoreIds(id)), ["3201606009684"]);
+    assert.deepEqual(Array.from(A.catalog.storeIds(id)), ["3202007021175", "3201606009684"]);
   }
   assert.equal(A.catalog.storeId("3201606009684"), "3201606009684");
   assert.equal(A.catalog.artworkStoreId({ id: "3201606009684", name: "Unrelated name" }), "3201606009684");
-  assert.deepEqual(Array.from(A.catalog.alternateStoreIds("IkWsFHtOY9.Stremio")), []);
-  assert.deepEqual(Array.from(A.catalog.alternateStoreIds("unknown.app")), []);
+  assert.deepEqual(Array.from(A.catalog.storeIds("3201606009684")), ["3201606009684"]);
+  assert.deepEqual(Array.from(A.catalog.storeIds("unknown.app")), []);
 });
 
 test("HBO Max variants retain both verified app and store ID pairs", () => {

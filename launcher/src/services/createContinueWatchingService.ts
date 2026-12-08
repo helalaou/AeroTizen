@@ -97,7 +97,7 @@ export const createContinueWatchingService = ({
     providers.forEach((provider) => provider.cancel());
   };
   const isSelected = (source: ContinueSource) =>
-    !!source.storeId && settings.getSnapshot().continueWatchingApps.includes(source.id);
+    source.storeIds.length > 0 && settings.getSnapshot().continueWatchingApps.includes(source.id);
   const updateMessage = () => {
     if (!apps.getSnapshot().ready) {
       messageKey = "continue.findingApps";

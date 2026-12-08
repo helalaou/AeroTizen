@@ -61,7 +61,7 @@ export const ContinueWatchingSettings = ({ settings, actions, sources, message, 
                 variant="source"
                 selected={settings.continueWatchingApps.includes(source.id)}
                 active={active}
-                disabled={!source.storeId}
+                disabled={source.storeIds.length === 0}
                 onSelect={() => actions.toggleContinueApp(source.id)}
                 describeApp={describeApp}
               />

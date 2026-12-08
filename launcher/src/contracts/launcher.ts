@@ -26,13 +26,11 @@ export interface InputOption {
   readonly port: string;
 }
 export interface ContinueSource {
-  // Feed IDs the same app reports on some TVs, read when storeId has no items.
-  readonly alternateStoreIds?: readonly string[];
   readonly icon?: string;
   readonly id: string;
   readonly name: string;
   readonly status: string;
-  readonly storeId: string;
+  readonly storeIds: readonly string[];
   readonly supportsSeparateBackdrop?: boolean;
 }
 type BackgroundId = Extract<MessageKey, `scene.${string}`> extends `scene.${infer Id}` ? Id : never;
