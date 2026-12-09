@@ -118,6 +118,8 @@
     "samsung_sign_in_failed",
     "samsung_sign_in_required",
     "sdk_failed",
+    "sdk_failed_sdb_ready",
+    "sdk_failed_sdb_unavailable",
     "sdk_unavailable",
     "selection_changed",
     "sign_in_cancelled",
