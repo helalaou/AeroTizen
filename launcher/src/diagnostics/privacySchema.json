@@ -286,6 +286,7 @@
       "launch",
       "pull",
       "push",
+      "reconnect",
       "shell",
       "shell_bounded",
       "tcp_request",
