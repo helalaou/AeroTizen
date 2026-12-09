@@ -21,6 +21,7 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 55" Crystal UHD U8000F (UE55U8000FKXXU) | 2026 | Tizen 9.0 | — | — | — | — | — | — |
 | Samsung 75" QLED Q7F (QE75Q7FAAUXXH) | 2025 | Tizen 9.0 | — | — | — | — | — | — |
 | Samsung 55" Crystal UHD U8092F (UE55U8092FUXXH) | 2025 | Tizen 9.0 | ✅ | ❌ | — | — | — | Native Home setup rolled back in the original test ([#69](https://github.com/helalaou/AeroTizen/issues/69)). |
+| Samsung 48" OLED S93F (QE48S93FAEXXU) | 2025 | Tizen 9.0 | ✅ | ✅ | — | — | — | Startup worked, with the power method unclear. Firmware 1301, CLI 3.2.2, launcher 3.5.1 ([#413](https://github.com/helalaou/AeroTizen/issues/413)). |
 | Samsung 55" OLED S95F (TQ55S95FATXXC) | 2025 | Tizen 9.0 | ✅ | ✅ | — | — | ✅ | Tested with CLI 2.6.0 ([#159](https://github.com/helalaou/AeroTizen/issues/159)). |
 | Samsung 75" QLED Q70D (QA75Q70DAUXZN) | 2024 | Tizen 9.0 | ✅ | ✅ | ✅ | — | ✅ | Tested with CLI 2.6.0. Watcher return failed from YouTube and Prime Video ([#162](https://github.com/helalaou/AeroTizen/issues/162)). |
 | Samsung 65" Crystal UHD DU7200 (UN65DU7200FXZA) | 2024 | Tizen 9.0 | — | — | — | — | — | — |
