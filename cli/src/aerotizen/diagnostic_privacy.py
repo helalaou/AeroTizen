@@ -181,6 +181,7 @@ ENUMS = {
             "applist",
             "shell",
             "shell_bounded",
+            "reconnect",
             "push",
             "pull",
             "install",

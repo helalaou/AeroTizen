@@ -2,11 +2,13 @@ import argparse
 import hashlib
 import json
 import zipfile
+from unittest.mock import MagicMock
 
 import pytest
 
-from aerotizen import build_info, cli, diagnostics
+from aerotizen import build_info, cli, device, diagnostics, sdk
 from aerotizen import diagnostic_privacy as privacy
+from aerotizen.device import DeviceSession, DeviceTransportError
 from aerotizen.sdb import CLSE, OKAY, WRTE, Sdb, SdbError
 
 _read_metadata = diagnostics._metadata
@@ -34,6 +36,65 @@ def test_logging_preserves_machine_output_and_redacts_fragmented_secrets(tmp_pat
     text = next(log_folder.glob("*.log")).read_text()
     assert "SECRET-CREDENTIAL" not in text and "HIDDEN" not in text and "private-person" not in text
     assert "command.finish" in text
+
+
+@pytest.mark.parametrize("reconnect_status", ["ok", "unavailable"])
+def test_sdk_timeout_logs_worker_and_checks_sdb_once(tmp_path, log_folder, monkeypatch, reconnect_status):
+    events = []
+
+    class Client:
+        def __init__(self, host, **kwargs):
+            self.connected = False
+
+        def connect(self, attempts=3):
+            events.append(("connect", attempts))
+            if attempts == 1:
+                assert events[-2] == ("close",)
+                if reconnect_status == "unavailable":
+                    raise SdbError("private socket error")
+            self.connected = True
+            return self
+
+        def close(self):
+            events.append(("close",))
+            self.connected = False
+
+        def __enter__(self):
+            assert self.connected
+            return self
+
+        def __exit__(self, *_):
+            self.close()
+
+        def push(self, data, path):
+            pass
+
+        def shell_bounded(self, command, timeout, max_output):
+            raise TimeoutError("private shell error")
+
+    route, listener = MagicMock(), MagicMock()
+    route.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 49152)
+    listener.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 49153)
+    listener.__enter__.return_value.accept.side_effect = TimeoutError
+    monkeypatch.setattr(device, "Sdb", Client)
+    monkeypatch.setattr(sdk.socket, "socket", MagicMock(side_effect=[route, listener]))
+
+    def command(_args):
+        with DeviceSession("127.0.0.1", lock_dir=tmp_path, direct=True) as session:
+            sdk._run(session, {}, lambda *_: ("test script", "0 vd_applist", "/private-stage", {}))
+
+    with pytest.raises(DeviceTransportError, match="SDK query transport failed"):
+        diagnostics.run_logged(argparse.Namespace(cmd="home"), command, tmp_path)
+
+    assert events[:3] == [("connect", 3), ("close",), ("connect", 1)]
+    assert len(events) == (4 if reconnect_status == "ok" else 3)
+    log = next(log_folder.glob("*.log")).read_text()
+    records = [json.loads(line) for line in log.splitlines()]
+    operations = [record["data"] for record in records if record["event"] == "device.operation"]
+    assert [operation["method"] for operation in operations] == ["push", "shell_bounded", "reconnect"]
+    assert operations[1]["error_type"] == "TimeoutError"
+    assert operations[2]["status"] == reconnect_status
+    assert "private" not in log and "vd_applist" not in log
 
 
 def test_logs_rotate_without_touching_backups_and_failures_keep_original_exit(
