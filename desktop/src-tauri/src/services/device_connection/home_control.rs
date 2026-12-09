@@ -1,4 +1,4 @@
-use super::{root_pairing, sdb::ReadCommand, Session, TvConnection};
+use super::{root_pairing, route, sdb::ReadCommand, Route, Session, TvConnection};
 use crate::{
     models::{AppError, AppResult, HomeEligibilityEvidence},
     services::{
@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 use std::{net::Ipv4Addr, time::Duration};
 use tokio::time::timeout;
 const HOME_TIMEOUT: Duration = Duration::from_secs(120);
+const RECONNECT_CHECK_TIMEOUT: Duration = Duration::from_secs(2);
 const LAUNCH_TIMEOUT: Duration = Duration::from_secs(8);
 const MAX_LAUNCH_BYTES: usize = 8192;
 struct HomeDevice<'a> {
@@ -61,6 +62,32 @@ impl Device for HomeDevice<'_> {
     }
 }
 impl Session<'_> {
+    async fn reconnect_evidence(self, mut error: AppError) -> AppError {
+        let Ok(address) = root_pairing::host_address(self.host) else {
+            return error;
+        };
+        let Ok(Route::Developer(source)) = route(
+            self.receipt.as_ref(),
+            self.info.as_ref().and_then(|info| info.get("developerIP")),
+        ) else {
+            return error;
+        };
+        // Keep the TV lock until the fresh handshake ends.
+        drop(self.connection);
+        let result = timeout(
+            RECONNECT_CHECK_TIMEOUT,
+            self.owner.connect_once(address, Route::Developer(source)),
+        )
+        .await;
+        error.code = if matches!(result, Ok(Ok(_))) {
+            sdk::SDK_FAILED_SDB_READY
+        } else {
+            sdk::SDK_FAILED_SDB_UNAVAILABLE
+        }
+        .into();
+        error
+    }
+
     pub(super) async fn launcher_eligibility(&mut self) -> AppResult<HomeEligibilityEvidence> {
         let files = helper_payloads::home_query()?;
         let host = root_pairing::host_address(self.host)?;
@@ -181,14 +208,15 @@ impl TvConnection {
         writer: Vec<PayloadFile>,
     ) -> AppResult<Value> {
         let fallback = json!({"modelName":original.document["device"]["model"],"model":original.document["device"]["platform"]});
-        timeout(HOME_TIMEOUT, async {
+        let (result, session) = timeout(HOME_TIMEOUT, async {
             let session = self.open(host, Some(expected), true).await?;
             let mut device = HomeDevice {
                 session,
                 query,
                 fallback,
             };
-            home_control::change(&mut device, original, action, writer).await
+            let result = home_control::change(&mut device, original, action, writer).await;
+            Ok::<_, AppError>((result, device.session))
         })
         .await
         .map_err(|_| {
@@ -196,7 +224,13 @@ impl TvConnection {
                 "connection_timeout",
                 "Home settings timed out. Refresh the current settings before retrying.",
             )
-        })?
+        })??;
+        match result {
+            Err(error) if error.code == sdk::SDK_FAILED => {
+                Err(session.reconnect_evidence(error).await)
+            }
+            result => result,
+        }
     }
 }
 
