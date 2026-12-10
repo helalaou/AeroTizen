@@ -199,6 +199,16 @@
       ]
     },
     {
+      "key": "mediaset-infinity",
+      "name": "Mediaset Infinity",
+      "variants": [
+        {
+          "appId": "g3zzYA7yO8.InfinityNew",
+          "storeId": "3201609010702"
+        }
+      ]
+    },
+    {
       "key": "netflix",
       "name": "Netflix",
       "variants": [
@@ -250,6 +260,16 @@
       "legacy": {
         "artworkNames": ["prime video", "amazon prime video"]
       }
+    },
+    {
+      "key": "raiplay",
+      "name": "RaiPlay",
+      "variants": [
+        {
+          "appId": "5im3FztIhW.RaiTVtizen",
+          "storeId": "111399002034"
+        }
+      ]
     },
     {
       "key": "samsung-tv-plus",
