@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.6.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.5.1...launcher-v3.6.0) (2026-12-10)
+
+
+### Features
+
+* **launcher:** add RaiPlay and Mediaset Infinity artwork IDs ([#420](https://github.com/helalaou/AeroTizen/issues/420)) ([b1f91d9](https://github.com/helalaou/AeroTizen/commit/b1f91d9f48a3c291e9825b078e0f5c0518d2acb9))
+* **launcher:** show Apple Music and Samsung Browser in All apps ([#421](https://github.com/helalaou/AeroTizen/issues/421)) ([1458b4b](https://github.com/helalaou/AeroTizen/commit/1458b4bf8feffae714eb3454586a540b78353fa8))
+
+
+### Bug Fixes
+
+* **cli:** record SDB evidence after SDK timeouts ([#411](https://github.com/helalaou/AeroTizen/issues/411)) ([f0767f0](https://github.com/helalaou/AeroTizen/commit/f0767f0239c8bb111d28a6fe6ae5acbe79d71320))
+
 ## [3.5.1](https://github.com/helalaou/AeroTizen/compare/launcher-v3.5.0...launcher-v3.5.1) (2026-12-07)
 
 
