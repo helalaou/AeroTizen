@@ -27,6 +27,8 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 65" Crystal UHD DU7200 (UN65DU7200FXZA) | 2024 | Tizen 9.0 | — | — | — | — | — | — |
 | Samsung 85" Crystal UHD DU7179 (GU85DU7179UXZG) | 2024 | Tizen 8.0 | ✅ | ✅ | — | — | — | Startup worked, with the power method unclear. Steam Link on HDMI showed a black screen on launcher 2.5.0 ([#103](https://github.com/helalaou/AeroTizen/issues/103)). |
 | Samsung 65" The Frame LS03D (QE65LS03DAUXXU) | 2024 | Tizen 9.0 | ✅ | ✅ | ✅ | — | ✅ | [Frame tests](home-pc-flow.md#compatibility-and-testing-on-another-tv). Cold boot passed with Native Home and startup enabled. |
+| Samsung 55" Neo QLED QN85D (QN55QN85DBGXZD) | 2024 | Tizen 9.0 | ✅ | ✅ | — | — | — | Firmware `T-PTMDUABC-0090-REL-202605141702`, CLI 2.4.0. Tested with Art Home, a fork that ships the AeroTizen service and package ID unchanged. Startup worked after a black screen of about 30 seconds, with the power method unclear. Before Native Home, Watcher did not return from a sideloaded TizenTube. |
+| Samsung 50" QLED Q60D (QN50Q60DAGXZD) | 2024 | Tizen 9.0 | ✅ | ✅ | — | — | — | Firmware `T-NKLDUABC-0090-REL-202603190159`, CLI 2.5.0. Tested with Art Home, a fork that ships the AeroTizen service and package ID unchanged. Startup worked, with the power method unclear. |
 | Samsung 98" Neo QLED 8K QN990C (QA98QN990CUXZN) | 2023 | Unknown | — | — | — | — | — | — |
 | Samsung 70" Crystal UHD CU7000 (UN70CU7000DXZA) | 2023 | Tizen 9.0 | — | — | — | — | — | — |
 | Samsung 65" Crystal UHD CU7000 (UN65CU7000DXZA) | 2023 | Tizen 9.0 | ✅ | ✅ | ❌ | — | — | Watcher failed on launcher 2.4.0 soon after install. A restart before the test was unconfirmed ([#82](https://github.com/helalaou/AeroTizen/issues/82)). |
