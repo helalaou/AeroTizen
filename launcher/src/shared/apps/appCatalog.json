@@ -24,6 +24,17 @@
       ]
     },
     {
+      "key": "apple-music",
+      "name": "Apple Music",
+      "variants": [
+        {
+          "appId": "org.tizen.apple.apple-music",
+          "storeId": "3201908019041",
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "apple-tv",
       "name": "Apple TV",
       "variants": [
@@ -59,6 +70,17 @@
       "legacy": {
         "artworkNames": ["bbc sounds"]
       }
+    },
+    {
+      "key": "browser",
+      "name": "Browser",
+      "variants": [
+        {
+          "appId": "org.tizen.browser",
+          "storeId": "3202010022079",
+          "preloaded": true
+        }
+      ]
     },
     {
       "key": "canal-plus",
