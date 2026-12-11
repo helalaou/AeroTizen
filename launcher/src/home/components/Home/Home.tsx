@@ -31,7 +31,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const scroll = useStoreSelector(env.state, (state) => state.scroll);
   const { apps, inputs, items, ready } = useStore(env.inventory);
   const definition = getHomeLayout(settings.homeLayout);
-  const { ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
+  const { Page, ProgrammeFeature, Sections, rootClass, showProgrammeDetails } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
@@ -46,6 +46,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     !showContinueWatching &&
     visibleHome.length > 0 &&
     (usesHomeAppRail(settings) || visibleHome.length <= settings.homeCardColumns);
+  const pageDrawn = Boolean(Page) && onHome;
   const atAppsEnd = page === "apps" && scroll === appsEndOffset;
   useLayoutEffect(() => {
     const viewport = env.viewport.current;
@@ -142,11 +143,30 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               data-home-content
               data-page={page}
               data-docked={dockInputs ? "true" : "false"}
+              data-fill={pageDrawn ? "true" : "false"}
               ref={env.rows}
               style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
             >
-              <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
-                <Sections definition={definition} sections={homeSections} />
+              <div
+                class={styles.page}
+                data-home-page
+                data-page={page}
+                data-docked={dockInputs ? "true" : "false"}
+                data-fill={pageDrawn ? "true" : "false"}
+              >
+                {Page && onHome ? (
+                  <Page
+                    env={env}
+                    ids={visibleHome}
+                    apps={apps}
+                    items={showContinueWatching ? items : []}
+                    inputs={inputs}
+                    settings={settings}
+                    active={active}
+                  />
+                ) : (
+                  <Sections definition={definition} sections={homeSections} />
+                )}
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}
