@@ -10,11 +10,9 @@ import styles from "./ContinueWatchingSourceBadge.module.css";
 export const ContinueWatchingSourceBadge = ({
   env,
   item: { sourceId, sourceName, sourceIcon },
-  placement = "corner",
 }: {
   env: HomeEnvironment;
   item: ContinueItem;
-  placement?: "corner" | "inline";
 }) => {
   const installed = useStoreSelector(env.inventory, ({ apps }) => apps.find((app) => app.id === sourceId));
   const presentation = useMemo(
@@ -22,7 +20,7 @@ export const ContinueWatchingSourceBadge = ({
     [env, installed, sourceId, sourceName, sourceIcon],
   );
   return (
-    <div class={styles.badge} data-continue-part="source-badge" data-placement={placement} aria-hidden="true">
+    <div class={styles.badge} data-continue-part="source-badge" aria-hidden="true">
       <AppArtwork presentation={presentation} active variant="badge" />
     </div>
   );

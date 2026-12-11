@@ -63,6 +63,35 @@
     box-shadow: var(--continue-artwork-mark-shadow, none);
     pointer-events: none;
   }
+
+  &[data-details="overlay"]::after {
+    display: none;
+  }
+}
+
+.overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  color: var(--continue-overlay-text, #fff);
+
+  &[data-titled="true"] {
+    padding-top: 40px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.5) 55%, transparent);
+  }
+
+  .progress[data-empty="true"] {
+    background: transparent;
+  }
+}
+
+.overlayTitle {
+  padding: 0 16px 12px;
+  font-size: 24px;
+  font-weight: var(--continue-title-weight, 500);
+  line-height: 1.2;
 }
 
 .image {

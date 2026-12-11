@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import type { ContinueItem } from "../../../contracts/launcher";
 import { cardArtwork } from "../../../shared/continueWatchingArtwork";
+import { getContinueProgress } from "../../../shared/continueWatchingProgress";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import text from "../../../shared/styles/text.module.css";
 import type { HomeEnvironment } from "../../types";
@@ -12,18 +13,31 @@ import { HomeControl } from "../HomeControl/HomeControl";
 import styles from "./ContinueWatchingCard.module.css";
 import { observeArtworkVisibility } from "./observeArtworkVisibility";
 
-const MIN_PLAYBACK_SECONDS = 1;
+export type ContinueCardDetails = "below" | "overlay";
 
 interface Props {
   coverArt?: boolean;
+  details?: ContinueCardDetails;
   env: HomeEnvironment;
   item: ContinueItem;
-  showDetails?: boolean;
   visible?: boolean;
 }
 
+const ContinueProgress = ({ progress }: { progress: number }) => (
+  <div
+    class={styles.progress}
+    data-continue-part="progress"
+    data-empty={progress > 0 ? "false" : "true"}
+    aria-hidden="true"
+  >
+    {progress > 0 && (
+      <div class={styles.progressFill} data-continue-part="progress-fill" style={{ width: progress + "%" }} />
+    )}
+  </div>
+);
+
 export const ContinueWatchingCard = memo(
-  ({ coverArt = false, env, item, showDetails = true, visible = true }: Props) => {
+  ({ coverArt = false, details = "below", env, item, visible = true }: Props) => {
     const { t } = useTranslation();
     const episode =
       item.season > 0 && item.episode > 0 ? t("continue.episode", { season: item.season, episode: item.episode }) : "";
@@ -64,10 +78,7 @@ export const ContinueWatchingCard = memo(
     const source = [useArtwork(thumbnail), useArtwork(background), useArtwork(sourcePoster)].find(({ src }) => src);
     const artwork = cover.src ? cover : source;
     const awaitingPoster = watchPoster && !poster;
-    const progress =
-      item.duration > 0 && item.playback >= MIN_PLAYBACK_SECONDS
-        ? Math.min(100, (item.playback / item.duration) * 100)
-        : 0;
+    const progress = getContinueProgress(item);
     return (
       <HomeControl
         env={env}
@@ -80,7 +91,7 @@ export const ContinueWatchingCard = memo(
             : t("continue.itemTitle", { title: item.title, source: item.sourceName })
         }
       >
-        <div class={styles.artwork} data-continue-part="artwork" ref={artworkNode}>
+        <div class={styles.artwork} data-continue-part="artwork" data-details={details} ref={artworkNode}>
           {!awaitingPoster && artwork?.src && (
             <img
               key={artwork.src}
@@ -92,20 +103,26 @@ export const ContinueWatchingCard = memo(
               onError={artwork.onError}
             />
           )}
-          {showDetails && <ContinueWatchingSourceBadge env={env} item={item} />}
-        </div>
-        {showDetails && !coverArt && (
-          <>
+          {details === "below" && <ContinueWatchingSourceBadge env={env} item={item} />}
+          {details === "overlay" && (
             <div
-              class={styles.progress}
-              data-continue-part="progress"
-              data-empty={progress > 0 ? "false" : "true"}
+              class={styles.overlay}
+              data-continue-part="overlay"
+              data-titled={coverArt ? "false" : "true"}
               aria-hidden="true"
             >
-              {progress > 0 && (
-                <div class={styles.progressFill} data-continue-part="progress-fill" style={{ width: progress + "%" }} />
+              {!coverArt && (
+                <div class={styles.overlayTitle + " " + text.truncate} data-continue-part="title">
+                  {item.title}
+                </div>
               )}
+              <ContinueProgress progress={progress} />
             </div>
+          )}
+        </div>
+        {details === "below" && !coverArt && (
+          <>
+            <ContinueProgress progress={progress} />
             <div class={styles.label} data-continue-part="label">
               <div class={styles.details}>
                 <div
