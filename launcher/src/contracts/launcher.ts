@@ -30,7 +30,7 @@ export interface ContinueSource {
   readonly id: string;
   readonly name: string;
   readonly status: string;
-  readonly storeId: string;
+  readonly storeIds: readonly string[];
   readonly supportsSeparateBackdrop?: boolean;
 }
 type BackgroundId = Extract<MessageKey, `scene.${string}`> extends `scene.${infer Id}` ? Id : never;

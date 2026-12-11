@@ -8,20 +8,17 @@ const { shortAppName } = loadTypeScript("launcher/src/shared/apps/appNames.ts");
 test("catalogue variants resolve their paired IDs and only preloaded apps map to the watcher", () => {
   for (const entry of appCatalog.apps) {
     for (const variant of entry.variants) {
-      assert.equal(appCatalog.storeId(variant.appId), variant.storeId ?? null, entry.key);
-      assert.equal(appCatalog.preloadedStoreId(variant.appId), variant.preloaded ? variant.storeId : null, entry.key);
-      if (variant.storeId) {
-        assert.equal(appCatalog.storeId(variant.storeId), variant.storeId, entry.key);
-        assert.equal(
-          appCatalog.artworkStoreId(Object.freeze({ id: variant.storeId, name: "Renamed app" })),
-          variant.storeId,
-          entry.key,
-        );
+      const storeId = variant.storeIds[0] ?? null;
+      assert.equal(appCatalog.storeId(variant.appId), storeId, entry.key);
+      assert.equal(appCatalog.preloadedStoreId(variant.appId), variant.preloaded ? storeId : null, entry.key);
+      for (const id of variant.storeIds) {
+        assert.equal(appCatalog.storeId(id), id, entry.key);
+        assert.equal(appCatalog.artworkStoreId(Object.freeze({ id, name: "Renamed app" })), id, entry.key);
       }
     }
     for (const alias of entry.legacy?.artworkNames ?? []) {
       const app = Object.freeze({ id: "unknown.app", name: alias.toUpperCase() + " - extra details" });
-      assert.equal(appCatalog.artworkStoreId(app), entry.variants[0].storeId ?? null, alias);
+      assert.equal(appCatalog.artworkStoreId(app), entry.variants[0].storeIds[0] ?? null, alias);
     }
   }
   for (const id of ["unknown.app", "constructor", "__proto__"]) {
@@ -106,18 +103,18 @@ test("catalogue indexing accepts readonly inputs and preserves first alias and I
     Object.freeze({
       key: "sideloaded",
       name: "Sideloaded",
-      variants: Object.freeze([Object.freeze({ appId: "side.app", sideloaded: true })]),
+      variants: Object.freeze([Object.freeze({ appId: "side.app", sideloaded: true, storeIds: Object.freeze([]) })]),
     }),
     Object.freeze({
       key: "first",
       name: "First",
-      variants: Object.freeze([Object.freeze({ appId: "first.app", storeId: "123" })]),
+      variants: Object.freeze([Object.freeze({ appId: "first.app", storeIds: Object.freeze(["123"]) })]),
       legacy: Object.freeze({ artworkNames: Object.freeze(["shared"]) }),
     }),
     Object.freeze({
       key: "second",
       name: "Second",
-      variants: Object.freeze([Object.freeze({ appId: "second.app", storeId: "456" })]),
+      variants: Object.freeze([Object.freeze({ appId: "second.app", storeIds: Object.freeze(["456"]) })]),
       legacy: Object.freeze({ artworkNames: Object.freeze(["shared"]) }),
     }),
   ]);
