@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   timeZone: "tv",
   continueWatching: false,
   continueWatchingApps: [],
+  continueWatchingBackdrop: true,
   continueWatchingCoverArt: false,
   showContinueWatchingHeading: true,
   showInputsHeading: true,

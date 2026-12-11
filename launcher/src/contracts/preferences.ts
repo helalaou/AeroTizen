@@ -27,6 +27,7 @@ export interface SettingsValues {
   clockPosition: "start" | "end";
   continueWatching: boolean;
   continueWatchingApps: string[];
+  continueWatchingBackdrop: boolean;
   continueWatchingCoverArt: boolean;
   customColour: string;
   customGradient: CustomGradient;

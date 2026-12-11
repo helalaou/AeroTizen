@@ -7,9 +7,11 @@ export interface HomeLayoutDefinition {
   readonly appArrangement: HomeAppArrangement | "preference";
   readonly backdropLookup: boolean;
   readonly belowFold: readonly HomeSection[];
+  readonly bottomAligned: boolean;
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
   readonly main: readonly HomeSection[];
+  readonly pictureInBackground: boolean;
   readonly scroll: "offset" | "native";
 }
 
@@ -18,19 +20,34 @@ const homeLayouts = {
     appArrangement: "preference",
     backdropLookup: false,
     belowFold: [],
+    bottomAligned: false,
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
     main: ["apps", "continueWatching", "inputs"],
+    pictureInBackground: false,
     scroll: "offset",
   },
   cinema: {
     appArrangement: "scroll",
     backdropLookup: true,
     belowFold: ["apps", "inputs"],
+    bottomAligned: false,
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],
+    pictureInBackground: false,
     scroll: "native",
+  },
+  lounge: {
+    appArrangement: "scroll",
+    backdropLookup: true,
+    belowFold: [],
+    bottomAligned: true,
+    dockInputsWhenSpaceAllows: false,
+    labelKey: "appearance.lounge",
+    main: ["continueWatching", "apps", "inputs"],
+    pictureInBackground: true,
+    scroll: "offset",
   },
 } as const satisfies Readonly<Record<string, HomeLayoutDefinition>>;
 
