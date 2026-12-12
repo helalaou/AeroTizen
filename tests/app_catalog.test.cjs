@@ -81,6 +81,31 @@ test("a display name finds the store ID of a package installed under another app
   assert.equal(A.catalog.storeIdByName("Unrelated name"), null);
 });
 
+// Seen on a 2023 S95C (Tizen 9): each store ID was matched to its app by comparing the TV's
+// cached store artwork with the installed package icon.
+test("Middle East streaming apps resolve to their store artwork", () => {
+  const { A } = runtime();
+  const expected = {
+    "w9aA6lafN6.Anghami": "3201904018264",
+    "To6gi5fDeT.IBOPlayerTV": "3202107024449",
+    "Ggl33q588H.MBC": "111477000821",
+    "BlDC3WXVuw.sample": "3201410000133",
+    "Tv2TzjwBfW.TOD": "3202206027660",
+    "J5PGJgxrjt.WatchIT": "3202001019931",
+    "yvoS9TN5KY.YangoSpark": "3202311033069",
+  };
+  for (const [id, storeId] of Object.entries(expected)) {
+    assert.equal(A.catalog.storeId(id), storeId, id);
+    assert.equal(A.catalog.artworkStoreId({ id, name: "Unrelated name" }), storeId, id);
+  }
+});
+
+test("Jellyfin installed under another app ID finds its artwork by name", () => {
+  const { A } = runtime();
+  assert.equal(A.catalog.storeId("rTn6ClEurC.Jellyfin"), null);
+  assert.equal(A.catalog.artworkStoreId({ id: "rTn6ClEurC.Jellyfin", name: "Jellyfin" }), "3202007021208");
+});
+
 test("TizenBrew is the explicit sideloaded exception and never maps to a store", () => {
   const { A } = runtime();
   const sideloaded = A.catalog.apps.filter((entry) => entry.variants.some((variant) => variant.sideloaded));
