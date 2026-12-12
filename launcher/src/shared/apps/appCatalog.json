@@ -24,6 +24,16 @@
       ]
     },
     {
+      "key": "anghami",
+      "name": "Anghami",
+      "variants": [
+        {
+          "appId": "w9aA6lafN6.Anghami",
+          "storeId": "3201904018264"
+        }
+      ]
+    },
+    {
       "key": "apple-music",
       "name": "Apple Music",
       "variants": [
@@ -161,6 +171,16 @@
       ]
     },
     {
+      "key": "ibo-pro-player",
+      "name": "IBO Pro Player",
+      "variants": [
+        {
+          "appId": "To6gi5fDeT.IBOPlayerTV",
+          "storeId": "3202107024449"
+        }
+      ]
+    },
+    {
       "key": "itvx",
       "name": "ITVX",
       "variants": [
@@ -181,7 +201,10 @@
           "appId": "AprZAARz4r.Jellyfin",
           "storeId": "3202007021208"
         }
-      ]
+      ],
+      "legacy": {
+        "artworkNames": ["jellyfin"]
+      }
     },
     {
       "key": "max",
@@ -195,6 +218,16 @@
           "appId": "fjpfQryJuR.HBOMaxCTV",
           "storeId": "3202311033168",
           "preloaded": true
+        }
+      ]
+    },
+    {
+      "key": "mbc-shahid",
+      "name": "MBC Shahid",
+      "variants": [
+        {
+          "appId": "Ggl33q588H.MBC",
+          "storeId": "111477000821"
         }
       ]
     },
@@ -216,6 +249,16 @@
           "appId": "org.tizen.netflix-app",
           "storeId": "3201907018807",
           "preloaded": true
+        }
+      ]
+    },
+    {
+      "key": "osn-plus",
+      "name": "OSN+",
+      "variants": [
+        {
+          "appId": "BlDC3WXVuw.sample",
+          "storeId": "3201410000133"
         }
       ]
     },
@@ -321,6 +364,16 @@
       ]
     },
     {
+      "key": "tod",
+      "name": "TOD",
+      "variants": [
+        {
+          "appId": "Tv2TzjwBfW.TOD",
+          "storeId": "3202206027660"
+        }
+      ]
+    },
+    {
       "key": "tubi",
       "name": "Tubi",
       "variants": [
@@ -354,6 +407,16 @@
       }
     },
     {
+      "key": "watch-it",
+      "name": "WATCH IT",
+      "variants": [
+        {
+          "appId": "J5PGJgxrjt.WatchIT",
+          "storeId": "3202001019931"
+        }
+      ]
+    },
+    {
       "key": "workspace",
       "name": "Workspace",
       "variants": [
@@ -370,6 +433,16 @@
         {
           "appId": "GHI3a0zMSx.XboxGamePass",
           "storeId": "3202203026799"
+        }
+      ]
+    },
+    {
+      "key": "yango-play",
+      "name": "Yango Play",
+      "variants": [
+        {
+          "appId": "yvoS9TN5KY.YangoSpark",
+          "storeId": "3202311033069"
         }
       ]
     },
