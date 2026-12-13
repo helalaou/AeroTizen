@@ -32,7 +32,7 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 98" Neo QLED 8K QN990C (QA98QN990CUXZN) | 2023 | Unknown | — | — | — | — | — | — |
 | Samsung 70" Crystal UHD CU7000 (UN70CU7000DXZA) | 2023 | Tizen 9.0 | — | — | — | — | — | — |
 | Samsung 65" Crystal UHD CU7000 (UN65CU7000DXZA) | 2023 | Tizen 9.0 | ✅ | ✅ | ❌ | — | — | Watcher failed on launcher 2.4.0 soon after install. A restart before the test was unconfirmed ([#82](https://github.com/helalaou/AeroTizen/issues/82)). |
-| Samsung 75" Crystal UHD CU7100 (UE75CU7100KXXU) | 2023 | Tizen 9.0 | ✅ | ✅ | ✅ | — | — | Watcher took about 5–10 seconds to return after pressing Home. With Native Home enabled, AeroTizen opened on restart (long press of the remote power button). Tested with CLI 3.2.3 and launcher 3.6.0 ([#429](https://github.com/helalaou/AeroTizen/issues/429)). |
+| Samsung 75" Crystal UHD CU7100 (UE75CU7100KXXU) | 2023 | Tizen 9.0 | ✅ | ✅ | ✅ | — | — | [#429](https://github.com/helalaou/AeroTizen/issues/429) |
 | Samsung 65" Crystal UHD CU7172 (UE65CU7172UXXH) | 2023 | Tizen 9.0 | ✅ | ✅ | — | — | — | — |
 | Samsung 75" Crystal UHD CU7650 (UA75CU7650KXXL) | 2023 | Tizen 9.0 | ✅ | ❌ | ✅ | — | — | Native Home backup and root setup failed on CLI 3.0.1 and launcher 3.1.0. SDB recovered after a power cycle ([#270](https://github.com/helalaou/AeroTizen/issues/270)). |
 | Samsung 55" QLED Q65C (QN55Q65CAGXZD) | 2023 | Tizen 9.0 | ✅ | ✅ | — | — | ✅ | Native Home setup used CLI 3.0.0. The report lists CLI 3.2.2 and launcher 3.5.1 with local Continue Watching changes ([#410](https://github.com/helalaou/AeroTizen/issues/410)). |
