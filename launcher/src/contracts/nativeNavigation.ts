@@ -16,6 +16,7 @@ export interface NativeNavigationCommands extends Required<
 > {
   openNativeViewer(source?: unknown, hdmi?: NativeHdmiHandoff | null): boolean;
   openSamsungHome(): void;
+  openUsbMedia(): boolean;
 }
 
 export interface NativeNavigation {

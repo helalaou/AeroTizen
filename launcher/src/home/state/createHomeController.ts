@@ -1,4 +1,5 @@
 import { getAppGridColumns } from "../../shared/apps/appCardSizes";
+import { LIVE_TV_HOME_ID, visibleHomeAppIds } from "../../shared/apps/homeAppIds";
 import { getHomeLayout, usesHomeAppRail } from "../../shared/homeLayout";
 import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
@@ -161,9 +162,8 @@ export const createHomeController = (
       state.getSnapshot().draft ||
       (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]);
     // Movement must address the same visible IDs as the grid, not stale saved apps.
-    return saved.filter(
-      (id) => id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id),
-    );
+    const { apps, ready } = inventory.getSnapshot();
+    return visibleHomeAppIds(saved, apps, ready, runtime.config.FIREPLACE_ID);
   };
   const ids = () =>
     state.getSnapshot().page === "home" ? homeIds() : inventory.getSnapshot().apps.map((app) => app.id);
@@ -346,6 +346,27 @@ export const createHomeController = (
       runtime.apps.openStore();
     } else if (key.startsWith("app:")) {
       const id = key.slice(4);
+      if (id === LIVE_TV_HOME_ID) {
+        const liveSource = () => runtime.inputs.getSnapshot().sources.find((source) => source.type === "TV");
+        const source = liveSource();
+        if (source) {
+          runtime.inputs.show(source);
+        } else {
+          runtime.inputs.load((loaded) => {
+            const current = state.getSnapshot();
+            if (!current.active || current.selected !== key) {
+              return;
+            }
+            const detected = loaded ? liveSource() : undefined;
+            if (detected) {
+              runtime.inputs.show(detected);
+            } else {
+              runtime.toast(runtime.translate("inputs.couldNotShow", { input: runtime.translate("inputs.liveTv") }));
+            }
+          });
+        }
+        return;
+      }
       const app = runtime.apps.byId(id);
       if (id === runtime.config.FIREPLACE_ID) {
         runtime.apps.playFireplace();

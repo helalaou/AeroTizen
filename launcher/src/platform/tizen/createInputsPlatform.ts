@@ -2,7 +2,7 @@ import type { UiDiagnostics } from "../../contracts/diagnostics";
 import type { InputsPlatform } from "../../contracts/inputs";
 import type { InputSource } from "../../contracts/launcher";
 import type { NativeHdmiHandoff } from "../../contracts/nativeNavigation";
-import { hasRecognizedDevice, sourceKey } from "../../shared/inputs/inputSources";
+import { hasRecognizedDevice, sourceKey, USB_MEDIA_SOURCE } from "../../shared/inputs/inputSources";
 
 import type { IpControlTizen } from "./createIpControlPlatform";
 import { createIpControlPlatform } from "./createIpControlPlatform";
@@ -11,6 +11,7 @@ export interface InputsTizen extends IpControlTizen {
   application?: {
     getCurrentApplication(): { getRequestedAppControl(): { appControl?: { operation?: string } } | null };
   };
+  ApplicationControl?: unknown;
   systeminfo?: {
     addPropertyValueChangeListener?(property: string, listener: () => void): number;
     getPropertyValue?(property: string, done: (info: unknown) => void, failed: () => void): void;
@@ -30,6 +31,7 @@ interface InputsHost {
   AeroTizen: {
     config?: { SERVICE_ID: string };
     homewatch: {
+      openUsbMedia?(): boolean;
       openNativeViewer?(source: unknown, hdmi: NativeHdmiHandoff | null): boolean;
       start?(ready: () => void, failed: () => void): void;
     };
@@ -153,16 +155,18 @@ export const createInputsPlatform = (host: InputsHost): InputsPlatform => {
               add(info.connected, true);
               add(info.disconnected, false);
               nativeSources = new Map([...sources].map(([key, value]) => [key, value.native]));
-              finish(
-                [...sources.values()]
-                  .map(({ source }) => source)
-                  .sort(
-                    (a, b) =>
-                      Number(a.type === "TV") - Number(b.type === "TV") ||
-                      Number(b.connected) - Number(a.connected) ||
-                      (a.number || 0) - (b.number || 0),
-                  ),
-              );
+              const inputs = [...sources.values()]
+                .map(({ source }) => source)
+                .sort(
+                  (a, b) =>
+                    Number(a.type === "TV") - Number(b.type === "TV") ||
+                    Number(b.connected) - Number(a.connected) ||
+                    (a.number || 0) - (b.number || 0),
+                );
+              if (tizen?.ApplicationControl && tizen.application && host.AeroTizen.homewatch.openUsbMedia) {
+                inputs.push(USB_MEDIA_SOURCE);
+              }
+              finish(inputs);
             },
             () => finish(null),
           );
@@ -175,6 +179,9 @@ export const createInputsPlatform = (host: InputsHost): InputsPlatform => {
       };
     },
     openNative(source, hdmi) {
+      if (source.type === USB_MEDIA_SOURCE.type) {
+        return host.AeroTizen.homewatch.openUsbMedia?.() === true;
+      }
       return host.AeroTizen.homewatch.openNativeViewer?.(nativeSource(source), hdmi) === true;
     },
     setSource(source, done, failed) {
