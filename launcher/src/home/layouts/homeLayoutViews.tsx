@@ -8,7 +8,7 @@ const FlowSections = ({ definition, sections }: HomeLayoutSectionsProps) => (
 );
 
 const homeLayoutViews: Readonly<Record<HomeLayoutId, HomeLayoutView>> = {
-  standard: { Sections: FlowSections, showProgrammeDetails: true },
+  standard: { Sections: FlowSections, programmeCardDetails: "below" },
   cinema: cinemaLayout,
 };
 

@@ -2,7 +2,7 @@ import type { ContinueItem } from "../../../contracts/launcher";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { HomeEnvironment } from "../../types";
-import { ContinueWatchingCard } from "../ContinueWatchingCard/ContinueWatchingCard";
+import { type ContinueCardDetails, ContinueWatchingCard } from "../ContinueWatchingCard/ContinueWatchingCard";
 import { HomeSectionHeading } from "../HomeSectionHeading/HomeSectionHeading";
 import { HorizontalScroller } from "../HorizontalScroller/HorizontalScroller";
 
@@ -12,14 +12,14 @@ export const ContinueWatchingRow = ({
   env,
   items,
   coverArt,
-  showDetails,
+  details,
   showHeading,
   visible,
 }: {
   coverArt: boolean;
+  details: ContinueCardDetails;
   env: HomeEnvironment;
   items: readonly ContinueItem[];
-  showDetails: boolean;
   showHeading: boolean;
   visible: boolean;
 }) => {
@@ -45,7 +45,7 @@ export const ContinueWatchingRow = ({
             key={item.key}
             env={env}
             item={item}
-            showDetails={showDetails}
+            details={details}
             coverArt={coverArt}
             visible={visible}
           />

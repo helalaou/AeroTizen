@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.7.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.6.0...launcher-v3.7.0) (2026-12-15)
+
+
+### Features
+
+* **launcher:** give Cinema two screens ([#390](https://github.com/helalaou/AeroTizen/issues/390)) ([2fabe9d](https://github.com/helalaou/AeroTizen/commit/2fabe9de52f9869a8d5bb0a349870871b7e79065))
+
+
+### Bug Fixes
+
+* **launcher:** add Middle East streaming app IDs and a Jellyfin name match ([#428](https://github.com/helalaou/AeroTizen/issues/428)) ([fd398c7](https://github.com/helalaou/AeroTizen/commit/fd398c77a7222d2b435d757a546902de9cd0fc01))
+
 ## [3.6.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.5.1...launcher-v3.6.0) (2026-12-10)
 
 

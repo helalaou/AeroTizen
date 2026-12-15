@@ -817,8 +817,9 @@ test("wallpaper is a weather consumer even when the widget is hidden; turning bo
   assert.equal(h.requests.length, 1);
   assert.equal(h.weather.getSnapshot().visible, false);
   const url = new URL(h.requests[0].url);
-  assert.equal(url.searchParams.get("daily"), "sunrise,sunset");
-  assert.equal(url.searchParams.get("timezone"), "UTC");
+  assert.equal(url.searchParams.get("daily"), "sunrise,sunset,temperature_2m_max,temperature_2m_min");
+  assert.equal(url.searchParams.get("timezone"), "auto");
+  assert.equal(url.searchParams.get("timeformat"), "unixtime");
   h.preferences.weatherPhoto = false;
   h.syncSettings();
   assert.equal(h.requests[0].aborted, true);
@@ -1291,4 +1292,53 @@ test("synchronous transport callbacks and disposal cannot leave a refresh timer 
   assert.equal(aborts, 1);
   assert.equal(timers.size, 0);
   assert.equal(listeners.size, 0);
+});
+test("the forecast publishes today's range and the next sun event, converts the range with the unit and keeps them in the cache", () => {
+  const h = harness({ settings: { weatherLocation: london } });
+  h.start();
+  const daily = {
+    sunrise: [1799999880, 1800086220],
+    sunset: [1800030060, 1800116580],
+    temperature_2m_max: [8.4, 9.1],
+    temperature_2m_min: [1.6, 2.2],
+  };
+  h.requests[0].respond({ ...conditions(), daily });
+  const today = h.weather.getSnapshot();
+  assert.equal(today.high, 8.4);
+  assert.equal(today.low, 1.6);
+  assert.equal(today.nextSun, "sunset");
+  assert.equal(today.nextSunAt, Date.parse("2027-01-15T16:21Z"));
+
+  const reboot = harness({ saved: h.cached(), settings: { weatherLocation: london } });
+  reboot.start();
+  assert.equal(reboot.weather.getSnapshot().high, 8.4);
+  assert.equal(reboot.weather.getSnapshot().nextSunAt, Date.parse("2027-01-15T16:21Z"));
+
+  h.preferences.tempUnit = "F";
+  h.syncSettings();
+  assert.equal(Math.round(h.weather.getSnapshot().high * 10) / 10, 47.1);
+  assert.equal(Math.round(h.weather.getSnapshot().low * 10) / 10, 34.9);
+
+  const evening = harness({ now: Date.parse("2027-01-15T17:00Z"), settings: { weatherLocation: london } });
+  evening.start();
+  evening.requests[0].respond({ ...conditions(), daily });
+  assert.equal(evening.weather.getSnapshot().nextSun, "sunrise");
+  assert.equal(evening.weather.getSnapshot().nextSunAt, Date.parse("2027-01-16T07:57Z"));
+});
+
+test("a forecast without a usable daily range still publishes the next sunset", () => {
+  const h = harness({ settings: { weatherLocation: london } });
+  h.start();
+  h.requests[0].respond({
+    ...conditions(),
+    daily: {
+      sunrise: ["2027-01-15T07:58"],
+      sunset: ["2027-01-15T16:21"],
+      temperature_2m_max: [1],
+      temperature_2m_min: [5],
+    },
+  });
+  assert.equal(h.weather.getSnapshot().high, null);
+  assert.equal(h.weather.getSnapshot().low, null);
+  assert.equal(h.weather.getSnapshot().nextSun, "sunset");
 });
