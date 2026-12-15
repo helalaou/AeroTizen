@@ -443,3 +443,27 @@ def test_update_rejects_force_before_any_device_or_release_access(updating, monk
         cli.main()
     assert exc.value.code == 2
     assert not updating.events
+
+
+def test_partner_install_signs_with_the_partner_certificates(installation, monkeypatch):
+    partner = installation.tmp_path / "state" / "certs-partner" / "test-duid"
+    partner.mkdir(parents=True)
+    (partner / "distributor.p12").write_bytes(b"partner certificate")
+    (partner / "device-profile.xml").write_bytes(b"profile")
+    used = []
+
+    def sign(src, destination, cert_dir):
+        used.append(Path(cert_dir))
+        Path(destination).write_bytes(b"signed-widget")
+
+    monkeypatch.setattr(signer, "sign_wgt", sign)
+    source = make_wgt(installation.tmp_path / "app.wgt")
+    cli.cmd_install(install_args(str(source), partner=True))
+    assert used == [partner]
+
+
+def test_partner_install_without_partner_certificates_names_the_command(installation):
+    source = make_wgt(installation.tmp_path / "app.wgt")
+    expected = r"No partner certificates for this TV yet\. Run: aerotizen --tv tv certs --partner"
+    with pytest.raises(SystemExit, match=expected):
+        cli.cmd_install(install_args(str(source), partner=True))

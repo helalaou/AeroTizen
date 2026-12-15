@@ -65,6 +65,11 @@ to select packages and review the list before confirming removal. See
   `pip install git+https://github.com/helalaou/AeroTizen`. This follows `main`.
   See [development setup](../CONTRIBUTING.md#development-setup) for the native helpers.
 - To install a local widget, run `./aerotizen --tv TV_IP install ./app.wgt`.
+- Some apps ask for partner-level privileges and the TV refuses them with the normal
+  certificates. Create partner certificates once with `./aerotizen --tv TV_IP certs --partner`,
+  then install with `./aerotizen --tv TV_IP install ./app.wgt --partner`. They are kept apart
+  from the normal ones, so the launcher keeps updating as before. Use the same kind of
+  certificate each time you update an app.
 
 ## Test a local build
 
