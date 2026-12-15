@@ -4,7 +4,7 @@ import { isHdmiPort } from "../contracts/ipControl";
 import type { InputSource } from "../contracts/launcher";
 import type { SettingsStore } from "../contracts/preferences";
 import type { Translate } from "../shared/i18n/createTranslations";
-import { hasRecognizedDevice, inputRecord, sourceKey } from "../shared/inputs/inputSources";
+import { hasRecognizedDevice, inputRecord, sourceKey, USB_MEDIA_SOURCE } from "../shared/inputs/inputSources";
 import { createStore } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
 
@@ -254,6 +254,12 @@ export const createInputsService = ({
       };
       if (!platform.openNative(source, { label: displayLabel(source), fallback: failed })) {
         failed();
+      }
+      return;
+    }
+    if (source.type === USB_MEDIA_SOURCE.type) {
+      if (!platform.openNative(source, null)) {
+        notify(platform.native ? "inputs.usbMediaFallback" : "inputs.wouldOpenUsbMedia");
       }
       return;
     }

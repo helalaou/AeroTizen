@@ -1,5 +1,7 @@
 import type { InputSource } from "../../contracts/launcher";
 
+export const USB_MEDIA_SOURCE = Object.freeze({ type: "USB", number: 1 });
+
 const PLACEHOLDER =
   /^(?:hdmi(?: \d+)?|ingresso(?: hdmi)?(?: \d+)?|source(?: hdmi)?(?: \d+)?|input(?: hdmi)?(?: \d+)?|sorgente(?: hdmi)?(?: \d+)?|unknown(?: device)?|unrecognized(?: device)?|unrecognised(?: device)?|dispositivo sconosciuto|sconosciuto|non riconosciuto|nessun dispositivo|no device|not connected|non collegato|disconnected)$/i;
 

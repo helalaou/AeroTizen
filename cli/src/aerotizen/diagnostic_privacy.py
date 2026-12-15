@@ -143,6 +143,7 @@ ENUMS = {
             "leave",
             "watch",
             "samsung_home",
+            "usb_media",
             "live_tv",
             "hdmi",
             "learn",

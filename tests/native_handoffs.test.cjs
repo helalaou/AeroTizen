@@ -576,6 +576,52 @@ test("Samsung Home launch rejection uses native AppControl fallback", () => {
   );
 });
 
+test("USB media opens the mounted drive in Samsung MyContents", () => {
+  const h = harness({
+    filesystem: {
+      listStorages(done) {
+        done([
+          { type: "INTERNAL", state: "MOUNTED", label: "internal" },
+          { type: "EXTERNAL", state: "REMOVED", label: "removed" },
+          { type: "EXTERNAL", state: "MOUNTED", label: "removable_sda1" },
+        ]);
+      },
+      resolve(label, done, failed, mode) {
+        assert.equal(label, "removable_sda1");
+        assert.equal(mode, "r");
+        done({ name: "USBDriveA1", fullPath: "/opt/media/USBDriveA1" });
+      },
+    },
+  });
+  h.tz.systeminfo.getPropertyValue = (_, done) => done({ connected: [{ type: "MEDIA", number: 1 }] });
+  h.A.inputs.load();
+  const usb = h.A.inputs.getSnapshot().visibleSources.find((source) => source.type === "USB");
+  assert.ok(usb);
+  h.A.inputs.show(usb);
+  assert.equal(h.launches.length, 0);
+  h.requests[0].resolve(200);
+  assert.deepEqual(h.launches, [{ id: "com.samsung.tv.mycontents", method: "appcontrol" }]);
+  assert.deepEqual(
+    h.appControls[0].control.data.map(({ key, value }) => [key, value[0]]),
+    [
+      ["device_path", "/opt/media/USBDriveA1"],
+      ["device_name", "USBDriveA1"],
+      ["device_type", "USB"],
+      ["content_type", "all"],
+    ],
+  );
+  assert.equal(h.embedded.length, 0);
+});
+
+test("USB media stays in AeroTizen if no USB drive is mounted", () => {
+  const h = harness({ filesystem: { listStorages: (done) => done([]) } });
+  h.A.inputs.show({ type: "USB", number: 1 });
+  h.requests[0].resolve(200);
+  assert.deepEqual(h.launches, []);
+  assert.match(h.toasts[0], /Connected Devices/);
+  assert.equal(h.requests[1].url, "http://127.0.0.1:47790/home");
+});
+
 test("native Live TV uses the tested /leave before tuning and launching viewer", () => {
   const h = harness();
   const raw = { type: "TV", number: 1 };

@@ -1,4 +1,5 @@
 import type { InstalledApp } from "../../../../contracts/launcher";
+import { LIVE_TV_HOME_ID } from "../../../../shared/apps/homeAppIds";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
 import { SettingsSection } from "../../../components/SettingsSection/SettingsSection";
 import type { SettingsActions, SettingsServices } from "../../../types";
@@ -27,6 +28,13 @@ export const HomeAppsSettings = ({ home, apps, actions, describeApp, fireplaceId
           id={fireplaceId}
           selected={home.includes(fireplaceId)}
           onSelect={() => actions.toggleApp(fireplaceId)}
+        />
+        <AppOption
+          app={{ id: LIVE_TV_HOME_ID, name: t("inputs.liveTv"), icon: "" }}
+          selected={home.includes(LIVE_TV_HOME_ID)}
+          active={active}
+          onSelect={() => actions.toggleApp(LIVE_TV_HOME_ID)}
+          describeApp={describeApp}
         />
         {apps.map((app) => (
           <AppOption
