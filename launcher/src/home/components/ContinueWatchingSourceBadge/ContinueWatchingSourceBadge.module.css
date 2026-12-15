@@ -1,4 +1,7 @@
 .badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   flex: 0 0 auto;
   width: 56px;
   height: 56px;
@@ -12,10 +15,4 @@
   transform: translateZ(0);
   transition: transform var(--motion-duration-focus) ease-out;
   pointer-events: none;
-
-  &[data-placement="corner"] {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-  }
 }

@@ -10,6 +10,7 @@ export interface HomeLayoutDefinition {
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
   readonly main: readonly HomeSection[];
+  readonly screens: boolean;
   readonly scroll: "offset" | "native";
 }
 
@@ -21,6 +22,7 @@ const homeLayouts = {
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
     main: ["apps", "continueWatching", "inputs"],
+    screens: false,
     scroll: "offset",
   },
   cinema: {
@@ -30,6 +32,7 @@ const homeLayouts = {
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],
+    screens: true,
     scroll: "native",
   },
 } as const satisfies Readonly<Record<string, HomeLayoutDefinition>>;
