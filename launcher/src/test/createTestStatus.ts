@@ -7,6 +7,10 @@ export const createTestStatus = (timestamp = 0) => ({
   weather: createStore<WeatherSnapshot>({
     city: "",
     code: null,
+    high: null,
+    low: null,
+    nextSun: null,
+    nextSunAt: null,
     showLocation: false,
     temperature: null,
     timeZone: "",
