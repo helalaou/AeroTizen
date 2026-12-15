@@ -5,31 +5,40 @@ export type HomeAppArrangement = "grid" | "scroll";
 
 export interface HomeLayoutDefinition {
   readonly appArrangement: HomeAppArrangement | "preference";
+  readonly appsBesideInputs: boolean;
   readonly backdropLookup: boolean;
   readonly belowFold: readonly HomeSection[];
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
   readonly main: readonly HomeSection[];
+  readonly navigation: "rows" | "nearest";
+  readonly rememberMoves: boolean;
   readonly scroll: "offset" | "native";
 }
 
 const homeLayouts = {
   standard: {
     appArrangement: "preference",
+    appsBesideInputs: false,
     backdropLookup: false,
     belowFold: [],
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
     main: ["apps", "continueWatching", "inputs"],
+    navigation: "rows",
+    rememberMoves: false,
     scroll: "offset",
   },
   cinema: {
     appArrangement: "scroll",
+    appsBesideInputs: false,
     backdropLookup: true,
     belowFold: ["apps", "inputs"],
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],
+    navigation: "rows",
+    rememberMoves: false,
     scroll: "native",
   },
 } as const satisfies Readonly<Record<string, HomeLayoutDefinition>>;
