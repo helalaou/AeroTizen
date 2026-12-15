@@ -64,7 +64,14 @@ test("explicit preview adapters provide sample data and preserve supplied native
   assert.equal(records.find((app) => app.id === "demo0").name, "YouTube");
   assert.equal(sources.length, 4);
   assert.ok(Object.isFrozen(records) && Object.isFrozen(sources));
+  const deviceInfo = { read: () => () => undefined };
+  let device;
+  adapters.deviceInfo(deviceInfo).read((value) => {
+    device = value;
+  });
+  assert.equal(device.model, "UN65DU7200FXZA");
   enabled = false;
   assert.equal(adapters.apps(apps), apps);
   assert.equal(adapters.inputs(inputs), inputs);
+  assert.equal(adapters.deviceInfo(deviceInfo), deviceInfo);
 });

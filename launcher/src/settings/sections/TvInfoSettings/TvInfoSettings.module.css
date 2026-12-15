@@ -1,0 +1,76 @@
+.status {
+  --settings-hint-margin: 0;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 28px 40px;
+  align-items: start;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.group {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--settings-divider);
+}
+
+.title {
+  margin: 0 0 10px;
+  color: var(--settings-subtitle);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.facts {
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-column-gap: 20px;
+
+  & + & {
+    margin-top: 8px;
+  }
+}
+
+.term,
+.empty {
+  color: var(--settings-subtitle);
+}
+
+.definition {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.empty {
+  margin: 0;
+}
+
+.usage {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--settings-slider-track);
+  overflow: hidden;
+}
+
+.used {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--settings-toggle-on-surface);
+}
+
+.actions {
+  grid-column: 1 / -1;
+}

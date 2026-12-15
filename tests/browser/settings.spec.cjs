@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }) => {
   // All weather lookups are fixtures; no entered location leaves the test.
   await page.route("https://**/*", (route) => route.fulfill({ contentType: "application/json", body: "{}" }));
   await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  // Passing About this TV in the sidebar reads the TV's local REST API.
+  await page.route("http://127.0.0.1:8001/**", (route) => route.fulfill({ json: {} }));
 });
 test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);

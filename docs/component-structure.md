@@ -39,6 +39,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `SettingsToggle`                                                     | One labelled on/off switch with visible state and remote focus                  | Checked/disabled state and a change callback                                 |
 | `WallpaperSwatch`, `SettingsSlider`, `SettingsTextInput`             | Wallpaper choices, numeric sliders and location input                           | Explicit values, state and callbacks; no platform requests                   |
 | `SettingsHint`                                                       | Shared Settings help and status copy                                            | Text, semantic attributes and optional spacing override                      |
+| `TvInfoSettings`                                                     | About this TV facts, usage bars and the masked network addresses                | Device readings through `services.readDeviceInfo` while its pane is current  |
 
 Styled components use a component-named directory, such as
 `AppGrid/AppGrid.tsx` and `AppGrid/AppGrid.module.css`. Private helpers stay there;
@@ -396,6 +397,23 @@ online/offline events. It preserves Samsung signal-level and standard Tizen fall
 including unavailable readings. Native watch IDs are released through the
 [SystemInfo API](https://developer.samsung.com/smarttv/develop/api-references/tizen-web-device-api-references/systeminfo-api.html).
 Cancelled discovery cannot start a later Wi-Fi query or publish a stale reading.
+
+## Device information ownership
+
+`platform/tizen/createDeviceInfoPlatform.ts` owns the About this TV reading. It reads
+SystemInfo capabilities, memory and the Samsung firmware version synchronously, then
+merges storage, network properties and the TV's loopback REST API as they answer.
+The REST request has a three-second timeout and runs only on the TV. Each answer is
+validated; missing, malformed or `Unknown` values are omitted, and failures never throw.
+Cancelling stops later readings and aborts the request. The reader has no timer or cache.
+The firmware version needs the Samsung `productinfo` privilege in `config.xml`; without
+it the row is omitted. The development preview supplies a sample reading through
+`PlatformOverrides.deviceInfo`; the compiled launcher in a browser shows empty groups.
+
+`TvInfoSettings` reads through `services.readDeviceInfo` only while Settings is open on
+its category, and cancels when the category changes, Settings closes or the pane unmounts.
+Network addresses render masked until the viewer selects Show addresses; this choice
+is view state and is not saved. The serial number is not available to apps and is not shown.
 
 ## Continue Watching ownership
 

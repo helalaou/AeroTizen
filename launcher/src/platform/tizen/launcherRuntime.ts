@@ -1,6 +1,7 @@
 import type { AppsService } from "../../contracts/apps";
 import type { BackgroundBridge, BackgroundPreview } from "../../contracts/backgrounds";
 import type { ContinueWatchingService } from "../../contracts/continueWatching";
+import type { DeviceInfoSource } from "../../contracts/deviceInfo";
 import type { LauncherStartup, UiDiagnostics } from "../../contracts/diagnostics";
 import type { FireplaceControls } from "../../contracts/fireplace";
 import type { HomeWatcherService } from "../../contracts/homeWatcher";
@@ -25,6 +26,7 @@ export interface LauncherRuntime {
   clock: ClockService;
   config: LauncherConfig;
   continueWatching: ContinueWatchingService;
+  deviceInfo?: DeviceInfoSource;
   hideToast(): void;
   homeScreen?: HomeBridge;
   homewatch: HomeWatcherService & Partial<NativeNavigationCommands>;

@@ -40,3 +40,23 @@ test("Settings resolves the optional native Home command at activation and prese
     assert.deepEqual(calls, ["legacy", "native", "legacy"]);
   }
 });
+
+test("Settings reads TV details through the runtime source and falls back to an empty reading", () => {
+  const cancel = () => undefined;
+  const readings = [];
+  const deviceInfo = {
+    read(done) {
+      done({ model: "UN65DU7200FXZA" });
+      return cancel;
+    },
+  };
+  const services = createSettingsServices({ clock: {}, deviceInfo }, { backgrounds: { list: [] } });
+  assert.equal(
+    services.readDeviceInfo((info) => readings.push(info)),
+    cancel,
+  );
+  const fallback = createSettingsServices({ clock: {} }, { backgrounds: { list: [] } });
+  const stop = fallback.readDeviceInfo((info) => readings.push(info));
+  assert.doesNotThrow(stop);
+  assert.deepEqual(readings, [{ model: "UN65DU7200FXZA" }, {}]);
+});
