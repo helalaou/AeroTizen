@@ -1,6 +1,7 @@
 import type { RefObject } from "preact";
 
 import type { BackgroundGraphics, BackgroundPreview } from "../contracts/backgrounds";
+import type { BluetoothService } from "../contracts/bluetooth";
 import type { LearnIpControlResult } from "../contracts/ipControl";
 import type {
   AppPresentation,
@@ -47,6 +48,7 @@ export interface SettingsServices {
   applySpeed(speed: number): void;
   backgrounds: readonly BackgroundOption[];
   backgroundWebGL: BackgroundGraphics;
+  bluetooth: BluetoothService;
   canLearnIpControlInput(): boolean;
   clearHomeFocus(): void;
   clock: ClockFormatter;
@@ -69,6 +71,8 @@ export interface SettingsActions {
   openStore(): void;
   saveInputName(port: string, value: string): void;
   setBackground(background: string): void;
+  // An empty name removes the device's local name.
+  setBluetoothName(address: string, name: string): void;
   setClockLayout(layout: "classic" | SettingsValues["aeroClockStyle"]): void;
   setClockPosition(position: SettingsValues["clockPosition"]): void;
   setContinueWatching(enabled: boolean): void;

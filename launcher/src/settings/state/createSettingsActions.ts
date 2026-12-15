@@ -142,6 +142,14 @@ export const createSettingsActions = (
       const inputNames = value ? { ...otherNames, [port]: value } : otherNames;
       commit({ inputNames });
     },
+    setBluetoothName(address, name) {
+      const names = settings.getSnapshot().bluetoothNames;
+      if ((names[address] || "") === name) {
+        return;
+      }
+      const { [address]: previousName, ...otherNames } = names;
+      commit({ bluetoothNames: name ? { ...otherNames, [address]: name } : otherNames });
+    },
     toggleApp(id) {
       const home = settings.getSnapshot().home;
       commit({ home: home.includes(id) ? home.filter((item) => item !== id) : [...home, id] });
