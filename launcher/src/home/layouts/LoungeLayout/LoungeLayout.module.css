@@ -1,0 +1,53 @@
+.sections {
+  --continue-card-width: 256px;
+  --continue-artwork-height: 144px;
+  --continue-label-size: 52px;
+  --lounge-bottom: 24px;
+  --lounge-inputs-gap: 96px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.first {
+  display: flex;
+  flex-direction: column;
+
+  > [data-home-section="apps"] {
+    margin-top: 8px;
+  }
+
+  &[data-programmes="true"] {
+    flex: 0 0 calc(100% - var(--lounge-bottom));
+    margin-bottom: var(--lounge-inputs-gap);
+  }
+}
+
+.programmes {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.stage {
+  --stage-title-size: 44px;
+  --stage-resume-display: none;
+  --stage-text-width: 720px;
+  --stage-art-width: 66%;
+  --stage-art-mask: linear-gradient(90deg, transparent 0, #000 36%);
+  --stage-kicker-display: none;
+
+  flex: 1 1 auto;
+  min-height: 200px;
+  margin-bottom: 16px;
+
+  [dir="rtl"] & {
+    --stage-art-mask: linear-gradient(270deg, transparent 0, #000 36%);
+  }
+
+  [data-expanded="true"] & {
+    display: none;
+  }
+}

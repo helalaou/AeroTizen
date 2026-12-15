@@ -6,6 +6,8 @@ import type { HomeEnvironment } from "../types";
 
 export interface HomeLayoutSectionsProps {
   readonly definition: HomeLayoutDefinition;
+  readonly env: HomeEnvironment;
+  readonly items: readonly ContinueItem[];
   readonly sections: Readonly<Record<HomeSection, { readonly content: VNode; readonly visible: boolean }>>;
 }
 

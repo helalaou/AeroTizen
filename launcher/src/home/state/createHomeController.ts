@@ -36,7 +36,7 @@ const getSelectedKey = (rows: Rows, selected: string, started: boolean) => {
   return first || "home-tab";
 };
 
-const getScrollOffset = ({
+export const getScrollOffset = ({
   selected,
   rows,
   previous,
@@ -44,6 +44,7 @@ const getScrollOffset = ({
   bottom,
   origin,
   limit,
+  firstRowRests,
 }: {
   selected: string;
   rows: Rows;
@@ -52,9 +53,14 @@ const getScrollOffset = ({
   bottom: number;
   origin: number;
   limit: number;
+  firstRowRests: boolean;
 }) => {
-  if (rows[0].includes(selected) || rows[1]?.includes(selected)) {
+  const firstRow = rows[0].includes(selected) || rows[1]?.includes(selected);
+  if (firstRow && (firstRowRests || bottom <= limit)) {
     return 0;
+  }
+  if (firstRow) {
+    return bottom - limit;
   }
   if (bottom - previous > limit) {
     return bottom - limit;
@@ -270,7 +276,8 @@ export const createHomeController = (
       return;
     }
     // Home's header and first row always use the top position. Avoid style/layout reads for each horizontal move.
-    if (pending.page === "home" && (list[0].includes(selected) || list[1]?.includes(selected))) {
+    const firstRowRests = !(pending.page === "home" && getHomeLayout(settings.getSnapshot().homeLayout).bottomAligned);
+    if (pending.page === "home" && firstRowRests && (list[0].includes(selected) || list[1]?.includes(selected))) {
       update({ appsEndOffset: 0, scroll: 0 });
       return;
     }
@@ -298,6 +305,7 @@ export const createHomeController = (
       bottom: rect.bottom - mainTop + origin,
       origin,
       limit: (viewportBounds?.bottom || document.documentElement.clientHeight) - BOTTOM_SCROLL_CLEARANCE,
+      firstRowRests,
     });
     update({ appsEndOffset, scroll });
   };
