@@ -11,9 +11,15 @@ from typing import Protocol
 from aerotizen import diagnostics, remote
 from aerotizen.sdb import PORT, Sdb, SdbError
 
+RECONNECT_CHECK_TIMEOUT_SECONDS = 2
+
 
 class DeviceSessionError(SdbError):
     pass
+
+
+class DeviceTransportError(DeviceSessionError):
+    """The active operation did not complete its transport exchange."""
 
 
 class RootProvider(Protocol):
@@ -160,8 +166,34 @@ class DeviceSession:
         finally:
             self.close()
 
-    def __exit__(self, *exc):
-        self.close()
+    def __exit__(self, _exc_type, error, _traceback):
+        with self._mutex:
+            try:
+                if isinstance(error, DeviceTransportError) and self._connection and not self.managed_root:
+                    self._check_sdb_reconnect()
+            finally:
+                self.close()
+
+    def _check_sdb_reconnect(self):
+        connection, self._connection = self._connection, None
+        started = time.monotonic()
+        try:
+            connection.close()
+            with Sdb(
+                self.host,
+                port=self.port,
+                timeout=RECONNECT_CHECK_TIMEOUT_SECONDS,
+                source_address=self.source_address,
+            ).connect(attempts=1):
+                status = "ok"
+        except (OSError, SdbError):
+            status = "unavailable"
+        diagnostics.event(
+            "device.operation",
+            method="reconnect",
+            status=status,
+            duration_ms=round((time.monotonic() - started) * 1000),
+        )
 
     def _require_connection(self):
         if self._external or self._connection is None:

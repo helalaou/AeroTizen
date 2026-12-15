@@ -12,8 +12,9 @@ import secrets
 import shlex
 import socket
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
-from aerotizen.device import DeviceSessionError
+from aerotizen.device import DeviceSessionError, DeviceTransportError
 
 DIRECTORY = "/home/owner/share/tmp/sdk_tools"
 CLEANUP_MARKER = "AEROTIZEN_SDK_CLEANED"
@@ -129,7 +130,7 @@ def _run(session, files, build):
             session.push(files[name], path)
         session.push(script.encode(), stage)
         with ThreadPoolExecutor(max_workers=1) as pool:
-            task = pool.submit(session.shell_bounded, command, 30, 131072)
+            task = pool.submit(copy_context().run, session.shell_bounded, command, 30, 131072)
             try:
                 connection, peer = listener.accept()
                 if peer[0] != session.host:
@@ -147,7 +148,7 @@ def _run(session, files, build):
                             raise DeviceSessionError("SDK helper output limit exceeded.")
                 task.result(timeout=35)
             except (OSError, TimeoutError) as exc:
-                raise DeviceSessionError(
+                raise DeviceTransportError(
                     "SDK query transport failed; temporary-file cleanup is unconfirmed. "
                     f"Staged paths: {', '.join([stage, stage[:-1] + 'r', *paths.values()])}"
                 ) from exc

@@ -259,8 +259,11 @@ const state: WatcherState = {
 };
 const createHomeMode = require("./home-mode");
 let homeMode = createHomeMode(null, updateMode, true);
+// The TV can start this service twice. Only the instance that owns WATCHER_PORT gets the
+// launcher's inventory and watch requests, so no other instance may reclaim Home.
+let ownsPort = false;
 function watcherEnabled() {
-  return !stopped && homeMode.read().mode === "watcher";
+  return !stopped && ownsPort && homeMode.read().mode === "watcher";
 }
 
 function record(kind: string, detail: string) {
@@ -344,7 +347,16 @@ function get(path: string, cb: (value: ApiReply | null, unavailable: boolean) =>
     cb(value, unavailable);
   }
   try {
-    req = http.get({ host: LOOPBACK_HOST, port: SAMSUNG_API_PORT, path: path }, function (res) {
+    // A new connection per request: the TV closes the socket after each reply without sending
+    // "Connection: close", so a reused keep-alive socket fails with "socket hang up".
+    const options = {
+      host: LOOPBACK_HOST,
+      port: SAMSUNG_API_PORT,
+      path: path,
+      agent: false,
+      headers: { Connection: "close" },
+    };
+    req = http.get(options, function (res) {
       let body = "";
       res.on("data", function (chunk: string | Buffer) {
         body += chunk.toString();
@@ -489,9 +501,11 @@ function snapshot(cb: (value: AppSnapshot) => void): () => void {
   settle();
   return stop;
 }
-function standAside(result: AppSnapshot, knownApp?: string | null) {
+// With visibleOnly, an app that only started running does not count: Samsung Home starts apps
+// such as YouTube in the background when Home is pressed in another app.
+function standAside(result: AppSnapshot, knownApp?: string | null, visibleOnly = false) {
   let id = result.visible;
-  if (!id) {
+  if (!id && !visibleOnly) {
     for (const key in result.running) {
       if (key !== knownApp && result.running[key] && !state.running[key]) {
         id = key;
@@ -657,7 +671,7 @@ function recheck(candidate: LaunchCandidate, cb: () => void) {
             cancel(candidate, "app inventory unavailable");
             return;
           }
-          if (standAside(result, candidate.watched)) {
+          if (standAside(result, candidate.watched, true)) {
             return;
           }
           ready();
@@ -1162,6 +1176,17 @@ export const onStart = () => {
       "Cache-Control": "no-store",
     });
     res.end(JSON.stringify(response));
+  });
+  server.on("listening", function () {
+    ownsPort = true;
+    updateMode();
+  });
+  server.on("error", function (e?: { code?: string } | null) {
+    if (e && e.code === "EADDRINUSE") {
+      diagnostics.record("service.duplicate");
+    }
+    ownsPort = false;
+    updateMode();
   });
   server.listen(WATCHER_PORT, LOOPBACK_HOST);
   require("./home-store")(typeof tizen !== "undefined" ? tizen : null, function (storage, failed) {

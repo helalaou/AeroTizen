@@ -181,7 +181,9 @@ function watcherHarness() {
     },
     createServer(callback) {
       handler = callback;
-      return { listen() {} };
+      const server = new EventEmitter();
+      server.listen = () => server.emit("listening");
+      return server;
     },
   };
   const context = vm.createContext({

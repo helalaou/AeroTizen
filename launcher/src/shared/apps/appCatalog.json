@@ -24,6 +24,27 @@
       ]
     },
     {
+      "key": "anghami",
+      "name": "Anghami",
+      "variants": [
+        {
+          "appId": "w9aA6lafN6.Anghami",
+          "storeId": "3201904018264"
+        }
+      ]
+    },
+    {
+      "key": "apple-music",
+      "name": "Apple Music",
+      "variants": [
+        {
+          "appId": "org.tizen.apple.apple-music",
+          "storeId": "3201908019041",
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "apple-tv",
       "name": "Apple TV",
       "variants": [
@@ -59,6 +80,17 @@
       "legacy": {
         "artworkNames": ["bbc sounds"]
       }
+    },
+    {
+      "key": "browser",
+      "name": "Browser",
+      "variants": [
+        {
+          "appId": "org.tizen.browser",
+          "storeId": "3202010022079",
+          "preloaded": true
+        }
+      ]
     },
     {
       "key": "canal-plus",
@@ -118,12 +150,33 @@
       ]
     },
     {
+      "key": "globoplay",
+      "name": "Globoplay",
+      "variants": [
+        {
+          "appId": "org.tizen.globoplayapp",
+          "storeId": "3202007021424",
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "hulu",
       "name": "Hulu",
       "variants": [
         {
           "appId": "LBUAQX1exg.Hulu",
           "storeId": "3201601007625"
+        }
+      ]
+    },
+    {
+      "key": "ibo-pro-player",
+      "name": "IBO Pro Player",
+      "variants": [
+        {
+          "appId": "To6gi5fDeT.IBOPlayerTV",
+          "storeId": "3202107024449"
         }
       ]
     },
@@ -148,7 +201,10 @@
           "appId": "AprZAARz4r.Jellyfin",
           "storeId": "3202007021208"
         }
-      ]
+      ],
+      "legacy": {
+        "artworkNames": ["jellyfin"]
+      }
     },
     {
       "key": "max",
@@ -166,6 +222,26 @@
       ]
     },
     {
+      "key": "mbc-shahid",
+      "name": "MBC Shahid",
+      "variants": [
+        {
+          "appId": "Ggl33q588H.MBC",
+          "storeId": "111477000821"
+        }
+      ]
+    },
+    {
+      "key": "mediaset-infinity",
+      "name": "Mediaset Infinity",
+      "variants": [
+        {
+          "appId": "g3zzYA7yO8.InfinityNew",
+          "storeId": "3201609010702"
+        }
+      ]
+    },
+    {
       "key": "netflix",
       "name": "Netflix",
       "variants": [
@@ -173,6 +249,16 @@
           "appId": "org.tizen.netflix-app",
           "storeId": "3201907018807",
           "preloaded": true
+        }
+      ]
+    },
+    {
+      "key": "osn-plus",
+      "name": "OSN+",
+      "variants": [
+        {
+          "appId": "BlDC3WXVuw.sample",
+          "storeId": "3201410000133"
         }
       ]
     },
@@ -208,11 +294,25 @@
           "appId": "org.tizen.primevideo",
           "storeId": "3201910019365",
           "preloaded": true
+        },
+        {
+          "appId": "evKhCgZelL.AmazonIgnitionLauncher2",
+          "storeId": "3201512006785"
         }
       ],
       "legacy": {
         "artworkNames": ["prime video", "amazon prime video"]
       }
+    },
+    {
+      "key": "raiplay",
+      "name": "RaiPlay",
+      "variants": [
+        {
+          "appId": "5im3FztIhW.RaiTVtizen",
+          "storeId": "111399002034"
+        }
+      ]
     },
     {
       "key": "samsung-tv-plus",
@@ -264,6 +364,16 @@
       ]
     },
     {
+      "key": "tod",
+      "name": "TOD",
+      "variants": [
+        {
+          "appId": "Tv2TzjwBfW.TOD",
+          "storeId": "3202206027660"
+        }
+      ]
+    },
+    {
       "key": "tubi",
       "name": "Tubi",
       "variants": [
@@ -297,6 +407,16 @@
       }
     },
     {
+      "key": "watch-it",
+      "name": "WATCH IT",
+      "variants": [
+        {
+          "appId": "J5PGJgxrjt.WatchIT",
+          "storeId": "3202001019931"
+        }
+      ]
+    },
+    {
       "key": "workspace",
       "name": "Workspace",
       "variants": [
@@ -313,6 +433,16 @@
         {
           "appId": "GHI3a0zMSx.XboxGamePass",
           "storeId": "3202203026799"
+        }
+      ]
+    },
+    {
+      "key": "yango-play",
+      "name": "Yango Play",
+      "variants": [
+        {
+          "appId": "yvoS9TN5KY.YangoSpark",
+          "storeId": "3202311033069"
         }
       ]
     },

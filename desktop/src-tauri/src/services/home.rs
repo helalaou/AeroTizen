@@ -107,7 +107,9 @@ async fn change_home(
                     | "root_recovery_unavailable"
                     | "connection_timeout"
                     | "connection_failed"
-                    | "sdk_failed"
+                    | super::sdk::SDK_FAILED
+                    | super::sdk::SDK_FAILED_SDB_READY
+                    | super::sdk::SDK_FAILED_SDB_UNAVAILABLE
                     | "sdk_unavailable"
                     | "home_query_failed"
                     | "home_query_invalid"
