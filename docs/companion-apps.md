@@ -90,6 +90,9 @@ Sunshine on a PC with an RTX 3080, December 2026.
 - A wired connection makes the biggest difference. If the TV can use Ethernet, use it.
   If the PC is on Wi-Fi, keep it close to the router or on 5 GHz.
 - Start with 1080p at 60 fps, then raise the resolution and bitrate if it stays smooth.
+- Any controller that works with your Samsung TV should work, ideally a Bluetooth one
+  like the PS4 or Xbox One controllers. We tested an Xbox Series X|S controller and a
+  GameSir G7 Pro, both over Bluetooth.
 - See the project's [wiki](https://github.com/brightcraft/moonlight-tizen/wiki) for
   controllers and other settings, and its
   [issue tracker](https://github.com/brightcraft/moonlight-tizen/issues) for problems.
