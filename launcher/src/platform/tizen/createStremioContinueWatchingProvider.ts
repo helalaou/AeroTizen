@@ -38,7 +38,7 @@ export interface StremioTizen {
 }
 
 interface Dependencies {
-  catalog: Pick<AppCatalog, "storeId">;
+  catalog: Pick<AppCatalog, "storeIds">;
   createRequest(): XMLHttpRequest;
   runtime: {
     apps: Pick<AppsService, "launch">;
@@ -246,7 +246,7 @@ export const createStremioContinueWatchingProvider = ({
           id: app.id,
           name: shortAppName(app.name || ""),
           icon: app.iconPath || "",
-          storeId: catalog.storeId(app.id) || "",
+          storeIds: catalog.storeIds(app.id),
           status: INITIAL_STATUS,
           supportsSeparateBackdrop: true,
         }));

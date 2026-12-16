@@ -6,7 +6,7 @@ const { createSamsungContinueWatchingProvider } = loadTypeScript(
   "launcher/src/platform/tizen/createSamsungContinueWatchingProvider.ts",
 );
 const prefix = "http://samsung.com/tv/metadata/";
-const source = { id: "video", name: "Video", storeId: "123" };
+const source = { id: "video", name: "Video", storeIds: ["123"] };
 const item = { sourceId: "video", title: "Episode", payload: '{"route":"episode://1","unicode":"é"}' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -19,7 +19,7 @@ function harness(options = {}) {
   const metadata = new Map();
   const runtime = {
     config: { HIDDEN_APPS: /service|hidden/ },
-    catalog: { storeId: (id) => (id === "video" ? "123" : null) },
+    catalog: { storeIds: (id) => (id === "video" ? options.storeIds || source.storeIds : []) },
     tiles: { shortName: (name) => name.replace(/ - .*/, "") },
     homewatch: { watch: (id) => watches.push(id) },
     tizen: {
@@ -102,10 +102,17 @@ test(`hidden companion metadata, exact identities, preferred foreground app and 
       { id: "denied", name: "Denied" },
     ].map(Object.freeze),
   );
-  assert.deepEqual(plain(h.provider.discover(inventory)), [
+  const discovered = h.provider.discover(inventory);
+  assert.deepEqual(plain(discovered), [
     { ...source, icon: "icon.png", status: "Not selected" },
-    { id: "unmapped", name: "Video", icon: "", storeId: "", status: "App ID unavailable" },
+    { id: "unmapped", name: "Video", icon: "", storeIds: [], status: "App ID unavailable" },
   ]);
+  let failed;
+  h.provider.read(discovered[1], (error) => {
+    failed = error;
+  });
+  assert.equal(failed, true);
+  assert.equal(h.requests.length, 0, "a source without store IDs never sends a feed request");
   assert.equal(h.metadataReads.length, inventory.length, "native metadata queries are not added or skipped");
 });
 
@@ -113,7 +120,7 @@ test(`every request keeps the URL, app_id header, timeout and unique cache buste
   const h = harness(),
     replies = [];
   h.provider.read(source, (...reply) => replies.push(reply));
-  h.provider.read({ ...source, storeId: "456" }, () => {});
+  h.provider.read({ ...source, storeIds: ["456"] }, () => {});
   h.provider.read(source, () => {});
   const urls = h.requests.map((request) => {
     assert.equal(request.method, "GET");
@@ -139,6 +146,48 @@ test(`every request keeps the URL, app_id header, timeout and unique cache buste
   h.respond(0, JSON.stringify(data));
   h.requests[0].onerror();
   assert.deepEqual(plain(replies), [[false, data]], "a request settles only once");
+});
+
+// Seen on a 2025 Neo QLED (Tizen 9, Brazil): Spotify reports another store ID than the catalogue's
+// first one, and EBHelper answers an unknown app_id with an empty list rather than an error (#402).
+test("an empty feed falls through to alternate store IDs in order, and items or errors stop the search", () => {
+  const h = harness({ storeIds: ["123", "456", "789"] });
+  const inventory = [{ id: "video", name: "Video" }];
+  h.metadata.set("video", [{ key: prefix + "app_support_continue_watching", value: "true" }]);
+  const [discovered] = plain(h.provider.discover(inventory));
+  assert.deepEqual(discovered.storeIds, ["123", "456", "789"]);
+
+  const replies = [];
+  const data = [{ app_id: "456", content_id: "episode", payload: item.payload }];
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(0, "[]");
+  h.respond(1, JSON.stringify(data));
+  assert.deepEqual(
+    h.requests.map((request) => request.header[1]),
+    ["123", "456"],
+    "the next ID is not read once one has items",
+  );
+  assert.deepEqual(plain(replies), [[false, data]]);
+
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(2, "[]", 500);
+  assert.equal(h.requests.length, 3, "a failed read is reported for retry instead of trying another ID");
+  assert.equal(replies.at(-1)[0], true);
+
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(3, "[]");
+  h.respond(4, "[]");
+  h.respond(5, "[]");
+  assert.equal(h.requests.length, 6);
+  assert.deepEqual(plain(replies.at(-1)), [false, []]);
+
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(6, "[]");
+  h.provider.cancel();
+  assert.equal(h.requests.length, 8);
+  assert.equal(h.requests[7].aborted, true);
+  assert.equal(replies.at(-1)[0], true, "cancelling an alternate read settles the original reply once");
+  assert.equal(replies.length, 4);
 });
 
 test(`HTTP, malformed, oversized and timeout failures remain isolated`, () => {

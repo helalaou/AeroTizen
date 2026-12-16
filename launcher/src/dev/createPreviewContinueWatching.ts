@@ -99,7 +99,10 @@ const programmes: readonly PreviewProgramme[] = [
 export const previewContinueSources = Object.freeze(
   [...new Set(programmes.map((programme) => programme.sourceName))]
     .sort((left, right) => left.localeCompare(right))
-    .map((name) => Object.freeze({ id: previewAppId(name), name, storeId: previewAppId(name), status: "" })),
+    .map((name) => {
+      const id = previewAppId(name);
+      return Object.freeze({ id, name, storeIds: Object.freeze([id]), status: "" });
+    }),
 );
 
 const items: readonly ContinueFeedItem[] = Object.freeze(

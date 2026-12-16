@@ -65,7 +65,7 @@ function harness(options = {}) {
   };
   const A = {
     apps: { launch: (record) => launches.push(record) },
-    catalog: { storeId: (id) => (id === app.id ? "3202306031311" : null) },
+    catalog: { storeIds: (id) => (id === app.id ? ["3202306031311"] : []) },
     tiles: { shortName: (name) => name },
     tizen: {
       filesystem: {
@@ -153,7 +153,7 @@ test("Stremio discovery requires exact installation and private credentials; it 
   assert.deepEqual(h.requests[0].headers, { "X-AeroTizen-Token": secret });
   h.respond(0, capabilities);
   assert.equal(source.id, app.id);
-  assert.equal(source.storeId, "3202306031311");
+  assert.deepEqual(Array.from(source.storeIds), ["3202306031311"]);
   assert.equal(source.supportsSeparateBackdrop, true);
   assert.equal(Object.hasOwn(source, "token"), false);
   assert.equal(h.requests.length, 1);
