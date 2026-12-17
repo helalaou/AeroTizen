@@ -232,6 +232,8 @@ let cancelGuardScan: (() => void) | null = null;
 let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
+let bootHeld = false; // the boot fallback waits for the watched app to leave the screen
+let homeReady = false; // the saved Home mode has been read; until then every watch is refused
 let bootFallback: ServiceTimer | undefined;
 let bootTimer: ServiceTimer | undefined;
 const state: WatcherState = {
@@ -306,6 +308,7 @@ function resetHiddenTiming() {
   state.watchAt = Date.now();
 }
 function resetTracking() {
+  bootHeld = false;
   state.watched = null;
   state.seen = false;
   resetWatchedTiming();
@@ -541,6 +544,7 @@ function launchNow(why: string) {
 }
 function commitLaunch(why: string) {
   state.lastLaunch = Date.now();
+  bootHeld = false;
   state.watched = null;
   state.seen = false;
   state.guard.lastBlocked = null;
@@ -562,7 +566,8 @@ function commitLaunch(why: string) {
 }
 // Open the launcher once at boot on non-Frame TVs. Frame TVs leave this to the guarded
 // watcher, so a Frame booting into Art Mode stays there. If the type never resolves, launch
-// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption.
+// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption. Neither may
+// cover an app the launcher has opened, so the fallback is held until that app leaves the screen.
 function bootLaunch() {
   if (bootDone || !watcherEnabled() || state.leaving) {
     return;
@@ -575,8 +580,12 @@ function bootLaunch() {
         return;
       }
       if (state.guard.capability === "unknown") {
-        launchNow("boot (TV type unknown)");
-      } else if (!isFrame()) {
+        if (state.watched) {
+          bootHeld = true;
+        } else {
+          launchNow("boot (TV type unknown)");
+        }
+      } else if (!isFrame() && !state.watched) {
         launchSelf("boot");
       }
     },
@@ -592,6 +601,9 @@ function permitted() {
     return true;
   }
   if (state.guard.capability !== "frame") {
+    if (bootHeld) {
+      return true;
+    }
     block("TV capability unknown");
     return false;
   }
@@ -750,7 +762,11 @@ function launchSelf(why: string) {
 
 function tick() {
   state.heartbeats += 1;
-  if (!watcherEnabled() || state.leaving || busy || pending || Date.now() < bootUntil || !permitted()) {
+  if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
+    return;
+  }
+  // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
+  if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
     return;
   }
   busy = true;
@@ -796,6 +812,7 @@ function tick() {
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
       // app has had time to cover it. A real return to the launcher resets it through /home.
       if (now - state.watchAt >= WATCH_COVER_GRACE_MS) {
+        bootHeld = false;
         state.watched = null;
         state.seen = false;
         resetWatchedTiming();
@@ -1169,7 +1186,7 @@ export const onStart = () => {
       state.leaving = false;
       resetTracking();
     }
-    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read() });
+    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read(), homeReady });
     res.writeHead(HTTP_STATUS.ok, {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/json",
@@ -1194,6 +1211,7 @@ export const onStart = () => {
       return;
     }
     homeMode = createHomeMode(storage, updateMode, failed);
+    homeReady = true;
     updateMode();
   });
 };
