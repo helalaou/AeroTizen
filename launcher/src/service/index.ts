@@ -232,6 +232,7 @@ let cancelGuardScan: (() => void) | null = null;
 let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
+let appOpened = false;
 let bootFallback: ServiceTimer | undefined;
 let bootTimer: ServiceTimer | undefined;
 const state: WatcherState = {
@@ -562,7 +563,8 @@ function commitLaunch(why: string) {
 }
 // Open the launcher once at boot on non-Frame TVs. Frame TVs leave this to the guarded
 // watcher, so a Frame booting into Art Mode stays there. If the type never resolves, launch
-// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption.
+// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption. Neither runs
+// once the launcher has opened an app: the TV is already in use, and a launch would cover it.
 function bootLaunch() {
   if (bootDone || !watcherEnabled() || state.leaving) {
     return;
@@ -571,7 +573,7 @@ function bootLaunch() {
   clearTimeout(bootFallback);
   bootTimer = setTimeout(
     function () {
-      if (!watcherEnabled() || state.leaving) {
+      if (appOpened || !watcherEnabled() || state.leaving) {
         return;
       }
       if (state.guard.capability === "unknown") {
@@ -1148,6 +1150,10 @@ export const onStart = () => {
       } catch (e) {
         /* Ignore malformed diagnostics. */
       }
+    }
+    // Also counted while the Home mode is still loading: the first app can open before it does.
+    if (pathname === "/watch") {
+      appOpened = true;
     }
     if (pathname === "/watch" && watcherEnabled()) {
       invalidate("app launch requested");
