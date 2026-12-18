@@ -164,6 +164,13 @@ test("malformed JSON shapes and individual values produce usable typed preferenc
       showWeather: "false",
       speed: 99,
       inputNames: { "HDMI 1": "Console", "HDMI 2": {} },
+      bluetoothNames: {
+        "02-00-00-00-b7-01": "  GameSir  ",
+        "02:00:00:00:B7:02": "",
+        "not an address": "Pad",
+        "02:00:00:00:B7:03": "A name that is much longer than thirty-two characters",
+        "02:00:00:00:B7:04": 7,
+      },
       hdmiKeepVisible: { 1: true, 2: "true" },
       weatherLocation: { name: "Invalid", latitude: 200, longitude: 0 },
       timeFormat: "auto",
@@ -177,6 +184,10 @@ test("malformed JSON shapes and individual values produce usable typed preferenc
   assert.equal(state.showWeather, true);
   assert.equal(state.speed, 3);
   assert.deepEqual(state.inputNames, { "HDMI 1": "Console" });
+  assert.deepEqual(state.bluetoothNames, {
+    "02:00:00:00:B7:01": "GameSir",
+    "02:00:00:00:B7:03": "A name that is much longer than",
+  });
   assert.deepEqual(state.hdmiKeepVisible, { 1: true });
   assert.equal(state.weatherLocation, null);
   assert.equal(state.timeFormat, "24");

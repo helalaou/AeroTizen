@@ -39,6 +39,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `SettingsToggle`                                                     | One labelled on/off switch with visible state and remote focus                  | Checked/disabled state and a change callback                                 |
 | `WallpaperSwatch`, `SettingsSlider`, `SettingsTextInput`             | Wallpaper choices, numeric sliders and location input                           | Explicit values, state and callbacks; no platform requests                   |
 | `SettingsHint`                                                       | Shared Settings help and status copy                                            | Text, semantic attributes and optional spacing override                      |
+| `BluetoothSettings`, `BluetoothDeviceRow`                            | Paired and nearby Bluetooth devices, device actions and local names             | `services.bluetooth` snapshots and commands; names through Settings actions  |
 
 Styled components use a component-named directory, such as
 `AppGrid/AppGrid.tsx` and `AppGrid/AppGrid.module.css`. Private helpers stay there;
@@ -396,6 +397,35 @@ online/offline events. It preserves Samsung signal-level and standard Tizen fall
 including unavailable readings. Native watch IDs are released through the
 [SystemInfo API](https://developer.samsung.com/smarttv/develop/api-references/tizen-web-device-api-references/systeminfo-api.html).
 Cancelled discovery cannot start a later Wi-Fi query or publish a stale reading.
+
+## Bluetooth ownership
+
+`platform/tizen/createBluetoothPlatform.ts` owns the `tizen.bluetooth` calls. It reads
+the default adapter, its power state, bonded devices, discovery, bonding and removal.
+Every method returns a typed result and never throws: a missing API or privilege reads
+as unavailable, native errors and synchronous throws as failures, and callbacks that
+never arrive as timeouts (40 seconds for bonding, 10 seconds otherwise). A search
+restarts native discovery until its 20-second window closes; bonding stops a running
+search first. The connection flag is read as `isConnected` or the older
+`isACLConnected`. `config.xml` requests the `bluetooth` and `bluetooth.admin`
+privileges.
+
+`shared/bluetooth/bluetoothDevices.ts` holds the pure rules: address normalisation,
+the device kind from its class of device or a controller name, unnamed devices whose
+name is their address, and list order. Controllers come first, then connected devices.
+
+`services/createBluetoothService.ts` owns the snapshot for Settings. `watch()` lists
+bonded devices, polls them every three seconds and refreshes on `gamepadconnected`
+and `gamepaddisconnected`; the last watcher to stop clears the interval and listeners
+and ends a search. Found devices exclude paired ones, and unchanged lists keep their
+identity. `BluetoothSettings` watches only while Settings is open on its category.
+Selecting a device opens its actions; Back closes a removal prompt, then the actions.
+
+Tizen cannot rename a remote device. Local names live in the `bluetoothNames`
+preference, keyed by upper-case MAC address, and appear only in AeroTizen.
+Removing a device also deletes its name. The development preview supplies a sample
+adapter through `PlatformOverrides.bluetooth`; elsewhere a browser has no Bluetooth API
+and the pane says Bluetooth is unavailable.
 
 ## Continue Watching ownership
 
