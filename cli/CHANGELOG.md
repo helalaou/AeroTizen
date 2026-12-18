@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.3...cli-v3.3.0) (2026-12-18)
+
+
+### Features
+
+* **cli:** add partner certificates for apps that need them ([#435](https://github.com/helalaou/AeroTizen/issues/435)) ([fb24c0b](https://github.com/helalaou/AeroTizen/commit/fb24c0bffa9bb95e4664c0bb251b4b26e9f663d2))
+
 ## [3.2.3](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.2...cli-v3.2.3) (2026-12-10)
 
 
