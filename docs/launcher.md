@@ -30,6 +30,9 @@ These browser previews use sample data.
 - **Inputs.** Rename HDMI inputs and choose whether to show disconnected ports
   or Live TV.
 - **Language.** Choose the language for AeroTizen.
+- **About this TV.** See the TV's model, software version, memory, storage,
+  panel resolution and network connection. IP and MAC addresses stay hidden until
+  you select **Show addresses**.
 
 You can open the Samsung app store or switch to Samsung Home from Settings.
 The app list can include HbbTV apps such as BBC iPlayer and an optional Fireplace tile.
