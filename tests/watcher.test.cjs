@@ -28,6 +28,7 @@ function harness(options = {}) {
   let artOptions;
   let artValue = "unknown";
   const stored = options.stored || new Map();
+  let heldStorage;
   const preference = options.noPreference
     ? null
     : {
@@ -165,7 +166,11 @@ function harness(options = {}) {
           return art;
         };
       if (name === "./home-mode") return createHomeMode;
-      if (name === "./home-store") return (tz, ready) => ready(preference, !!options.storageReadFailed);
+      if (name === "./home-store")
+        return (tz, ready) => {
+          heldStorage = () => ready(preference, !!options.storageReadFailed);
+          if (!options.holdStorage) heldStorage();
+        };
       if (name === "url") return url;
       throw new Error("Unexpected require: " + name);
     },
@@ -265,6 +270,9 @@ function harness(options = {}) {
     },
     release(id) {
       held.delete("/api/v2/applications/" + encodeURIComponent(id));
+    },
+    releaseStorage() {
+      heldStorage();
     },
     pendingRequest(id) {
       const path = "/api/v2/applications/" + encodeURIComponent(id);
@@ -621,6 +629,22 @@ test("an unresolved TV type still opens the launcher after the boot fallback", (
   assert.equal(h.state().guard.capability, "unknown");
   h.advance(20000);
   assert.equal(h.launches.length, 1, "no reclaim while the type is unknown");
+});
+
+// Seen on a 2025 Frame (Tizen 10): after a cold boot the launcher opened Netflix while the Home
+// mode was still loading, and the TV type resolved only after 28 s.
+test("the boot launch leaves an app opened from the launcher on screen", () => {
+  for (const capability of ["http-error", false]) {
+    const h = harness({ capability, holdStorage: true });
+    h.api.onStart();
+    h.advance(1000);
+    h.statuses.set("AppA", { running: true, visible: true });
+    h.control("/apps?ids=AppA");
+    h.control("/watch?id=AppA");
+    h.releaseStorage();
+    h.advance(20000);
+    assert.equal(h.launches.length, 0);
+  }
 });
 
 test("Frame TVs leave the boot launch to the guarded watcher", () => {
