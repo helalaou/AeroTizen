@@ -1,5 +1,6 @@
 body[data-theme="frost"] {
   --font-ui: "Jost", "Tajawal", SamsungOne, Arial, sans-serif;
+  --font-ui-descent: 0.09em;
   --clock-date-weight: 300;
   --clock-time-weight: 500;
   --home-section-heading-weight: 700;
@@ -265,4 +266,12 @@ body[data-theme="frost"] [data-app-store-part="subtitle"] {
 /* Jost has no Vietnamese letters, so whole words use one font that does. */
 body[data-theme="frost"]:lang(vi) {
   --font-ui: "Manrope", SamsungOne, Arial, sans-serif;
+  --font-ui-descent: 0.15em;
+}
+
+:root:not([data-light-background="true"]) body[data-theme="frost"] [data-focus-caption],
+body[data-theme="frost"] [data-backdrop="true"] [data-focus-caption],
+body[data-theme="frost"] [data-details="bare"] {
+  --focus: #edf2ff;
+  --caption-progress-track: rgba(255, 255, 255, 0.3);
 }

@@ -11,6 +11,10 @@ screens need the same behavior, rather than because they have a similar shape.
 | `home/components/Home`                                               | Compose the screen and refresh focus when its inventory or layout changes       | Shared settings/inventory and Home controller                                |
 | `HomeHeader`                                                         | Shortcuts, page tabs and status placement                                       | Home navigation and shared status stores                                     |
 | `HomeGreeting`                                                       | Greeting, day's weather and next sunrise or sunset on the Cinema home screen    | Status clock and weather, the clock formatter and translated text            |
+| `FocusCaption`                                                       | Name of the programme, app or input in focus, with its details                  | Home state, inventory and input presentation                                 |
+| `PageClock`                                                          | Custom clock and weather inside a layout page                                   | Status clock and weather, clock settings                                     |
+| `ProgrammeBackdrop`                                                  | Picture of the focused programme behind a layout page                           | Continue Watching backdrop lookup                                            |
+| `ContinueScroller`                                                   | Continue Watching as a sideways row inside a layout page                        | Home state offsets and the Continue Watching refs                            |
 | `HeaderFocusIndicator`                                               | Measure a registered shortcut/tab and render its focus position                 | Explicit `shortcuts` or `tabs` group                                         |
 | `AppGrid`                                                            | Render one keyed page of apps, preserving artwork while another page is active  | Ordered IDs, app records, layout settings and visibility                     |
 | `AppCard`, `FireplaceCard`                                           | Launchable Home app and fireplace presentation                                  | Existing app commands through `HomeControl`                                  |
@@ -88,7 +92,9 @@ arrangement, vertical scroll mode, whether its first screen and the sections bel
 it are separate screens, and whether the layout looks up backdrops for Continue
 Watching. Home rendering and remote navigation read the same ordered groups,
 including sections below the first screen. A layout with separate screens
-returns to the Continue Watching card that was left.
+returns to the Continue Watching card that was left. A layout whose registry entry
+sets `clock: "pageWhenCustom"` shows a custom clock inside its page, and the header
+then keeps its compact height.
 `home/layouts` supplies the rendering and CSS for each layout. Shared cards
 receive presentation options and keep their focus and launch behaviour.
 `InputCard` owns the shapes a layout can ask for with `variant`: `pill` and `inline`. `ContinueWatchingCard` takes
@@ -571,6 +577,10 @@ keys and values also remain compatible.
 | `home/components/Home/Home.module.css`                                                           | Home viewport, fades, page reveals, section spacing and content clearance     |
 | `home/components/HomeHeader/HomeHeader.module.css`                                               | Header layout, shortcuts, tabs, clock position and expanded clock clearance   |
 | `home/components/HomeGreeting/HomeGreeting.module.css`                                           | Greeting and weather lines and their share of the free space                  |
+| `home/components/FocusCaption/FocusCaption.module.css`                                           | Caption type and progress, light accent over the picture                      |
+| `home/components/PageClock/PageClock.module.css`                                                 | Placement of the clock inside a layout page                                   |
+| `home/components/ProgrammeBackdrop/ProgrammeBackdrop.module.css`                                 | Layer of the programme picture behind a layout page                           |
+| `home/layouts/DiptychLayout/DiptychLayout.module.css`                                            | Diptych columns, programme and app tracks, input grid                         |
 | `home/components/HeaderFocusIndicator/HeaderFocusIndicator.module.css`                           | Measured shortcut/tab focus plates and shared motion durations                |
 | `status/Clock/Clock.module.css`                                                                  | Compact, vertical, horizontal, minimal and bold time/date layouts             |
 | `status/HeaderStatus/HeaderStatus.module.css`                                                    | Compact/expanded status placement                                             |

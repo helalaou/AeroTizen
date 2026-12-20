@@ -8,6 +8,7 @@ export interface HomeLayoutDefinition {
   readonly appsBesideInputs: boolean;
   readonly backdropLookup: boolean;
   readonly belowFold: readonly HomeSection[];
+  readonly clock: "header" | "pageWhenCustom";
   readonly dockInputsWhenSpaceAllows: boolean;
   readonly labelKey: MessageKey;
   readonly main: readonly HomeSection[];
@@ -23,6 +24,7 @@ const homeLayouts = {
     appsBesideInputs: false,
     backdropLookup: false,
     belowFold: [],
+    clock: "header",
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
     main: ["apps", "continueWatching", "inputs"],
@@ -36,6 +38,7 @@ const homeLayouts = {
     appsBesideInputs: false,
     backdropLookup: true,
     belowFold: ["apps", "inputs"],
+    clock: "header",
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],
@@ -43,6 +46,20 @@ const homeLayouts = {
     rememberMoves: false,
     screens: true,
     scroll: "native",
+  },
+  diptych: {
+    appArrangement: "scroll",
+    appsBesideInputs: true,
+    backdropLookup: true,
+    belowFold: [],
+    clock: "pageWhenCustom",
+    dockInputsWhenSpaceAllows: false,
+    labelKey: "appearance.diptych",
+    main: ["continueWatching", "apps", "inputs"],
+    navigation: "nearest",
+    rememberMoves: true,
+    screens: false,
+    scroll: "offset",
   },
 } as const satisfies Readonly<Record<string, HomeLayoutDefinition>>;
 
@@ -58,3 +75,6 @@ export const usesHomeAppRail = (settings: { homeAppLayout: HomeAppArrangement; h
   const { appArrangement } = getHomeLayout(settings.homeLayout);
   return appArrangement === "scroll" || (appArrangement === "preference" && settings.homeAppLayout === "scroll");
 };
+
+export const homeAppGridLayout = (settings: { homeAppLayout: HomeAppArrangement; homeLayout: HomeLayoutId }) =>
+  getHomeLayout(settings.homeLayout).appArrangement === "preference" ? settings.homeAppLayout : settings.homeLayout;

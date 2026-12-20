@@ -1,0 +1,30 @@
+.clock {
+  min-width: 0;
+  color: var(--fg);
+  text-shadow: var(--header-status-shadow, none);
+
+  & [data-clock="expanded"] {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  & [data-clock-layout]:not([data-clock-layout="horizontal"]) [data-clock-part="time"] {
+    align-items: flex-start;
+  }
+
+  & [data-weather-part="expanded"] {
+    justify-content: flex-start;
+  }
+
+  [dir="rtl"] & [data-clock="expanded"] {
+    text-align: right;
+  }
+
+  [dir="rtl"] & [data-clock-layout]:not([data-clock-layout="horizontal"]) [data-clock-part="time"] {
+    align-items: flex-end;
+  }
+
+  [dir="rtl"] & [data-clock-layout="horizontal"] [data-clock-part="time"] {
+    justify-content: flex-end;
+  }
+}
