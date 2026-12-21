@@ -148,7 +148,6 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
                 <Sections definition={definition} env={env} sections={homeSections} />
-                <AllAppsHint visible={page === "apps" && apps.length > 0} />
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}
@@ -159,6 +158,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
                   active={active}
                   label={t("home.allApps")}
                 />
+                <AllAppsHint visible={page === "apps" && apps.length > 0} />
                 <p id="apps-empty" class={styles.empty} hidden={page === "home" || apps.length > 0}>
                   {t("home.emptyApps")}
                 </p>

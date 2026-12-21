@@ -1,7 +1,7 @@
 .hint {
-  /* Leaves room for a focused card in the first row to grow. */
-  margin: 0 0 10px;
-  font-size: 24px;
+  /* Leaves room for a focused card in the last row to grow. */
+  margin: 32px 0 0;
+  font-size: 20px;
   line-height: 1.35;
   text-align: center;
   white-space: nowrap;
@@ -13,16 +13,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   margin: 0 4px;
-  vertical-align: -6px;
+  vertical-align: -5px;
   border-radius: 50%;
   background: var(--selection-surface);
   color: var(--selection-text);
 
   > svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 }

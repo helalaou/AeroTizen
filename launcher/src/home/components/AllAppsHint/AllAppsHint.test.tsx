@@ -7,7 +7,7 @@ import { AllAppsHint } from "./AllAppsHint";
 test("explains the check badge and the held OK with the badge shown inline", () => {
   const { container } = renderWithEnglish(<AllAppsHint visible />);
   const hint = container.querySelector("[data-all-apps-hint]");
-  expect(hint?.textContent).toBe("Apps with  are on Home. Hold OK on an app to add or remove it.");
+  expect(hint?.textContent).toBe("Apps with  show on Home. To add or remove one, hold OK on it.");
   expect(hint?.querySelector("[data-all-apps-hint-badge] svg")).not.toBeNull();
   expect(hint?.textContent).not.toContain("\uE000");
 });

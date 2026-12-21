@@ -100,11 +100,11 @@ test("All apps explains which apps are on Home; the Home tab does not", async ({
   await expect(hint).toHaveCount(0);
   await page.locator("#apps-tab").click();
   await expect(hint).toBeVisible();
-  await expect(hint).toHaveText("Apps with  are on Home. Hold OK on an app to add or remove it.");
+  await expect(hint).toHaveText("Apps with  show on Home. To add or remove one, hold OK on it.");
   await expect(hint.locator("[data-all-apps-hint-badge] svg")).toHaveCount(1);
   const hintBox = await hint.boundingBox();
   const gridBox = await page.locator("#grid").boundingBox();
-  expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(gridBox.y);
+  expect(hintBox.y).toBeGreaterThanOrEqual(gridBox.y + gridBox.height);
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#grid > [data-focused='true']")).toHaveCount(1);
   await page.locator("#home-tab").click();
