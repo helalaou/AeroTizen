@@ -150,6 +150,10 @@ def _run(session, files, build):
             except (OSError, TimeoutError) as exc:
                 raise DeviceTransportError(
                     "SDK query transport failed; temporary-file cleanup is unconfirmed. "
+                    "The TV connects back to this computer for each query. If this computer has a "
+                    f"firewall, make sure it allows incoming connections from {session.host}. "
+                    "Some 2022 TVs on newer firmware fail this way even with no firewall; see "
+                    "the TV reports in the docs. "
                     f"Staged paths: {', '.join([stage, stage[:-1] + 'r', *paths.values()])}"
                 ) from exc
     return parse_output(data.decode(errors="replace"))
