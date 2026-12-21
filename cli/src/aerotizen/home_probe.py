@@ -180,7 +180,9 @@ def collect(session):
     except (OSError, DeviceSessionError) as error:
         raise DeviceSessionError(
             "Read-only Home probe transport failed; temporary-file cleanup is unconfirmed. "
-            "Check the SDB connection and allow the TV to connect back to this computer."
+            "Check the SDB connection. If this computer has a firewall, make sure it allows "
+            "incoming connections from the TV. Some 2022 TVs on newer firmware fail this way "
+            "even with no firewall."
         ) from error
     return parse_output(result, capabilities)
 
