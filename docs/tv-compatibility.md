@@ -32,6 +32,7 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 75" Crystal UHD U8600F (UN75U8600FGXZD) | 2025 | Tizen 10.0 | ✅ | — | ✅ | — | — | Tested on launcher 3.5.1 (local build) and CLI 3.0.0. Home return took about 2 seconds, and `home status` failed with an SDK query error. With `allow.bgservice` added, AeroTizen opened after a full restart ([#409](https://github.com/helalaou/AeroTizen/issues/409), [#401](https://github.com/helalaou/AeroTizen/issues/401)). |
 | Samsung 75" QLED Q70D (QA75Q70DAUXZN) | 2024 | Tizen 9.0 | ✅ | ✅ | ✅ | — | ✅ | Tested with CLI 2.6.0. Watcher return failed from YouTube and Prime Video ([#162](https://github.com/helalaou/AeroTizen/issues/162)). |
 | Samsung 65" Crystal UHD DU7200 (UN65DU7200FXZA) | 2024 | Tizen 9.0 | — | — | — | — | — | — |
+| Samsung 55" Crystal UHD DU7170 (UE55DU7170UXXN) | 2024 | Tizen 9.0 | ✅ | ✅ | ✅ | ✅ | ✅ | [#447](https://github.com/helalaou/AeroTizen/issues/447) |
 | Samsung 85" Crystal UHD DU7179 (GU85DU7179UXZG) | 2024 | Tizen 8.0 | ✅ | ✅ | — | — | — | Startup worked, with the power method unclear. Steam Link on HDMI showed a black screen on launcher 2.5.0 ([#103](https://github.com/helalaou/AeroTizen/issues/103)). |
 | Samsung 65" The Frame LS03D (QE65LS03DAUXXU) | 2024 | Tizen 9.0 | ✅ | ✅ | ✅ | — | ✅ | [Frame tests](home-pc-flow.md#compatibility-and-testing-on-another-tv). Cold boot passed with Native Home and startup enabled. |
 | Samsung 55" Neo QLED QN85D (QN55QN85DBGXZD) | 2024 | Tizen 9.0 | ✅ | ✅ | — | — | — | Startup worked after about 30 seconds on a black screen. Watcher failed to return from TizenTube ([#423](https://github.com/helalaou/AeroTizen/pull/423)). |
@@ -44,6 +45,7 @@ unplugged. Startup results apply to the setup in the linked report.
 | Samsung 75" Crystal UHD CU7100 (UE75CU7100KXXU) | 2023 | Tizen 9.0 | ✅ | ✅ | ✅ | — | — | [#429](https://github.com/helalaou/AeroTizen/issues/429) |
 | Samsung 65" Crystal UHD CU7172 (UE65CU7172UXXH) | 2023 | Tizen 9.0 | ✅ | ✅ | — | — | — | — |
 | Samsung 75" Crystal UHD CU7650 (UA75CU7650KXXL) | 2023 | Tizen 9.0 | ✅ | ❌ | ✅ | — | — | Native Home backup and root setup failed on CLI 3.0.1 and launcher 3.1.0. SDB recovered after a power cycle ([#270](https://github.com/helalaou/AeroTizen/issues/270)). |
+| Samsung 55" QLED Q60C (GQ55Q60CAUXZG) | 2023 | Tizen 8.0 | ✅ | ✅ | ✅ | ✅ | ✅ | [#453](https://github.com/helalaou/AeroTizen/issues/453) |
 | Samsung 55" QLED Q65C (QN55Q65CAGXZD) | 2023 | Tizen 9.0 | ✅ | ✅ | — | — | ✅ | Native Home setup used CLI 3.0.0. The report lists CLI 3.2.2 and launcher 3.5.1 with local Continue Watching changes ([#410](https://github.com/helalaou/AeroTizen/issues/410)). |
 | Samsung 65" OLED S90C (QE65S90CATXZT) | 2023 | Tizen 7.0 / 9.0 | ✅ | ✅ | — | — | ✅ | [Native Home, startup and restore tested on Tizen 9](home-s90c-tv-20261027.json). |
 | Samsung 55" OLED S90C (TQ55S90CATXXC) | 2023 | Tizen 9.0 | ✅ | ✅ | — | ✅ | — | Tested with CLI and launcher 2.6.0 ([#118](https://github.com/helalaou/AeroTizen/issues/118)). |
