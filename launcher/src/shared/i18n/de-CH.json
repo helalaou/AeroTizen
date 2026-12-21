@@ -178,7 +178,7 @@
   "apps.show": "Im App-Menü anzeigen",
   "apps.hint": "Drücke OK, um eine Kachel auf dem Startbildschirm anzuzeigen oder auszublenden. Halte auf dem Startbildschirm OK auf einer Kachel gedrückt, um sie zu verschieben.",
   "apps.store": "{{samsung}} App-Store",
-  "apps.add": "Apps hinzufügen",
+  "apps.add": "Apps hinzufügen oder verwalten",
   "inputs.showAll": "Alle anzeigen",
   "inputs.hideDisconnected": "Nicht verbundene ausblenden",
   "inputs.liveTv": "Live-TV",
