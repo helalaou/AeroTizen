@@ -7,6 +7,7 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
 import type { HomeEnvironment } from "../../types";
+import { AllAppsHint } from "../AllAppsHint/AllAppsHint";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
 import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow";
@@ -157,6 +158,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
                   active={active}
                   label={t("home.allApps")}
                 />
+                <AllAppsHint visible={page === "apps" && apps.length > 0} />
                 <p id="apps-empty" class={styles.empty} hidden={page === "home" || apps.length > 0}>
                   {t("home.emptyApps")}
                 </p>

@@ -1,0 +1,33 @@
+.hint {
+  /* Leaves room for a focused card in the last row to grow. */
+  margin: 32px 0 0;
+  font-size: 20px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* A smaller copy of the check badge shown on apps that are on Home. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 4px;
+  vertical-align: -5px;
+  border-radius: 50%;
+  background: var(--selection-surface);
+  color: var(--selection-text);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The hold gesture is the part people miss, so it stands out from the rest of the line. */
+.hold {
+  font-weight: 700;
+}
