@@ -83,8 +83,9 @@ def test_sdk_timeout_logs_worker_and_checks_sdb_once(tmp_path, log_folder, monke
         with DeviceSession("127.0.0.1", lock_dir=tmp_path, direct=True) as session:
             sdk._run(session, {}, lambda *_: ("test script", "0 vd_applist", "/private-stage", {}))
 
-    with pytest.raises(DeviceTransportError, match="SDK query transport failed"):
+    with pytest.raises(DeviceTransportError, match="SDK query transport failed") as failed:
         diagnostics.run_logged(argparse.Namespace(cmd="home"), command, tmp_path)
+    assert "make sure it allows incoming connections from 127.0.0.1" in str(failed.value)
 
     assert events[:3] == [("connect", 3), ("close",), ("connect", 1)]
     assert len(events) == (4 if reconnect_status == "ok" else 3)

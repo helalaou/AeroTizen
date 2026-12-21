@@ -94,3 +94,19 @@ test("All apps actions add and remove a favourite without removing the app card"
   expect(await page.evaluate(() => AeroTizen.settings.getSnapshot().home)).toEqual([favourite]);
   await expect(cards).toHaveCount(count);
 });
+test("All apps explains which apps are on Home; the Home tab does not", async ({ page }) => {
+  await openHome(page);
+  const hint = page.locator("[data-all-apps-hint]");
+  await expect(hint).toHaveCount(0);
+  await page.locator("#apps-tab").click();
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText("Apps with  show on Home. To add or remove one, hold OK on it.");
+  await expect(hint.locator("[data-all-apps-hint-badge] svg")).toHaveCount(1);
+  const hintBox = await hint.boundingBox();
+  const gridBox = await page.locator("#grid").boundingBox();
+  expect(hintBox.y).toBeGreaterThanOrEqual(gridBox.y + gridBox.height);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#grid > [data-focused='true']")).toHaveCount(1);
+  await page.locator("#home-tab").click();
+  await expect(hint).toHaveCount(0);
+});

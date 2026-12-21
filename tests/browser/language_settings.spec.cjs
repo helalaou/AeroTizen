@@ -16,7 +16,7 @@ test("language selection uses the English fallback offline and persists through 
   await page.keyboard.press("ArrowRight");
 
   const auto = page.getByRole("button", { name: "Use TV language" });
-  const english = page.getByRole("button", { name: "English" });
+  const english = page.getByRole("button", { name: "English (US)" });
   const firstLanguage = page.locator('[data-key^="language:"]').nth(1);
   await expect(auto).toHaveAttribute("aria-pressed", "true");
   await expect(auto).toBeFocused();
