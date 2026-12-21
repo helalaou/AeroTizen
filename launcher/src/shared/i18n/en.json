@@ -55,7 +55,6 @@
   "settings.about.feature.inputs": "Names and icons for your {{hdmi}} inputs.",
   "settings.about.feature.look": "Backgrounds, clock and weather.",
   "settings.about.feature.languages": "Available in 9 languages.",
-  "settings.about.summary": "It replaces the stock {{samsung}} Home with your favorite apps, inputs, weather and Continue Watching. No ads, no tracking, no autoplay.",
   "settings.about.licenseLabel": "License",
   "settings.about.licenseValue": "Free and open source ({{mitLicense}})",
   "settings.about.madeByLabel": "Made by",
