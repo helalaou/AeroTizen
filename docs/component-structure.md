@@ -39,7 +39,7 @@ screens need the same behavior, rather than because they have a similar shape.
 | `SettingsToggle`                                                     | One labelled on/off switch with visible state and remote focus                  | Checked/disabled state and a change callback                                 |
 | `WallpaperSwatch`, `SettingsSlider`, `SettingsTextInput`             | Wallpaper choices, numeric sliders and location input                           | Explicit values, state and callbacks; no platform requests                   |
 | `SettingsHint`                                                       | Shared Settings help and status copy                                            | Text, semantic attributes and optional spacing override                      |
-| `BluetoothSettings`, `BluetoothDeviceRow`                            | Paired and nearby Bluetooth devices, device actions and local names             | `services.bluetooth` snapshots and commands; names through Settings actions  |
+| `BluetoothSettings`, `BluetoothDeviceField`                          | Paired and nearby Bluetooth devices, device actions and local names             | `services.bluetooth` snapshots and commands; names through Settings actions  |
 
 Styled components use a component-named directory, such as
 `AppGrid/AppGrid.tsx` and `AppGrid/AppGrid.module.css`. Private helpers stay there;
@@ -405,21 +405,30 @@ the default adapter, its power state, bonded devices, discovery, bonding and rem
 Every method returns a typed result and never throws: a missing API or privilege reads
 as unavailable, native errors and synchronous throws as failures, and callbacks that
 never arrive as timeouts (40 seconds for bonding, 10 seconds otherwise). A search
-restarts native discovery until its 20-second window closes; bonding stops a running
-search first. The connection flag is read as `isConnected` or the older
-`isACLConnected`. `config.xml` requests the `bluetooth` and `bluetooth.admin`
+restarts native discovery until its 20-second window closes, and retries a restart the
+adapter refuses. Bonding stops a running search and waits up to 2 seconds for it to
+end. Native calls get each address as the adapter spelled it; everything else uses the
+upper-case colon form. A name that only repeats the address reads as the address. The
+connection flag is read as `isConnected` or the older `isACLConnected`. `config.xml` requests the `bluetooth` and `bluetooth.admin`
 privileges.
 
-`shared/bluetooth/bluetoothDevices.ts` holds the pure rules: address normalisation,
+`shared/bluetooth/bluetoothDevices.ts` holds the pure rules: address normalization,
 the device kind from its class of device or a controller name, unnamed devices whose
-name is their address, and list order. Controllers come first, then connected devices.
+name is their address, and list order. Paired devices sort by kind, controllers first,
+then name; connection state is left out so rows stay put while devices connect. Found
+devices keep the order the search found them, named ones first.
 
 `services/createBluetoothService.ts` owns the snapshot for Settings. `watch()` lists
 bonded devices, polls them every three seconds and refreshes on `gamepadconnected`
 and `gamepaddisconnected`; the last watcher to stop clears the interval and listeners
-and ends a search. Found devices exclude paired ones, and unchanged lists keep their
-identity. `BluetoothSettings` watches only while Settings is open on its category.
-Selecting a device opens its actions; Back closes a removal prompt, then the actions.
+and ends a search; the next visit starts with no search results. A list read that
+started before a pair or unpair finished is dropped and read again, and reports from a
+search that was stopped or replaced are ignored. A search cannot start while a bonding
+runs. Found devices exclude paired ones, and unchanged lists keep their identity.
+`BluetoothSettings` watches only while Settings is open on its category. Each device is
+a Settings field with its name and kind on the left and its button on the right; **Add
+a device** stays at the top. **Manage** opens a paired device's actions; Back closes a
+removal prompt, then the actions. Devices that share a name also show their address.
 
 Tizen cannot rename a remote device. Local names live in the `bluetoothNames`
 preference, keyed by upper-case MAC address, and appear only in AeroTizen.

@@ -5,6 +5,7 @@ import { ControlGroup } from "../../components/ControlGroup/ControlGroup";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsHint } from "../../components/SettingsHint/SettingsHint";
 
+import { BluetoothAddDevice } from "./BluetoothAddDevice";
 import { BluetoothNearbyDevices } from "./BluetoothNearbyDevices";
 import { BluetoothPairedDevices } from "./BluetoothPairedDevices";
 import styles from "./BluetoothSettings.module.css";
@@ -44,8 +45,9 @@ export const BluetoothSettings = ({ active }: { active: boolean }) => {
   return (
     <InputScopeContext.Provider value={pane.inputScope}>
       <div data-bluetooth-state="on">
-        <BluetoothPairedDevices pane={pane} />
+        <BluetoothAddDevice pane={pane} />
         <BluetoothNearbyDevices pane={pane} />
+        <BluetoothPairedDevices pane={pane} />
       </div>
     </InputScopeContext.Provider>
   );

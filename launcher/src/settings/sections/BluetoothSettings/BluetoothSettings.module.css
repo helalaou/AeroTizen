@@ -2,74 +2,35 @@
   --settings-hint-margin: 0 0 16px;
 }
 
-.list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-row-gap: 12px;
-  margin-bottom: 24px;
+/* Device rows are Settings fields in wrappers, so draw the dividers between wrappers. */
+.device:not(:last-child) > [data-settings-field] {
+  border-bottom: 1px solid var(--settings-divider);
 }
 
-/* Rows reuse the choice button colours so every theme paints them. */
-.row {
+/* Grid rather than gap, which older TV browsers lack; it also mirrors for right-to-left text. */
+.summary {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  grid-column-gap: 18px;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-column-gap: 10px;
   align-items: center;
-  min-height: 72px;
-  padding: 10px 22px;
-  border: 2px solid var(--border-control);
-  border-radius: var(--control-radius);
-  color: var(--control-text);
-  background: var(--surface-control);
-  font-size: 22px;
-  line-height: 28px;
-  text-align: start;
-
-  &[aria-expanded="true"]:not([data-focused="true"]) {
-    border-color: var(--choice-selected-border);
-  }
-
-  &[data-focused="true"] {
-    background: var(--choice-focused-surface);
-    color: var(--control-focused-text);
-  }
 }
 
 .kind {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
 }
 
-.names {
-  display: flex;
-  flex-direction: column;
+.facts {
   min-width: 0;
-}
+  overflow-wrap: anywhere;
 
-.name,
-.original {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.original {
-  font-size: 18px;
-  line-height: 22px;
-  opacity: 0.7;
-}
-
-.state {
-  font-size: 18px;
-  opacity: 0.7;
-
-  &[data-connected="true"] {
-    opacity: 1;
+  & > * + *::before {
+    content: " · ";
   }
 }
 
 .actions {
-  padding: 4px 24px 8px;
+  padding: 0 24px 8px;
 }
 
 .actionHint {

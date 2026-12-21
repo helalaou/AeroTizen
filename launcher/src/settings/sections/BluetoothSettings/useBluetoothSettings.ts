@@ -6,16 +6,18 @@ import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useInputScope } from "../../../shared/input/useInputScope";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 
+const FOUND_PREFIX = "bluetooth:found:";
+export const BLUETOOTH_ACTIONS_ID = "bluetooth-device-actions";
+
 export const BLUETOOTH_FOCUS = {
   add: "bluetooth:add",
   cancelRemove: "bluetooth:cancel-remove",
   confirmRemove: "bluetooth:confirm-remove",
   device: (address: string) => "bluetooth:device:" + address,
-  found: (address: string) => "bluetooth:found:" + address,
+  found: (address: string) => FOUND_PREFIX + address,
   remove: "bluetooth:remove",
   rename: "bluetooth:rename",
   resetName: "bluetooth:reset-name",
-  retry: "bluetooth:retry",
   turnOn: "bluetooth:turn-on",
 } as const;
 
@@ -31,24 +33,37 @@ export const useBluetoothSettings = (active: boolean) => {
   const open = watching && expanded;
   const [selected, setSelected] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [showUnnamed, setShowUnnamed] = useState(false);
   const selectedDevice = state.paired.find((device) => device.address === selected);
 
   useEffect(() => (watching ? bluetooth.watch() : undefined), [watching, bluetooth]);
   useLayoutEffect(() => {
     // Leaving the pane, or a device disappearing, closes its actions.
     if (!open || (selected && state.pairedLoaded && !selectedDevice)) {
+      if (open && selected) {
+        // The device went away elsewhere; keep focus on a control that stays put.
+        navigation.select(BLUETOOTH_FOCUS.add);
+      }
       setSelected(null);
       setConfirming(false);
     }
-  }, [open, selected, selectedDevice, state.pairedLoaded]);
+  }, [open, selected, selectedDevice, state.pairedLoaded, navigation]);
   useLayoutEffect(() => {
     navigation.invalidate();
+    // A nearby device in focus that is now paired takes the focus with it to the paired list.
+    const focused = navigation.getSnapshot();
+    const address = focused?.startsWith(FOUND_PREFIX) ? focused.slice(FOUND_PREFIX.length) : undefined;
+    if (
+      address &&
+      !state.found.some((device) => device.address === address) &&
+      state.paired.some((device) => device.address === address)
+    ) {
+      navigation.select(BLUETOOTH_FOCUS.device(address));
+    }
     // Do not move focus away from a name being typed.
     if (open && !(document.activeElement instanceof HTMLInputElement)) {
       navigation.focus();
     }
-  }, [state, selected, confirming, showUnnamed, names, open, navigation]);
+  }, [state, selected, confirming, names, open, navigation]);
 
   const closeActions = () => {
     const address = selected;
@@ -86,7 +101,6 @@ export const useBluetoothSettings = (active: boolean) => {
     names,
     selected: selectedDevice ?? null,
     displayName: (device: BluetoothDevice) => names[device.address] || device.name,
-    showUnnamed,
     toggleDevice(device: BluetoothDevice) {
       if (selected === device.address) {
         closeActions();
@@ -119,23 +133,24 @@ export const useBluetoothSettings = (active: boolean) => {
       });
     },
     async remove(device: BluetoothDevice) {
+      // Read the neighbors first: the list no longer holds the device once unpairing succeeds.
+      const index = bluetooth.getSnapshot().paired.findIndex((item) => item.address === device.address);
+      const others = bluetooth.getSnapshot().paired.filter((item) => item.address !== device.address);
+      const neighbor = others[Math.min(Math.max(index, 0), others.length - 1)];
       if (await bluetooth.unpair(device.address)) {
         actions.setBluetoothName(device.address, "");
-        setSelected(null);
-        setConfirming(false);
-        navigation.select(BLUETOOTH_FOCUS.add);
+        flushSync(() => {
+          setSelected(null);
+          setConfirming(false);
+          navigation.select(neighbor ? BLUETOOTH_FOCUS.device(neighbor.address) : BLUETOOTH_FOCUS.add);
+        });
       }
     },
-    async pair(device: BluetoothDevice) {
-      if (await bluetooth.pair(device.address)) {
-        navigation.select(BLUETOOTH_FOCUS.device(device.address));
-      }
+    pair(device: BluetoothDevice) {
+      void bluetooth.pair(device.address);
     },
     search() {
       bluetooth.scan();
-    },
-    setShowUnnamed(show: boolean) {
-      setShowUnnamed(show);
     },
     turnOn() {
       bluetooth.turnOn();

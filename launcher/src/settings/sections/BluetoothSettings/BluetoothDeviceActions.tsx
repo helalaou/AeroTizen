@@ -9,7 +9,7 @@ import { SettingsTextInput } from "../../components/SettingsTextInput/SettingsTe
 
 import styles from "./BluetoothSettings.module.css";
 import type { BluetoothPane } from "./useBluetoothSettings";
-import { BLUETOOTH_FOCUS } from "./useBluetoothSettings";
+import { BLUETOOTH_ACTIONS_ID, BLUETOOTH_FOCUS } from "./useBluetoothSettings";
 
 export const BluetoothDeviceActions = ({ pane, device }: { device: BluetoothDevice; pane: BluetoothPane }) => {
   const { t } = useTranslation();
@@ -17,8 +17,8 @@ export const BluetoothDeviceActions = ({ pane, device }: { device: BluetoothDevi
   const alias = pane.names[device.address];
   const removing = pane.removing?.address === device.address ? pane.removing : null;
   return (
-    <div class={styles.actions} id="bluetooth-device-actions" data-bluetooth-actions>
-      {device.kind === "controller" && !device.connected && (
+    <div class={styles.actions} id={BLUETOOTH_ACTIONS_ID} data-bluetooth-actions>
+      {!device.connected && (
         <SettingsHint class={styles.actionHint}>{t("settings.bluetooth.pressButton")}</SettingsHint>
       )}
       {pane.confirming ? (
