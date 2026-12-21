@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { setLogger } from "release-please";
 import { releaseManifest } from "./release-manifest.mjs";
+
+// release-please logs every step to stdout. Under `node --test` that output shares the
+// pipe with the test runner's own messages and can make it fail to read them.
+const quiet = () => {};
+setLogger({ error: quiet, warn: quiet, info: quiet, debug: quiet, trace: quiet });
 
 const BASE_VERSION = "1.0.0";
 const BASE_SHA = "baseline";
