@@ -1,5 +1,5 @@
 .info {
-  padding-top: 20px;
+  padding-top: 12px;
   font-size: 22px;
   line-height: 1.4;
 }
@@ -14,9 +14,14 @@
 }
 
 .features {
-  margin: 16px 0 20px;
-  padding: 0;
+  margin: 12px 0 0;
+  padding: 0 0 0 28px;
+  font-size: 21px;
   list-style: none;
+
+  [dir="rtl"] & {
+    padding: 0 28px 0 0;
+  }
 }
 
 .feature {
@@ -63,9 +68,9 @@
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
-  grid-gap: 10px 32px;
-  margin: 20px 0;
-  padding: 20px 0;
+  grid-gap: 8px 32px;
+  margin: 14px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--settings-divider);
   border-bottom: 1px solid var(--settings-divider);
 }

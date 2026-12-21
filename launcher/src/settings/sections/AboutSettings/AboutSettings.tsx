@@ -1,4 +1,4 @@
-import { Cable, History, House, Languages, LayoutGrid, RefreshCw, Sparkles } from "lucide-preact";
+import { Cable, History, Languages, LayoutGrid, RefreshCw, Sparkles } from "lucide-preact";
 import { useEffect } from "preact/hooks";
 
 import type { LauncherUpdateCheck } from "../../../contracts/updates";
@@ -21,7 +21,6 @@ const FEATURES = [
   { id: "continue", icon: History },
   { id: "inputs", icon: Cable },
   { id: "look", icon: Sparkles },
-  { id: "home", icon: House },
   { id: "languages", icon: Languages },
 ] as const;
 const CHECK_MESSAGES: Readonly<Record<LauncherUpdateCheck, MessageKey | null>> = {
@@ -93,7 +92,6 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
       )}
       <div class={styles.info}>
         <p class={styles.paragraph + " " + styles.lead}>{t("settings.about.tagline")}</p>
-        <p class={styles.paragraph}>{t("settings.about.intro")}</p>
         <ul class={styles.features} data-about-features>
           {FEATURES.map(({ id, icon }) => (
             <li key={id} class={styles.feature}>
@@ -102,7 +100,6 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
             </li>
           ))}
         </ul>
-        <p class={styles.paragraph}>{t("settings.about.privacy")}</p>
         <dl class={styles.facts} data-about-facts>
           <dt class={styles.term}>{t("settings.about.licenseLabel")}</dt>
           <dd class={styles.definition}>{t("settings.about.licenseValue")}</dd>
