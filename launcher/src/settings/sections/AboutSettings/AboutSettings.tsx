@@ -1,9 +1,11 @@
+import { Cable, History, Languages, LayoutGrid, RefreshCw, Sparkles } from "lucide-preact";
 import { useEffect } from "preact/hooks";
 
 import type { LauncherUpdateCheck } from "../../../contracts/updates";
 import { useStore } from "../../../shared/hooks/useStore";
 import type { MessageKey } from "../../../shared/i18n/catalogues";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { Icon } from "../../../shared/icons/Icon/Icon";
 import { ChoiceOption } from "../../components/ChoiceOption/ChoiceOption";
 import { ControlGroup } from "../../components/ControlGroup/ControlGroup";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
@@ -14,6 +16,13 @@ import styles from "./AboutSettings.module.css";
 
 const updateCommand = "aerotizen update launcher";
 const projectUrl = "github.com/helalaou/AeroTizen";
+const FEATURES = [
+  { id: "apps", icon: LayoutGrid },
+  { id: "continue", icon: History },
+  { id: "inputs", icon: Cable },
+  { id: "look", icon: Sparkles },
+  { id: "languages", icon: Languages },
+] as const;
 const CHECK_MESSAGES: Readonly<Record<LauncherUpdateCheck, MessageKey | null>> = {
   idle: null,
   checking: "settings.about.checking",
@@ -53,7 +62,10 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
             disabled={check === "checking"}
             onSelect={updates.checkNow}
           >
-            {t("settings.about.checkForUpdates")}
+            <span class={styles.checkLabel}>
+              <Icon icon={RefreshCw} class={styles.checkIcon} />
+              {t("settings.about.checkForUpdates")}
+            </span>
           </ChoiceOption>
         </ControlGroup>
       </SettingsField>
@@ -80,7 +92,14 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
       )}
       <div class={styles.info}>
         <p class={styles.paragraph + " " + styles.lead}>{t("settings.about.tagline")}</p>
-        <p class={styles.paragraph}>{t("settings.about.summary")}</p>
+        <ul class={styles.features} data-about-features>
+          {FEATURES.map(({ id, icon }) => (
+            <li key={id} class={styles.feature}>
+              <Icon icon={icon} class={styles.featureIcon} />
+              <span>{t(`settings.about.feature.${id}`)}</span>
+            </li>
+          ))}
+        </ul>
         <dl class={styles.facts} data-about-facts>
           <dt class={styles.term}>{t("settings.about.licenseLabel")}</dt>
           <dd class={styles.definition}>{t("settings.about.licenseValue")}</dd>
