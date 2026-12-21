@@ -419,9 +419,8 @@ then name; connection state is left out so rows stay put while devices connect. 
 devices keep the order the search found them, named ones first.
 
 `services/createBluetoothService.ts` owns the snapshot for Settings. `watch()` lists
-bonded devices, polls them every three seconds and refreshes on `gamepadconnected`
-and `gamepaddisconnected`; the last watcher to stop clears the interval and listeners
-and ends a search; the next visit starts with no search results. A list read that
+bonded devices and polls them every three seconds; the last watcher to stop clears the
+interval and ends a search; the next visit starts with no search results. A list read that
 started before a pair or unpair finished is dropped and read again, and reports from a
 search that was stopped or replaced are ignored. A search cannot start while a bonding
 runs. Found devices exclude paired ones, and unchanged lists keep their identity.

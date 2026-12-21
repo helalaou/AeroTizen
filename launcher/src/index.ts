@@ -166,7 +166,6 @@ runtime.bluetooth =
   createBluetoothService({
     platform: createPlatform(() => createBluetoothPlatform(window), runtime.platforms?.bluetooth),
     timers: window,
-    events: window,
   });
 const weather =
   hotData?.weather ||

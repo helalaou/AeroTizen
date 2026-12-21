@@ -10,9 +10,7 @@ import { createStore } from "../shared/state/createStore";
 
 // Controllers connect without a launcher action, so the open page polls their state.
 export const BLUETOOTH_REFRESH_INTERVAL_MS = 3000;
-const GAMEPAD_EVENTS = ["gamepadconnected", "gamepaddisconnected"] as const;
 
-type Events = Pick<Window, "addEventListener" | "removeEventListener">;
 type Timers = Pick<Window, "setInterval" | "clearInterval">;
 
 const INITIAL: BluetoothSnapshot = Object.freeze({
@@ -45,9 +43,7 @@ const unpaired = (devices: readonly BluetoothDevice[], paired: readonly Bluetoot
 export const createBluetoothService = ({
   platform,
   timers,
-  events,
 }: {
-  events?: Events;
   platform: BluetoothPlatform;
   timers: Timers;
 }): BluetoothService => {
@@ -123,7 +119,6 @@ export const createBluetoothService = ({
       timers.clearInterval(interval);
       interval = undefined;
     }
-    GAMEPAD_EVENTS.forEach((name) => events?.removeEventListener(name, refresh));
     // The next visit starts fresh: nearby devices may have left pairing mode by then.
     revision += 1;
     scanToken += 1;
@@ -147,7 +142,6 @@ export const createBluetoothService = ({
       if (watchers === 1) {
         refresh();
         interval = timers.setInterval(refresh, BLUETOOTH_REFRESH_INTERVAL_MS);
-        GAMEPAD_EVENTS.forEach((name) => events?.addEventListener(name, refresh));
       }
       let stopped = false;
       return () => {

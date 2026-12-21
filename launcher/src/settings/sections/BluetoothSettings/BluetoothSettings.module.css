@@ -33,6 +33,17 @@
   padding: 0 24px 8px;
 }
 
+/* The button groups use the same column as a Settings field's controls: standard size, right-aligned. */
+.actions [data-settings-control-group] {
+  width: calc((100% - 32px) * 0.6);
+  margin-left: auto;
+}
+
+[dir="rtl"] .actions [data-settings-control-group] {
+  margin-right: auto;
+  margin-left: 0;
+}
+
 .actionHint {
   --settings-hint-margin: 12px 0;
 }

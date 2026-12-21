@@ -61,28 +61,11 @@ const createTimers = () => {
   };
 };
 
-const createEvents = () => {
-  const listeners = new Map();
-  return {
-    addEventListener(name, listener) {
-      listeners.set(name, listener);
-    },
-    removeEventListener(name, listener) {
-      if (listeners.get(name) === listener) {
-        listeners.delete(name);
-      }
-    },
-    dispatch: (name) => listeners.get(name)?.({ type: name }),
-    listeners,
-  };
-};
-
 const harness = () => {
   const native = createPlatform();
   const timers = createTimers();
-  const events = createEvents();
-  const service = createBluetoothService({ platform: native.platform, timers, events });
-  return { ...native, timers, events, service };
+  const service = createBluetoothService({ platform: native.platform, timers });
+  return { ...native, timers, service };
 };
 
 const PAIRED = [
@@ -91,7 +74,7 @@ const PAIRED = [
   device(XBOX, "Xbox Wireless Controller", "controller", { paired: true, connected: true }),
 ];
 
-test("watching lists paired devices, polls every three seconds and follows gamepad events until stopped", async () => {
+test("watching lists paired devices, polls every three seconds until stopped", async () => {
   const h = harness();
   assert.equal(h.service.getSnapshot().pairedLoaded, false);
   assert.equal(h.pending.listPaired.length, 0, "nothing is read before the page opens");
@@ -113,7 +96,7 @@ test("watching lists paired devices, polls every three seconds and follows gamep
   await h.answer("listPaired", { ok: true, devices: [...PAIRED].reverse() });
   assert.equal(h.service.getSnapshot(), first, "an unchanged list keeps the snapshot");
 
-  h.events.dispatch("gamepadconnected");
+  h.timers.tick();
   await h.answer("listPaired", {
     ok: true,
     devices: PAIRED.map((item) => (item.address === DUALSENSE ? { ...item, connected: true } : item)),
@@ -123,7 +106,6 @@ test("watching lists paired devices, polls every three seconds and follows gamep
   stop();
   stop();
   assert.equal(h.timers.intervals.size, 0);
-  assert.equal(h.events.listeners.size, 0);
   assert.equal(h.platform.stops, 1, "leaving the page ends any scan");
 });
 
