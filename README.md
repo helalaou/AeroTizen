@@ -12,7 +12,7 @@ programmes; it cannot control a TV.
 
 ![AeroTizen Home with favourite apps, Continue Watching and inputs](docs/screenshots/home.png)
 
-*Browser preview with sample apps and programmes.*
+_Browser preview with sample apps and programmes._
 
 ## Quick Start
 
@@ -155,7 +155,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
 - App artwork is read from Samsung's cache on each TV; none is bundled or downloaded. Fallback logos
   are from [Simple Icons](https://simpleicons.org). Artwork and trademarks belong to their owners
 - Cinema looks up backdrop artwork through [Cinemeta](https://v3-cinemeta.strem.io/manifest.json), Stremio's catalogue. MetaHub serves the images.
-- Weather and location search from [Open-Meteo](https://open-meteo.com), automatic location from [ipapi](https://ipapi.co)
+- Weather and location search from [Open-Meteo](https://open-meteo.com), automatic location from [ipapi](https://ipapi.co), with [GeoJS](https://www.geojs.io) and [ipwho.is](https://ipwho.is) as fallbacks
 
 This project isn't affiliated with Samsung. Use it at your own risk.
 

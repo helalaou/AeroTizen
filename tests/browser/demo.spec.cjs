@@ -10,7 +10,9 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ json: [] }),
   );
   // Keep automatic weather independent of the live geolocation service.
-  await page.route("https://ipapi.co/json/", (route) => route.fulfill({ json: {} }));
+  for (const service of ["https://ipapi.co/json/", "https://get.geojs.io/v1/ip/geo.json", "https://ipwho.is/"]) {
+    await page.route(service, (route) => route.fulfill({ json: {} }));
+  }
   await page.route("https://images.metahub.space/**", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
