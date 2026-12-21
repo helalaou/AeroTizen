@@ -45,7 +45,7 @@ test(`${theme}: remote-only picker previews, cancels, applies and restores focus
   for (let column = 4; column > 0; column--) await page.keyboard.press("ArrowLeft");
   await expect(page.locator('[data-key="bg:custom"]')).toBeFocused();
   await page.keyboard.press("Enter");
-  const picker = page.getByRole("dialog", { name: "Custom colour" });
+  const picker = page.getByRole("dialog", { name: "Custom color" });
   await expect(picker).toBeVisible();
   await expect(picker).toHaveAccessibleDescription(/Up\/Down.*Left\/Right/);
   const pickerSurface = await picker.evaluate((node) => {
@@ -76,7 +76,7 @@ test(`${theme}: remote-only picker previews, cancels, applies and restores focus
   const beforeColour = await rootColour(page);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("slider", { name: "Colour strength", exact: true })).toBeFocused();
+  await expect(page.getByRole("slider", { name: "Color strength", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight");
