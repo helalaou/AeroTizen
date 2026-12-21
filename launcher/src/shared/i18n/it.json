@@ -8,7 +8,7 @@
   "home.allApps": "Tutte le app",
   "home.homeApps": "App nella Home",
   "home.onHome": "Nella schermata Home",
-  "home.allAppsHint": "Le app con {{check}} sono nella Home. Per aggiungerne o rimuoverne una, tieni premuto OK su di essa.",
+  "home.allAppsHint": "Le app con {{check}} sono nella Home. Per aggiungerne o rimuoverne una, {{holdStart}}tieni premuto OK{{holdEnd}} su di essa.",
   "home.emptyApps": "Nessuna app trovata.",
   "home.backToTop": "Torna in cima",
   "home.continueWatching": "Continua a guardare",

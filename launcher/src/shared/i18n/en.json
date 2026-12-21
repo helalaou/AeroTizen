@@ -8,7 +8,7 @@
   "home.allApps": "All apps",
   "home.homeApps": "Home apps",
   "home.onHome": "On Home",
-  "home.allAppsHint": "Apps with {{check}} show on Home. To add or remove one, hold OK on it.",
+  "home.allAppsHint": "Apps with {{check}} show on Home. To add or remove one, {{holdStart}}hold OK{{holdEnd}} on it.",
   "home.emptyApps": "No apps found.",
   "home.backToTop": "Back to top",
   "home.continueWatching": "Continue Watching",

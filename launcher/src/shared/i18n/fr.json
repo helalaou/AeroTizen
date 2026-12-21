@@ -8,7 +8,7 @@
   "home.allApps": "Toutes les applis",
   "home.homeApps": "Applis de l’accueil",
   "home.onHome": "Sur l’accueil",
-  "home.allAppsHint": "Les applis avec {{check}} sont sur l’accueil. Pour en ajouter ou en retirer une, maintenez OK dessus.",
+  "home.allAppsHint": "Les applis avec {{check}} sont sur l’accueil. Pour en ajouter ou en retirer une, {{holdStart}}maintenez OK{{holdEnd}} dessus.",
   "home.emptyApps": "Aucune application trouvée.",
   "home.backToTop": "Retour en haut",
   "home.continueWatching": "Continuer à regarder",

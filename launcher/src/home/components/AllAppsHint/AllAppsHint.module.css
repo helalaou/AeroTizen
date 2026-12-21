@@ -26,3 +26,8 @@
     height: 16px;
   }
 }
+
+/* The hold gesture is the part people miss, so it stands out from the rest of the line. */
+.hold {
+  font-weight: 700;
+}

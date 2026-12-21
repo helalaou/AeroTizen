@@ -8,7 +8,7 @@
   "home.allApps": "كل التطبيقات",
   "home.homeApps": "تطبيقات الرئيسية",
   "home.onHome": "على الشاشة الرئيسية",
-  "home.allAppsHint": "التطبيقات التي عليها {{check}} تظهر في الرئيسية. لإضافة تطبيق أو إزالته، اضغط مطولًا على OK فوقه.",
+  "home.allAppsHint": "التطبيقات التي عليها {{check}} تظهر في الرئيسية. لإضافة تطبيق أو إزالته، {{holdStart}}اضغط مطولًا على OK{{holdEnd}} فوقه.",
   "home.emptyApps": "لم يتم العثور على تطبيقات.",
   "home.backToTop": "العودة إلى الأعلى",
   "home.continueWatching": "متابعة المشاهدة",

@@ -8,7 +8,7 @@
   "home.allApps": "Alle Apps",
   "home.homeApps": "Apps auf dem Startbildschirm",
   "home.onHome": "Auf dem Startbildschirm",
-  "home.allAppsHint": "Apps auf dem Startbildschirm tragen ein {{check}}. Zum Hinzufügen oder Entfernen OK auf der App gedrückt halten.",
+  "home.allAppsHint": "Apps auf dem Startbildschirm tragen ein {{check}}. Zum Hinzufügen oder Entfernen {{holdStart}}OK auf der App gedrückt halten{{holdEnd}}.",
   "home.emptyApps": "Keine Apps gefunden.",
   "home.backToTop": "Nach oben",
   "home.continueWatching": "Weiterschauen",
