@@ -9,6 +9,14 @@ const GB_DECIMALS = 1;
 const GHZ_DECIMALS = 2;
 const PART_SEPARATOR = " · ";
 const RESOLUTION_SEPARATOR = " × ";
+// Common names for panel sizes, from the largest. These are product terms, so they stay untranslated.
+const RESOLUTION_NAMES: readonly (readonly [number, number, string])[] = [
+  [7680, 4320, "8K"],
+  [3840, 2160, "4K"],
+  [2560, 1440, "QHD"],
+  [1920, 1080, "Full HD"],
+  [1280, 720, "HD"],
+];
 const ARCHITECTURES: Readonly<Record<string, string>> = {
   aarch64: "ARM64",
   arm64: "ARM64",
@@ -57,6 +65,14 @@ const capacityRow = (key: string, label: MessageKey, value: DeviceCapacity | und
       }
     : { key, label, value: undefined };
 
+const resolutionLabel = ({ width, height }: { width: number; height: number }) => {
+  const size = width + RESOLUTION_SEPARATOR + height;
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+  const name = RESOLUTION_NAMES.find(([w, h]) => long >= w && short >= h * 0.9);
+  return name ? `${size} (${name[2]})` : size;
+};
+
 const processor = ({ cpuArch, cpuMHz }: DeviceInfo, t: Translate) => {
   const parts = [
     cpuArch && (ARCHITECTURES[cpuArch.toLowerCase()] ?? cpuArch),
@@ -94,7 +110,7 @@ const definitions = (info: DeviceInfo, t: Translate): Readonly<Record<TvInfoGrou
     {
       key: "panelResolution",
       label: "settings.tv.panelResolution",
-      value: info.panelResolution && info.panelResolution.width + RESOLUTION_SEPARATOR + info.panelResolution.height,
+      value: info.panelResolution && resolutionLabel(info.panelResolution),
     },
   ],
   network: [

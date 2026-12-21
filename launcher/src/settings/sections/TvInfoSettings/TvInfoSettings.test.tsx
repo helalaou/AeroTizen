@@ -70,7 +70,7 @@ test("renders formatted facts, omits missing rows and marks empty groups", async
   expect(row("Name")?.textContent).toBe('65" Crystal UHD');
   expect(row("Processor")?.textContent).toBe("ARMv7 · 1.35 GHz");
   expect(row("Memory")?.textContent).toBe("0.7 GB free of 1.7 GB");
-  expect(row("Panel resolution")?.textContent).toBe("3840 × 2160");
+  expect(row("Panel resolution")?.textContent).toBe("3840 × 2160 (4K)");
   expect(row("Connection")?.textContent).toBe("Ethernet");
   expect(screen.queryByText("Model code")).toBeNull();
   expect(screen.queryByText("Storage")).toBeNull();
