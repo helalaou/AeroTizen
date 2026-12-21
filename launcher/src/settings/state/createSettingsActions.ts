@@ -2,6 +2,7 @@ import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
 import { DEFAULT_SETTINGS } from "../../services/preferences/defaults";
+import { LIVE_TV_HOME_ID } from "../../shared/apps/homeAppIds";
 import type { MutableStore } from "../../shared/state/createStore";
 import type { SettingsActions, SettingsServices, ViewState } from "../types";
 
@@ -144,7 +145,11 @@ export const createSettingsActions = (
     },
     toggleApp(id) {
       const home = settings.getSnapshot().home;
-      commit({ home: home.includes(id) ? home.filter((item) => item !== id) : [...home, id] });
+      if (home.includes(id)) {
+        commit({ home: home.filter((item) => item !== id) });
+        return;
+      }
+      commit({ home: id === LIVE_TV_HOME_ID ? [id, ...home] : [...home, id] });
     },
     openStore: services.openStore,
     useSamsungHome: services.useSamsungHome,

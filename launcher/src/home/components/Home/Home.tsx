@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-preact";
 import { useLayoutEffect } from "preact/hooks";
 
+import { visibleHomeAppIds } from "../../../shared/apps/homeAppIds";
 import { getHomeLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -36,9 +37,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
-  const visibleHome = home.filter(
-    (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
-  );
+  const visibleHome = visibleHomeAppIds(home, apps, ready, env.runtime.config.FIREPLACE_ID);
   const showContinueWatching = onHome && settings.continueWatching && items.length > 0;
   const dockInputs =
     onHome &&

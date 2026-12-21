@@ -258,6 +258,7 @@
       "samsung_home",
       "status",
       "switch",
+      "usb_media",
       "watch"
     ],
     "command": [

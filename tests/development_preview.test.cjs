@@ -62,7 +62,7 @@ test("explicit preview adapters provide sample data and preserve supplied native
   });
   assert.equal(records.length, 25);
   assert.equal(records.find((app) => app.id === "demo0").name, "YouTube");
-  assert.equal(sources.length, 4);
+  assert.ok(sources.some((source) => source.type === "USB"));
   assert.ok(Object.isFrozen(records) && Object.isFrozen(sources));
   enabled = false;
   assert.equal(adapters.apps(apps), apps);

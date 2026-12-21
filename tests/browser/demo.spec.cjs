@@ -3,7 +3,7 @@ const { openCategory } = require("./drawer_helpers.cjs");
 const DEMO_URL = "http://127.0.0.1:8174/demo/";
 const HOME_APP_COUNT = 6;
 const CONTINUE_WATCHING_COUNT = 7;
-const INPUT_CARD_COUNT = 4;
+const INPUT_CARD_COUNT = 5;
 const GLASS_FOCUS_COLOUR = "rgb(237, 242, 255)";
 test.beforeEach(async ({ page }) => {
   await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
@@ -82,6 +82,22 @@ test("static demo loads its own sample data and assets from a project subpath", 
   await expect(learnedInput).toBeVisible();
   await learnedInput.click();
   await expect(launcher.locator("#toast")).toHaveText("Would switch to HDMI 5");
+  await test.step("USB media is accessible from the input dock", async () => {
+    await launcher.getByRole("button", { name: "USB media", exact: true }).click();
+    await expect(launcher.locator("#toast")).toHaveText("Would open USB media on the TV.");
+  });
+  await test.step("a pinned Live TV tile opens the input from the first Home slot", async () => {
+    await launcher.locator("#gear").click();
+    await openCategory(launcher, "apps");
+    await launcher.getByRole("button", { name: "Live TV", exact: true }).click();
+    await page.reload();
+    const first = launcher.locator("#grid > [data-id]").first();
+    await expect(first).toHaveAccessibleName("Live TV");
+    await expect(first).toBeFocused();
+    await expect(launcher.locator("#inputs").getByRole("button", { name: "Live TV", exact: true })).toBeVisible();
+    await first.press("Enter");
+    await expect(launcher.locator("#toast")).toHaveText("Would switch to Live TV");
+  });
   expect(bridgeRequests).toEqual([]);
   expect(errors).toEqual([]);
 });

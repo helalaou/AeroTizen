@@ -3,11 +3,13 @@ import { HOME_WATCHER_PATHS as WATCHER_PATHS } from "../../contracts/homeWatcher
 import type { NativeNavigation, NativeWatcher } from "../../contracts/nativeNavigation";
 import type { Translate } from "../../shared/i18n/createTranslations";
 
-import { SAMSUNG_HOME_APP_ID } from "./nativeApplicationIds";
+import { SAMSUNG_HOME_APP_ID, SAMSUNG_MY_CONTENTS_APP_ID } from "./nativeApplicationIds";
 import type { ReadonlyTizenFilesystem } from "./readonlyFilesystem";
 
 const TV_VIEWER_APP_ID = "org.tizen.tv-viewer";
 const MAIN_OPERATION = "http://tizen.org/appcontrol/operation/main";
+const MOUNTED_STORAGE = { type: "EXTERNAL", state: "MOUNTED" } as const;
+const USB_BROWSER_TIMEOUT_MS = 5_000;
 const MAIN_VIDEO_WINDOW = "MAIN";
 const ROUTING_FILE = "wgt-private/aerotizen-home-routing-v1.json";
 const MAX_ROUTING_BYTES = 4_096;
@@ -22,7 +24,7 @@ const WATCHER_FAILURES = {
   network: { reason: "HomeWatcher unavailable", message: "handoff.watcherUnavailable" },
 } as const;
 const SOURCE_SELECTION_FAILURE = "source selection failed";
-const ACTIONS = { home: "samsung_home", tv: "live_tv", hdmi: "hdmi" } as const;
+const ACTIONS = { home: "samsung_home", tv: "live_tv", hdmi: "hdmi", usb: "usb_media" } as const;
 const EVENTS = {
   request: "handoff.request",
   accepted: "handoff.accepted",
@@ -41,7 +43,14 @@ export interface NativeNavigationTizen {
     launch?(id: string, ready: () => void, failed: (error?: unknown) => void): void;
     launchAppControl?(control: unknown, id: string, ready: () => void, failed: (error?: unknown) => void): void;
   };
-  ApplicationControl?: new (operation: string) => unknown;
+  ApplicationControl?: new (
+    operation: string,
+    uri?: string | null,
+    mime?: string | null,
+    category?: string | null,
+    data?: unknown[],
+  ) => unknown;
+  ApplicationControlData?: new (key: string, values: string[]) => unknown;
   filesystem?: ReadonlyTizenFilesystem;
   tvwindow?: {
     setSource?(source: unknown, ready: () => void, failed: (error?: unknown) => void, target: string): void;
@@ -103,7 +112,7 @@ export const createNativeNavigation = (host: NativeHost): NativeNavigation => {
   const pending = new Set<() => void>();
   let disposed = false;
   let started = false;
-  let homePending = false;
+  let systemPanelPending = false;
   let viewerPending = false;
   let viewerRequest = 0;
 
@@ -322,6 +331,121 @@ export const createNativeNavigation = (host: NativeHost): NativeNavigation => {
       fallback();
     }
   };
+  const launchUsbBrowser = (accepted: () => void, failed: AppFailure, active: () => boolean) => {
+    const filesystem = tizen?.filesystem;
+    const application = tizen?.application;
+    const Control = tizen?.ApplicationControl;
+    const ControlData = tizen?.ApplicationControlData;
+    const unavailable = () => failed("USB browser unavailable");
+    if (!filesystem?.listStorages || !application?.launchAppControl || !Control || !ControlData) {
+      unavailable();
+      return;
+    }
+    const storageReady = (label: string) => {
+      try {
+        filesystem.resolve(
+          label,
+          (root) => {
+            if (!active()) {
+              return;
+            }
+            if (!root.fullPath || !root.name) {
+              unavailable();
+              return;
+            }
+            try {
+              const data = [
+                new ControlData("device_path", [root.fullPath]),
+                new ControlData("device_name", [root.name]),
+                new ControlData("device_type", ["USB"]),
+                new ControlData("content_type", ["all"]),
+              ];
+              application.launchAppControl?.(
+                new Control(MAIN_OPERATION, null, null, null, data),
+                SAMSUNG_MY_CONTENTS_APP_ID,
+                accepted,
+                unavailable,
+              );
+            } catch {
+              unavailable();
+            }
+          },
+          unavailable,
+          "r",
+        );
+      } catch {
+        unavailable();
+      }
+    };
+    try {
+      filesystem.listStorages((storages) => {
+        if (!active()) {
+          return;
+        }
+        const drive = storages.find(
+          (storage) => storage.type === MOUNTED_STORAGE.type && storage.state === MOUNTED_STORAGE.state,
+        );
+        if (drive) {
+          storageReady(drive.label);
+        } else {
+          failed("USB drive not mounted");
+        }
+      }, unavailable);
+    } catch {
+      unavailable();
+    }
+  };
+  const openSystemPanel = (action: typeof ACTIONS.home | typeof ACTIONS.usb) => {
+    const usb = action === ACTIONS.usb;
+    if (disposed || !tizen?.application || !tizen.ApplicationControl) {
+      if (!disposed && !usb) {
+        runtime.toast(runtime.translate("handoff.homeUnavailable"));
+      }
+      return false;
+    }
+    if (systemPanelPending) {
+      return true;
+    }
+    const operation = report("request", action);
+    systemPanelPending = true;
+    let launchTimer: number | undefined;
+    const task = own(() => {
+      if (launchTimer !== undefined) {
+        host.clearTimeout(launchTimer);
+      }
+    });
+    const failed: AppFailure = (reason, detail) =>
+      task.finish(() => {
+        systemPanelPending = false;
+        if (cancelled(reason)) {
+          return;
+        }
+        report("failed", action, operation, reason);
+        rearmWatcher();
+        runtime.toast(
+          usb
+            ? runtime.translate("inputs.usbMediaFallback")
+            : runtime.translate("handoff.homeFailed", { reason: detail || failureText(reason) }),
+        );
+      });
+    const accepted = () =>
+      task.finish(() => {
+        systemPanelPending = false;
+        report("accepted", action, operation);
+      });
+    leaveBeforeLaunch(() => {
+      if (!task.active()) {
+        return;
+      }
+      if (usb) {
+        launchTimer = host.setTimeout(() => failed("USB browser timed out"), USB_BROWSER_TIMEOUT_MS);
+        launchUsbBrowser(accepted, failed, task.active);
+      } else {
+        launchNativeApp(SAMSUNG_HOME_APP_ID, accepted, failed, task.active);
+      }
+    }, failed);
+    return true;
+  };
   return {
     commands: {
       resume: rearmWatcher,
@@ -344,32 +468,10 @@ export const createNativeNavigation = (host: NativeHost): NativeNavigation => {
         });
       },
       openSamsungHome() {
-        if (disposed || homePending) {
-          return;
-        }
-        if (!tizen?.application || !tizen.ApplicationControl) {
-          runtime.toast(runtime.translate("handoff.homeUnavailable"));
-          return;
-        }
-        const operation = report("request", ACTIONS.home);
-        homePending = true;
-        const task = own();
-        const failed: AppFailure = (reason, detail) =>
-          task.finish(() => {
-            homePending = false;
-            if (cancelled(reason)) {
-              return;
-            }
-            report("failed", ACTIONS.home, operation, reason);
-            rearmWatcher();
-            runtime.toast(runtime.translate("handoff.homeFailed", { reason: detail || failureText(reason) }));
-          });
-        const accepted = () =>
-          task.finish(() => {
-            homePending = false;
-            report("accepted", ACTIONS.home, operation);
-          });
-        leaveBeforeLaunch(() => launchNativeApp(SAMSUNG_HOME_APP_ID, accepted, failed, task.active), failed);
+        openSystemPanel(ACTIONS.home);
+      },
+      openUsbMedia() {
+        return openSystemPanel(ACTIONS.usb);
       },
       openNativeViewer(source, hdmi) {
         if (disposed) {
@@ -517,7 +619,7 @@ export const createNativeNavigation = (host: NativeHost): NativeNavigation => {
         return;
       }
       disposed = true;
-      homePending = false;
+      systemPanelPending = false;
       viewerPending = false;
       viewerRequest++;
       if (started) {
