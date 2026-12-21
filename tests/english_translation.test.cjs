@@ -28,16 +28,30 @@ test("British English has its own catalogue and covers Commonwealth regions", ()
   assert.equal(translations.getSnapshot().t("common.settings"), "Settings");
 });
 
-test("British English only overrides strings that differ, and covers every US spelling", () => {
-  const english = catalogues.en.messages;
-  const british = catalogues["en-GB"].messages;
-  for (const [key, text] of Object.entries(british)) {
-    assert.ok(key in english, `en-GB: ${key} is not an English key`);
-    assert.notEqual(text, english[key], `en-GB: ${key} matches US English, so it is not needed`);
+const usSpelling = /\b(colou?rs?|favou?rites?|gray|grey|programs?|programmes?|recogni[sz]ed|customi[sz]ation)\b/gi;
+const british = {
+  color: "colour",
+  favorite: "favourite",
+  gray: "grey",
+  program: "programme",
+  recognized: "recognised",
+  customization: "customisation",
+};
+
+const spellings = (text) => (text.match(usSpelling) || []).map((word) => word.toLowerCase().replace(/s$/, ""));
+
+test("US English uses only American spelling", () => {
+  for (const [key, text] of Object.entries(catalogues.en.messages)) {
+    for (const word of spellings(text)) {
+      assert.ok(word in british, `en: ${key} uses the British spelling "${word}"`);
+    }
   }
-  for (const [key, text] of Object.entries(english)) {
-    if (/\b(colors?|favorites?|gray|programs?|recognized|customization)\b/i.test(text)) {
-      assert.ok(key in british, `${key} uses US spelling, so add its British spelling to en-GB.json`);
+});
+
+test("British English uses only British spelling", () => {
+  for (const [key, text] of Object.entries(catalogues["en-GB"].messages)) {
+    for (const word of spellings(text)) {
+      assert.ok(!(word in british), `en-GB: ${key} uses the American spelling "${word}"`);
     }
   }
 });

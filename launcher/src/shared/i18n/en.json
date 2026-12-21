@@ -228,7 +228,7 @@
   "inputs.status.live": "TV",
   "inputs.status.active": "ACTIVE",
   "inputs.status.connected": "ON",
-  "inputs.status.recognized": "RECOGNISED",
+  "inputs.status.recognized": "RECOGNIZED",
   "inputs.status.pinned": "PINNED",
   "inputs.status.empty": "OFF",
   "inputs.wouldSwitch": "Would switch to {{input}}",
