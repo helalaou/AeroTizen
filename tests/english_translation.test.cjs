@@ -27,3 +27,17 @@ test("British English has its own catalogue and covers Commonwealth regions", ()
   assert.equal(translations.getSnapshot().t("settings.drawer.customisation"), "CUSTOMISATION");
   assert.equal(translations.getSnapshot().t("common.settings"), "Settings");
 });
+
+test("British English only overrides strings that differ, and covers every US spelling", () => {
+  const english = catalogues.en.messages;
+  const british = catalogues["en-GB"].messages;
+  for (const [key, text] of Object.entries(british)) {
+    assert.ok(key in english, `en-GB: ${key} is not an English key`);
+    assert.notEqual(text, english[key], `en-GB: ${key} matches US English, so it is not needed`);
+  }
+  for (const [key, text] of Object.entries(english)) {
+    if (/\b(colors?|favorites?|gray|programs?|recognized|customization)\b/i.test(text)) {
+      assert.ok(key in british, `${key} uses US spelling, so add its British spelling to en-GB.json`);
+    }
+  }
+});

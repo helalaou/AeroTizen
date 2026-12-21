@@ -20,7 +20,10 @@ const fixedNamePattern = new RegExp(
 test("registered translations cover English message keys and preserve dynamic placeholders", () => {
   for (const [language, { messages }] of Object.entries(catalogues)) {
     assert.equal(Intl.getCanonicalLocales(language)[0], language, "use canonical catalogue tags");
-    assert.deepEqual(Object.keys(messages).sort(), Object.keys(english).sort(), language);
+    // British English only lists the strings spelled differently and falls back to US English.
+    if (language !== "en-GB") {
+      assert.deepEqual(Object.keys(messages).sort(), Object.keys(english).sort(), language);
+    }
     for (const [key, text] of Object.entries(messages)) {
       assert.ok(typeof text === "string" && text.trim(), `${language}: ${key} is empty`);
       assert.deepEqual(dynamicPlaceholders(text), dynamicPlaceholders(english[key]), `${language}: ${key}`);
