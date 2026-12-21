@@ -182,7 +182,7 @@
   "apps.show": "Show in app menu",
   "apps.hint": "Press OK to show or hide a tile on the home screen. On the home screen, hold OK on a tile to move it.",
   "apps.store": "{{samsung}} app store",
-  "apps.add": "Add apps",
+  "apps.add": "Add or manage apps",
   "inputs.showAll": "Show all",
   "inputs.hideDisconnected": "Hide disconnected",
   "inputs.liveTv": "Live TV",

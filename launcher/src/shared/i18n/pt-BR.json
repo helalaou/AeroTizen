@@ -182,7 +182,7 @@
   "apps.show": "Mostrar no menu de apps",
   "apps.hint": "Aperte OK para mostrar ou ocultar um app na tela inicial. Na tela inicial, segure OK sobre um app para movê-lo.",
   "apps.store": "Loja de apps da {{samsung}}",
-  "apps.add": "Adicionar apps",
+  "apps.add": "Adicionar ou gerenciar apps",
   "inputs.showAll": "Mostrar todas",
   "inputs.hideDisconnected": "Ocultar desconectadas",
   "inputs.liveTv": "TV ao vivo",

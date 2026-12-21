@@ -182,7 +182,7 @@
   "apps.show": "Afficher dans le menu des applis",
   "apps.hint": "Appuyez sur OK pour afficher ou masquer une vignette sur l’écran d’accueil. Sur l’écran d’accueil, maintenez OK sur une vignette pour la déplacer.",
   "apps.store": "Boutique d’applications {{samsung}}",
-  "apps.add": "Ajouter des applis",
+  "apps.add": "Ajouter ou gérer des applis",
   "inputs.showAll": "Tout afficher",
   "inputs.hideDisconnected": "Masquer les sources déconnectées",
   "inputs.liveTv": "TV en direct",
