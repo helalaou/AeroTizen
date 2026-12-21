@@ -9,6 +9,7 @@ const { createWeatherPhoto } = loadTypeScript("launcher/src/backgrounds/createWe
 const { createWeatherService } = loadTypeScript("launcher/src/services/createWeatherService.ts");
 const { createWeatherPlatform } = loadTypeScript("launcher/src/platform/tizen/createWeatherPlatform.ts");
 const CACHE = "aerotizen.weather.v2";
+const IP_SERVICES = 3;
 const NOW = 1800000000000;
 const london = {
   name: "London",
@@ -144,6 +145,54 @@ test("automatic location uses IP coordinates for the forecast", () => {
   assert.equal(h.weather.getSnapshot().visible, true);
   assert.equal(h.weather.getSnapshot().temperature, 12);
   assert.equal(h.weather.getSnapshot().city, "London");
+});
+
+test("automatic location falls back to GeoJS when ipapi answers with a bot check", () => {
+  const h = harness();
+  h.start();
+  h.requests[0].respond("<!DOCTYPE html><title>Just a moment...</title>", 403);
+  assert.equal(h.requests[1].url, "https://get.geojs.io/v1/ip/geo.json");
+  h.requests[1].respond({
+    city: "Pittsburgh",
+    latitude: "40.4324",
+    longitude: "-79.9247",
+    timezone: "America/New_York",
+  });
+  const url = new URL(h.requests[2].url);
+  assert.equal(url.hostname, "api.open-meteo.com");
+  assert.equal(url.searchParams.get("latitude"), "40.4324");
+  assert.equal(url.searchParams.get("longitude"), "-79.9247");
+  h.requests[2].respond(conditions());
+  assert.equal(h.weather.getSnapshot().city, "Pittsburgh");
+  assert.equal(h.weather.getSnapshot().timeZone, "America/New_York");
+});
+
+test("automatic location tries ipwho.is last and reads its time zone id", () => {
+  const h = harness();
+  h.start();
+  h.requests[0].respond({ error: true, reason: "RateLimited" });
+  h.requests[1].respond({ city: "Nowhere", latitude: "nil", longitude: "nil" });
+  assert.equal(h.requests[2].url, "https://ipwho.is/");
+  h.requests[2].respond({
+    success: true,
+    city: "Pittsburgh",
+    latitude: 40.44,
+    longitude: -79.99,
+    timezone: { id: "America/New_York", utc: "-05:00" },
+  });
+  assert.equal(new URL(h.requests[3].url).hostname, "api.open-meteo.com");
+  h.requests[3].respond(conditions());
+  assert.equal(h.weather.getSnapshot().timeZone, "America/New_York");
+});
+
+test("automatic location stops quietly when every IP service fails", () => {
+  const h = harness();
+  h.start();
+  h.requests[0].respond("blocked", 403);
+  h.requests[1].respond(null, 500);
+  h.requests[2].respond({ success: false, message: "Reserved range" });
+  assert.equal(h.requests.length, 3);
+  assert.equal(h.weather.getSnapshot().visible, false);
 });
 
 test("saved location bypasses IP lookup and retains its chosen coordinates", () => {
@@ -324,8 +373,9 @@ test("bad IP coordinates do not make a forecast request; zero is a valid coordin
   ]) {
     const h = harness();
     h.start();
-    h.requests[0].respond(geo);
-    assert.equal(h.requests.length, 1);
+    // Every IP service gives the same bad answer.
+    for (let i = 0; i < IP_SERVICES; i++) h.requests[i].respond(geo);
+    assert.equal(h.requests.length, IP_SERVICES);
     assert.equal(h.weather.getSnapshot().visible, false);
   }
   const h = harness();
@@ -951,21 +1001,21 @@ test("failed solar repair keeps widget cache and fallback, and toggles cannot ca
   const h = harness({ now: ELEVEN_PM, saved, settings: { weatherPhoto: true } });
   const photo = wallpaperRuntime(h);
   h.start();
-  h.requests[0].ontimeout();
+  for (let i = 0; i < IP_SERVICES; i++) h.requests[i].ontimeout();
   for (let i = 0; i < 5; i++) {
     h.preferences.weatherPhoto = false;
     h.syncSettings();
     h.preferences.weatherPhoto = true;
     h.syncSettings();
   }
-  assert.equal(h.requests.length, 1);
+  assert.equal(h.requests.length, IP_SERVICES);
   assert.equal(h.intervals.size, 1);
   assert.deepEqual(h.cached(), saved);
   assert.equal(h.weather.getSnapshot().temperature, 12);
   assert.equal(photo.images.length, 0);
   h.advance(20 * 60000);
   [...h.intervals.values()][0].fn();
-  assert.equal(h.requests.length, 2, "existing twenty-minute timer retries");
+  assert.equal(h.requests.length, IP_SERVICES + 1, "existing twenty-minute timer retries");
 });
 
 test("malformed fresh forecast solar data updates temperature but neither picks daylight nor retries on every render", () => {
@@ -1081,14 +1131,14 @@ test("failed stale-cache repair is also throttled across wallpaper-only off/on t
     settings: { showWeather: false, weatherPhoto: true },
   });
   h.start();
-  h.requests[0].onerror();
+  for (let i = 0; i < IP_SERVICES; i++) h.requests[i].onerror();
   for (let i = 0; i < 4; i++) {
     h.preferences.weatherPhoto = false;
     h.syncSettings();
     h.preferences.weatherPhoto = true;
     h.syncSettings();
   }
-  assert.equal(h.requests.length, 1);
+  assert.equal(h.requests.length, IP_SERVICES);
   assert.equal(h.intervals.size, 1);
 });
 
