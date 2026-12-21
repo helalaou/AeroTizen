@@ -10,7 +10,7 @@ import { SettingsHeading } from "../../components/SettingsHeading/SettingsHeadin
 import { SettingsPanel } from "../../components/SettingsPanel/SettingsPanel";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 import type { Category } from "../categories";
-import { categories } from "../categories";
+import { categories, categoryTitle } from "../categories";
 import { SettingsCategory } from "../SettingsCategory/SettingsCategory";
 import { SettingsFocusIndicator } from "../SettingsFocusIndicator/SettingsFocusIndicator";
 import { SettingsHelp } from "../SettingsHelp/SettingsHelp";
@@ -52,11 +52,11 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
               <SettingsCategory
                 key={category.id}
                 focusKey={"section:" + category.id}
-                accessibleLabel={t(hasUpdate ? "settings.about.sectionNotice" : category.title)}
+                accessibleLabel={hasUpdate ? t("settings.about.sectionNotice") : categoryTitle(category, t)}
                 expanded={current && state.expanded}
                 current={current}
                 icon={category.icon}
-                label={t(category.title)}
+                label={categoryTitle(category, t)}
                 hint={t(hasUpdate ? "settings.about.updateAvailable" : category.hint)}
                 notice={hasUpdate}
                 onSelect={() => drawer.set({ category: category.id, expanded: true })}
@@ -80,7 +80,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
         <SettingsHeading
           class={styles.contentHead}
           kicker={state.category === "about" ? FIXED_NAMES.appName.toUpperCase() : t("settings.drawer.customisation")}
-          title={active ? t(active.title) : ""}
+          title={active ? categoryTitle(active, t) : ""}
           data-settings-title
         >
           <SettingsControl

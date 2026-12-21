@@ -1,6 +1,7 @@
 import { normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsDefaults, SettingsPreferences, WeatherLocation } from "../../contracts/preferences";
+import { BLUETOOTH_NAME_MAX_LENGTH, normalizeBluetoothAddress } from "../../shared/bluetooth/bluetoothDevices";
 import { HOME_LAYOUT_IDS } from "../../shared/homeLayout";
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -22,6 +23,14 @@ const dictionary = <T extends string | boolean>(value: unknown, kind: "string" |
     (result, [key, item]) => (typeof item === kind ? { ...result, [key]: item as T } : result),
     {},
   );
+
+// Keeps trimmed names under valid addresses; the last spelling of an address wins.
+const bluetoothNames = (value: unknown): Record<string, string> =>
+  Object.entries(dictionary<string>(value, "string")).reduce<Record<string, string>>((result, [key, name]) => {
+    const address = normalizeBluetoothAddress(key);
+    const trimmed = name.trim().slice(0, BLUETOOTH_NAME_MAX_LENGTH).trim();
+    return address && trimmed ? { ...result, [address]: trimmed } : result;
+  }, {});
 
 const location = (value: unknown): WeatherLocation | null => {
   const item = record(value);
@@ -110,5 +119,6 @@ export const normalizeSettings = (
     hideDisconnectedHdmi: boolean(data.hideDisconnectedHdmi, defaults.hideDisconnectedHdmi),
     hdmiKeepVisible: dictionary<boolean>(data.hdmiKeepVisible, "boolean"),
     inputNames: dictionary<string>(data.inputNames, "string"),
+    bluetoothNames: bluetoothNames(data.bluetoothNames),
   };
 };

@@ -17,6 +17,7 @@ export const createSettingsServices = (runtime: LauncherRuntime, platform: Launc
       requiresWebGL: needsWebGL(background),
     })),
     backgroundWebGL: platform.backgrounds.webGL,
+    bluetooth: runtime.bluetooth,
     describeApp: (app) => describeApp(app, artworkEnvironment),
     searchLocations: (query, done) => runtime.weather.searchLocations(query, done),
     applyBackground: () => runtime.applyBackground(),

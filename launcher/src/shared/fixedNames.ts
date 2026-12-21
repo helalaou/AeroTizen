@@ -3,6 +3,7 @@ export const FIXED_NAMES = {
   appName: "AeroTizen",
   samsung: "Samsung",
   wifi: "Wi-Fi",
+  bluetooth: "Bluetooth",
   hdmi: "HDMI",
   homeWatcher: "HomeWatcher",
   appControl: "AppControl",
