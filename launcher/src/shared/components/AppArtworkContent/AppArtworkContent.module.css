@@ -46,6 +46,34 @@
   border-radius: inherit;
 }
 
+/* Continue the wide image's top and bottom rows: only a thin strip of the image shows, stretched. */
+.extended::before,
+.extended::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: 50%;
+  background-image: var(--app-edge-image);
+  background-repeat: no-repeat;
+  background-size: 100% 8000%;
+}
+
+.extended::before {
+  top: 0;
+  background-position: top;
+}
+
+.extended::after {
+  bottom: 0;
+  background-position: bottom;
+}
+
+.extended .image {
+  z-index: 1;
+}
+
 .icon {
   position: static;
   flex: 0 0 auto;

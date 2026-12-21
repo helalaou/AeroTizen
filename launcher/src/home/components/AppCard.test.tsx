@@ -103,6 +103,30 @@ test("package icons keep the app name beneath them without requiring focus", () 
   expect(vi.getTimerCount()).toBe(0);
 });
 
+test.each([
+  [512, 512, "artwork", true],
+  [170, 170, "artwork", true],
+  [117, 117, "icon", false],
+  [1920, 1080, "extended", true],
+])("a %ix%i package icon renders as %s", (width, height, kind, fillsTile) => {
+  const naturalWidth = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(width);
+  const naturalHeight = vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(height);
+  try {
+    const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon });
+    render(<AppCard env={env} app={app} active />);
+    const card = screen.getByRole("button", { name: app.name });
+    fireEvent.error(artwork(card)!);
+    fireEvent.error(artwork(card)!);
+    fireEvent.load(artwork(card)!);
+    expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe(kind);
+    expect(artwork(card)?.hidden).toBe(false);
+    expect(fallback(card)?.hidden).toBe(fillsTile);
+  } finally {
+    naturalWidth.mockRestore();
+    naturalHeight.mockRestore();
+  }
+});
+
 test("the deadline recognises a completed primary image when its load event was missed", async () => {
   const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
   const width = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(304);

@@ -127,3 +127,40 @@ test("catalogue indexing accepts readonly inputs and preserves first alias and I
   assert.equal(catalog.artworkStoreId({ id: "second.app", name: "Shared" }), "456");
   assert.equal(catalog.artworkStoreId({ id: "side.app", name: "Shared" }), null);
 });
+
+test("wide package icons are recognised for background continuation", () => {
+  const { isWideIconSize } = loadTypeScript("launcher/src/shared/apps/appArtwork.ts");
+  for (const [w, h, expected] of [
+    [1920, 1080, true],
+    [600, 320, true],
+    [512, 512, false],
+    [512, 490, false],
+    [170, 170, false],
+    [200, 60, false],
+    [1000, 200, false],
+    [159, 80, false],
+    [0, 0, false],
+  ]) {
+    assert.equal(isWideIconSize(w, h), expected, w + "x" + h);
+  }
+});
+
+test("only square, sharp package icons fill the tile", () => {
+  const { isFullIconSize } = loadTypeScript("launcher/src/shared/apps/appArtwork.ts");
+  for (const [w, h, expected] of [
+    [512, 512, true],
+    [304, 304, true],
+    [256, 256, true],
+    [170, 170, true],
+    [160, 160, true],
+    [159, 159, false],
+    [117, 117, false],
+    [1920, 1080, false],
+    [600, 320, false],
+    [512, 490, true],
+    [512, 400, false],
+    [0, 0, false],
+  ]) {
+    assert.equal(isFullIconSize(w, h), expected, w + "x" + h);
+  }
+});
