@@ -35,6 +35,15 @@ def uninstall_failure_line(reply):
     return next((line.strip() for line in reply.splitlines() if UNINSTALL_FAILURE.search(line)), "")
 
 
+def parse_duid(output):
+    """Return the DUID from getduid output. Some TVs print a warning line before it."""
+    lines = [line.strip() for line in output.replace("\r", "\n").split("\n")]
+    ids = [line for line in lines if re.fullmatch(r"[A-Za-z0-9._-]+", line)]
+    if not ids:
+        raise SdbError(f"The TV didn't return a device ID (DUID): {output.strip()[:120]!r}")
+    return ids[-1]
+
+
 class Sdb:
     def __init__(self, host, port=PORT, timeout=15, *, source_address=None):
         self.host, self.port, self.timeout = host, port, timeout
@@ -452,4 +461,4 @@ class Sdb:
         return self.shell(f"0 was_execute {appid}")
 
     def duid(self):
-        return self.shell("0 getduid").strip()
+        return parse_duid(self.shell("0 getduid"))
