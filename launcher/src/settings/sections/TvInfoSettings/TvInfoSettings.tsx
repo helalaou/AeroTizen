@@ -21,7 +21,9 @@ export const TvInfoSettings = ({ active }: { active: boolean }) => {
   const { drawer, services } = useSettingsEnvironment();
   const { t } = useTranslation();
   const current = useStoreSelector(drawer, (state) => state.category === "tv");
+  const expanded = useStoreSelector(drawer, (state) => state.expanded);
   const reading = active && current;
+  const visible = reading && expanded;
   const [info, setInfo] = useState<DeviceInfo | null>(null);
   // Addresses are hidden by default so photos of the screen do not reveal them.
   const [showAddresses, setShowAddresses] = useState(false);
@@ -29,9 +31,15 @@ export const TvInfoSettings = ({ active }: { active: boolean }) => {
     if (!reading) {
       return undefined;
     }
-    // Keep earlier answers while a repeated read fills in again.
-    return services.readDeviceInfo((next) => setInfo((previous) => ({ ...previous, ...next })));
+    // Each reading is complete so far. Earlier visits are not merged in, so old addresses cannot linger.
+    return services.readDeviceInfo(setInfo);
   }, [reading, services]);
+  useEffect(() => {
+    // The pane stays mounted, so hide the addresses again whenever a visit ends.
+    if (!visible) {
+      setShowAddresses(false);
+    }
+  }, [visible]);
   if (!info) {
     return (
       <SettingsHint class={styles.status} role="status" data-tv-info-status>

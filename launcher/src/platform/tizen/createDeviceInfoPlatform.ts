@@ -178,6 +178,7 @@ export const createDeviceInfoPlatform = (host: DeviceInfoHost): DeviceInfoSource
     const capability = (key: string) => attempt(() => system?.getCapability?.(key));
     let cancelled = false;
     // Synchronous facts form the first reading; each later answer adds to it.
+    // The TV provides webapis itself, so firmware needs no $WEBAPIS script. Without it the row is left out.
     let info: DeviceInfo = defined({
       manufacturer: text(capability(CAPABILITIES.manufacturer)),
       model: text(capability(CAPABILITIES.modelName)),
@@ -192,17 +193,18 @@ export const createDeviceInfoPlatform = (host: DeviceInfoHost): DeviceInfoSource
         attempt(() => system?.getAvailableMemory?.()),
       ),
     });
-    let network: NetworkRecords = {};
+    let records: NetworkRecords = {};
+    // Kept apart from the other facts: a reply can change the connection, so the whole group is replaced.
+    let network: DeviceInfo = {};
     let request: DeviceInfoRequest | undefined;
     const merge = (fields: DeviceInfo) => {
       if (cancelled || Object.keys(fields).length === 0) {
         return;
       }
       info = { ...info, ...fields };
-      done(info);
+      done({ ...info, ...network });
     };
-    const readProperty = (property: SystemInfoProperty, answered: (value: unknown) => DeviceInfo) => {
-      const reply = (value: unknown) => merge(attempt(() => answered(value)) ?? {});
+    const readProperty = (property: SystemInfoProperty, reply: (value: unknown) => void) => {
       try {
         if (!system?.getPropertyValue) {
           return;
@@ -214,8 +216,12 @@ export const createDeviceInfoPlatform = (host: DeviceInfoHost): DeviceInfoSource
     };
     const readNetwork = (property: SystemInfoProperty, part: keyof NetworkRecords) =>
       readProperty(property, (value) => {
-        network = { ...network, [part]: value };
-        return networkInfo(network);
+        if (cancelled) {
+          return;
+        }
+        records = { ...records, [part]: value };
+        network = networkInfo(records);
+        done({ ...info, ...network });
       });
     const readDeviceApi = () => {
       // The local TV API exists only on the TV; browser previews skip the request.
@@ -244,7 +250,7 @@ export const createDeviceInfoPlatform = (host: DeviceInfoHost): DeviceInfoSource
       }
     };
     done(info);
-    readProperty("STORAGE", storageInfo);
+    readProperty("STORAGE", (value) => merge(storageInfo(value)));
     readNetwork("NETWORK", "network");
     readNetwork("ETHERNET_NETWORK", "ethernet");
     readNetwork("WIFI_NETWORK", "wifi");

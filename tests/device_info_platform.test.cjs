@@ -169,6 +169,43 @@ test("an active Wi-Fi connection supplies its own name and addresses; Unknown fi
   assert.equal(info.model, "UN65DU7200FXZA");
 });
 
+test("a changed connection replaces every network field, whichever reply comes first", () => {
+  const wifi = { status: "ON", ssid: "Home", ipAddress: "192.0.2.30", macAddress: "02:00:00:00:00:30" };
+  const replies = [
+    ["ETHERNET_NETWORK", ETHERNET],
+    ["NETWORK", { networkType: "WIFI" }],
+    ["WIFI_NETWORK", wifi],
+  ];
+  for (const order of [replies, [...replies].reverse()]) {
+    const { host, answer } = createHost({ capabilities: {}, firmware: () => undefined });
+    const { latest } = read(host);
+    order.forEach(([name, value]) => answer(name, value));
+    const { connection, wifiName, ipAddress, ipv6Address, macAddress } = latest();
+    assert.deepEqual(
+      { connection, wifiName, ipAddress, ipv6Address, macAddress },
+      {
+        connection: "wifi",
+        wifiName: "Home",
+        ipAddress: "192.0.2.30",
+        ipv6Address: undefined,
+        macAddress: "02:00:00:00:00:30",
+      },
+    );
+  }
+});
+
+test("going offline during a read removes addresses that already arrived", () => {
+  const { host, answer } = createHost();
+  const { latest } = read(host);
+  answer("ETHERNET_NETWORK", ETHERNET);
+  assert.equal(latest().ipAddress, ETHERNET.ipAddress);
+  answer("NETWORK", { networkType: "NONE" });
+  assert.equal(latest().connection, "none");
+  assert.equal("ipAddress" in latest(), false);
+  assert.equal("ipv6Address" in latest(), false);
+  assert.equal(latest().model, "UN65DU7200FXZA", "other facts stay");
+});
+
 test("missing native APIs give one empty reading and skip the local TV request", () => {
   for (const host of [{}, { tizen: null, XMLHttpRequest: class {} }, { tizen: {} }]) {
     const { readings } = read(host);

@@ -402,7 +402,8 @@ Cancelled discovery cannot start a later Wi-Fi query or publish a stale reading.
 
 `platform/tizen/createDeviceInfoPlatform.ts` owns the About this TV reading. It reads
 SystemInfo capabilities, memory and the Samsung firmware version synchronously, then
-merges storage, network properties and the TV's loopback REST API as they answer.
+merges storage, network properties and the TV's loopback REST API as they answer. Each
+network reply replaces all network fields, so nothing from another connection remains.
 The REST request has a three-second timeout and runs only on the TV. Each answer is
 validated; missing, malformed or `Unknown` values are omitted, and failures never throw.
 Cancelling stops later readings and aborts the request. The reader has no timer or cache.
@@ -413,7 +414,8 @@ it the row is omitted. The development preview supplies a sample reading through
 `TvInfoSettings` reads through `services.readDeviceInfo` only while Settings is open on
 its category, and cancels when the category changes, Settings closes or the pane unmounts.
 Network addresses render masked until the viewer selects Show addresses; this choice
-is view state and is not saved. The serial number is not available to apps and is not shown.
+is view state, is not saved and resets when the expanded pane closes. Each reading replaces
+the previous one. The serial number is not available to apps and is not shown.
 
 ## Continue Watching ownership
 

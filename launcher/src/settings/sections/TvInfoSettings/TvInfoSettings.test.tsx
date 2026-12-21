@@ -78,7 +78,7 @@ test("renders formatted facts, omits missing rows and marks empty groups", async
   expect(screen.queryByText("Wi-Fi name")).toBeNull();
   expect(screen.queryByText("Not available")).toBeNull();
 
-  await reply({ storage: { total: 4e9, available: 1e9 } });
+  await reply({ ...READING, storage: { total: 4e9, available: 1e9 } });
   expect(row("Storage")?.textContent).toBe("1.0 GB free of 4.0 GB");
   expect(row("Name")?.textContent).toBe('65" Crystal UHD');
 });
@@ -106,6 +106,49 @@ test("network addresses stay hidden until the viewer shows them", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Hide addresses" }));
   expect(network.textContent).not.toContain(IP_ADDRESS);
+});
+
+test("addresses are hidden again on every visit", async () => {
+  const { drawer, reply } = setup();
+  const view = renderWithEnglish(<TvInfoSettings active />);
+  await reply(READING);
+  const leaveAndReturn: (() => void)[] = [
+    // Back to the category list.
+    () => {
+      void act(() => drawer.set({ category: "tv", expanded: false }));
+      void act(() => drawer.set({ category: "tv", expanded: true }));
+    },
+    // Another category.
+    () => {
+      void act(() => drawer.set({ category: "about", expanded: true }));
+      void act(() => drawer.set({ category: "tv", expanded: true }));
+    },
+    // Closing Settings.
+    () => {
+      view.rerender(<TvInfoSettings active={false} />);
+      view.rerender(<TvInfoSettings active />);
+    },
+  ];
+  for (const visit of leaveAndReturn) {
+    fireEvent.click(screen.getByRole("button", { name: "Show addresses" }));
+    expect(row("IP address")?.textContent).toBe(IP_ADDRESS);
+    visit();
+    expect(row("IP address")?.textContent).not.toBe(IP_ADDRESS);
+    expect(screen.getByRole("button", { name: "Show addresses" })).not.toBeNull();
+  }
+});
+
+test("a new offline reading drops the addresses from the previous visit", async () => {
+  const { drawer, reads, reply } = setup();
+  renderWithEnglish(<TvInfoSettings active />);
+  await reply(READING);
+  void act(() => drawer.set({ category: "about", expanded: true }));
+  void act(() => drawer.set({ category: "tv", expanded: true }));
+  expect(reads).toHaveLength(2);
+  await reply({ model: READING.model, connection: "none" });
+  expect(row("Connection")?.textContent).toBe("Offline");
+  expect(screen.queryByText("IP address")).toBeNull();
+  expect(screen.queryByText("MAC address")).toBeNull();
 });
 
 test("unmounting cancels the pending read", () => {
