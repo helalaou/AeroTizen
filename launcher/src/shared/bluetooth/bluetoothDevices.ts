@@ -87,21 +87,14 @@ const kindRank = (kind: BluetoothDeviceKind) => KIND_ORDER.indexOf(kind);
 const byName = (a: BluetoothDevice, b: BluetoothDevice) =>
   a.name.localeCompare(b.name) || a.address.localeCompare(b.address);
 
-// Controllers first, then connected devices, then other kinds and names.
+// Controllers first, then other kinds and names. Connection state is left out so the
+// list keeps its order, and D-pad focus its place, while devices connect and disconnect.
 export const sortPairedDevices = (devices: readonly BluetoothDevice[]): readonly BluetoothDevice[] =>
-  [...devices].sort(
-    (a, b) =>
-      Number(b.kind === "controller") - Number(a.kind === "controller") ||
-      Number(b.connected) - Number(a.connected) ||
-      kindRank(a.kind) - kindRank(b.kind) ||
-      byName(a, b),
-  );
+  [...devices].sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || byName(a, b));
 
-// Named devices first, controllers leading each group.
-export const sortFoundDevices = (devices: readonly BluetoothDevice[]): readonly BluetoothDevice[] =>
-  [...devices].sort(
-    (a, b) =>
-      Number(isUnnamedBluetoothDevice(a)) - Number(isUnnamedBluetoothDevice(b)) ||
-      kindRank(a.kind) - kindRank(b.kind) ||
-      byName(a, b),
-  );
+// Named devices first, each group in the order the scan found them, so new results
+// appear below the device in focus instead of pushing it down.
+export const sortFoundDevices = (devices: readonly BluetoothDevice[]): readonly BluetoothDevice[] => [
+  ...devices.filter((device) => !isUnnamedBluetoothDevice(device)),
+  ...devices.filter(isUnnamedBluetoothDevice),
+];

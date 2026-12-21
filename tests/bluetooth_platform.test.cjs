@@ -8,7 +8,9 @@ const {
   sortFoundDevices,
   sortPairedDevices,
 } = loadTypeScript("launcher/src/shared/bluetooth/bluetoothDevices.ts");
-const { createBluetoothPlatform } = loadTypeScript("launcher/src/platform/tizen/createBluetoothPlatform.ts");
+const { createBluetoothPlatform, readBluetoothDevice } = loadTypeScript(
+  "launcher/src/platform/tizen/createBluetoothPlatform.ts",
+);
 
 const XBOX = "02:00:00:00:B7:01";
 const GAMESIR = "02:00:00:00:B7:10";
@@ -100,7 +102,7 @@ test("device kinds follow the class of device, with controller names taking prio
   const cases = [
     [{ major: 5, minor: 2, name: "Xbox Wireless Controller" }, "controller"],
     [{ major: 5, minor: 1, name: "Joystick" }, "controller"],
-    // GameSir reports an uncategorised peripheral while it is discoverable.
+    // GameSir reports an uncategorized peripheral while it is discoverable.
     [{ major: 5, minor: 0, name: "GameSir-G7 Pro 8K" }, "controller"],
     [{ major: 0, minor: 0, name: "8BitDo Ultimate" }, "controller"],
     [{ major: 1, minor: 0, name: "Joy-Con (L)" }, "controller"],
@@ -121,7 +123,7 @@ test("device kinds follow the class of device, with controller names taking prio
   }
 });
 
-test("addresses normalise to upper-case colon form and unnamed devices are recognised", () => {
+test("addresses normalize to upper-case colon form and unnamed devices are recognized", () => {
   assert.equal(normalizeBluetoothAddress("02-00-00-00-b7-01"), XBOX);
   assert.equal(normalizeBluetoothAddress(" 02:00:00:00:b7:01 "), XBOX);
   for (const value of ["02:00:00:00:B7", "02:00:00:00:B7:0G", "", null, 7]) {
@@ -133,7 +135,7 @@ test("addresses normalise to upper-case colon form and unnamed devices are recog
   assert.equal(isUnnamedBluetoothDevice({ address: GAMESIR, name: "GameSir-G7 Pro 8K" }), false);
 });
 
-test("paired devices list controllers first and connected devices before the rest; found named devices lead", () => {
+test("paired devices keep a stable order by kind and name; found devices keep scan order with named ones first", () => {
   const device = (name, kind, connected = false, address = name) => ({ address, name, kind, connected, paired: true });
   const paired = [
     device("Echo", "audio", true),
@@ -143,7 +145,12 @@ test("paired devices list controllers first and connected devices before the res
   ];
   assert.deepEqual(
     sortPairedDevices(paired).map((item) => item.name),
-    ["Xbox", "DualSense", "Echo", "Keys"],
+    ["DualSense", "Xbox", "Keys", "Echo"],
+  );
+  // A controller connecting between polls must not move the row the D-pad is on.
+  assert.deepEqual(
+    sortPairedDevices(paired.map((item) => ({ ...item, connected: !item.connected }))).map((item) => item.name),
+    ["DualSense", "Xbox", "Keys", "Echo"],
   );
   assert.deepEqual(
     paired.map((item) => item.name),
@@ -157,7 +164,7 @@ test("paired devices list controllers first and connected devices before the res
   ];
   assert.deepEqual(
     sortFoundDevices(found).map((item) => item.name),
-    ["GameSir", "Speaker", UNNAMED],
+    ["Speaker", "GameSir", UNNAMED],
   );
 });
 
@@ -268,6 +275,7 @@ test("pairing stops a running scan and returns the bonded device; unpairing succ
   const pairing = platform.pair(GAMESIR);
   assert.ok(calls.some((call) => call.name === "stopDiscovery"));
   assert.equal(updates.pop().scanning, false);
+  await Promise.resolve();
   assert.equal(last("createBonding").address, GAMESIR);
   last("createBonding").done(nativeDevice(GAMESIR, "GameSir-G7 Pro 8K", 5, 2, { isBonded: true, isConnected: true }));
   assert.deepEqual(await pairing, {
@@ -344,4 +352,104 @@ test("a scan that fails before finding anything reports why; stopping early ends
   stopped.platform.stopScan();
   assert.deepEqual(updates.pop(), { scanning: false, devices: [] });
   assert.equal(stopped.clock.pending, 0);
+});
+
+// Lets chained promise callbacks run.
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+test("bonding waits for discovery to stop, or for the stop timeout when the adapter stays silent", async () => {
+  let stopped;
+  const { platform, clock, calls, last } = createHost({
+    stopDiscovery(done) {
+      stopped = done;
+    },
+  });
+  const bondings = () => calls.filter((call) => call.name === "createBonding").length;
+  platform.startScan(() => undefined);
+  const pairing = platform.pair(GAMESIR);
+  await settle();
+  assert.equal(bondings(), 0, "no bonding while discovery is still running");
+  stopped();
+  await settle();
+  assert.equal(bondings(), 1);
+  last("createBonding").failed(new Error("Canceled"));
+  assert.deepEqual(await pairing, { ok: false, reason: "failed" });
+
+  platform.startScan(() => undefined);
+  const silent = platform.pair(GAMESIR);
+  clock.advance(1999);
+  await settle();
+  assert.equal(bondings(), 1);
+  clock.advance(1);
+  await settle();
+  assert.equal(bondings(), 2);
+  last("createBonding").done(nativeDevice(GAMESIR, "GameSir-G7 Pro 8K", 5, 0, { isBonded: true }));
+  assert.equal((await silent).ok, true);
+});
+
+test("names that only repeat the address read as the address, in its normal form", () => {
+  for (const name of ["02-00-00-00-b7-21", "02:00:00:00:b7:21", "  ", "", undefined]) {
+    assert.equal(readBluetoothDevice(nativeDevice(UNNAMED, name, 0, 0)).name, UNNAMED, String(name));
+  }
+  assert.equal(readBluetoothDevice(nativeDevice(GAMESIR, "  GameSir-G7 Pro 8K ", 5, 0)).name, "GameSir-G7 Pro 8K");
+});
+
+test("native calls use the address as the adapter spelled it", async () => {
+  const { platform, last } = createHost();
+  const listing = platform.listPaired();
+  last("getKnownDevices").done([nativeDevice(XBOX, "Xbox Wireless Controller", 5, 2, { isBonded: true })]);
+  assert.equal((await listing).devices[0].address, XBOX);
+  const removal = platform.unpair(XBOX);
+  assert.equal(last("destroyBonding").address, XBOX.toLowerCase());
+  last("destroyBonding").done();
+  assert.deepEqual(await removal, { ok: true });
+
+  platform.startScan(() => undefined);
+  last("discoverDevices").callbacks.ondevicefound(nativeDevice(GAMESIR, "GameSir-G7 Pro 8K", 5, 0));
+  const pairing = platform.pair(GAMESIR);
+  await settle();
+  assert.equal(last("createBonding").address, GAMESIR.toLowerCase());
+  last("createBonding").done(nativeDevice(GAMESIR, "GameSir-G7 Pro 8K", 5, 0, { isBonded: true }));
+  assert.equal((await pairing).device.address, GAMESIR);
+});
+
+test("a bond reported without a readable device still counts as paired", async () => {
+  const { platform, last } = createHost();
+  const pairing = platform.pair(GAMESIR);
+  last("createBonding").done(undefined);
+  assert.deepEqual(await pairing, {
+    ok: true,
+    device: { address: GAMESIR, name: GAMESIR, kind: "other", paired: true, connected: false },
+  });
+});
+
+test("a refused discovery restart is retried within the window instead of ending the scan", () => {
+  const { platform, clock, calls, last, adapter } = createHost();
+  const updates = [];
+  platform.startScan((update) => updates.push(update));
+  last("discoverDevices").callbacks.onfinished([]);
+  clock.advance(0);
+  const discoveries = () => calls.filter((call) => call.name === "discoverDevices").length;
+  assert.equal(discoveries(), 2);
+  last("discoverDevices").failed(new Error("InvalidStateError"));
+  assert.equal(updates.at(-1).scanning, true, "the search goes on");
+  clock.advance(999);
+  assert.equal(discoveries(), 2);
+  clock.advance(1);
+  assert.equal(discoveries(), 3);
+  last("discoverDevices").callbacks.ondevicefound(nativeDevice(GAMESIR, "GameSir-G7 Pro 8K", 5, 0));
+  assert.deepEqual(
+    updates.at(-1).devices.map((device) => device.address),
+    [GAMESIR],
+  );
+
+  // Bluetooth turned off during a retry ends the search.
+  adapter.powered = false;
+  last("discoverDevices").failed(new Error("ServiceNotAvailableError"));
+  assert.deepEqual(
+    [updates.at(-1).scanning, updates.at(-1).failed],
+    [false, undefined],
+    "devices found before the error still count",
+  );
+  assert.equal(clock.pending, 0);
 });

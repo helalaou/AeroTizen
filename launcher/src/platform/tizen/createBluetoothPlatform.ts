@@ -6,13 +6,21 @@ import type {
   BluetoothResult,
   BluetoothScanUpdate,
 } from "../../contracts/bluetooth";
-import { classifyBluetoothDevice, normalizeBluetoothAddress } from "../../shared/bluetooth/bluetoothDevices";
+import {
+  classifyBluetoothDevice,
+  isUnnamedBluetoothDevice,
+  normalizeBluetoothAddress,
+} from "../../shared/bluetooth/bluetoothDevices";
 
 // Bonding waits for the person to confirm on the controller; other calls answer quickly.
 export const BLUETOOTH_PAIR_TIMEOUT_MS = 40_000;
 export const BLUETOOTH_CALL_TIMEOUT_MS = 10_000;
 // Native discovery ends after about 12 seconds; it restarts until this window closes.
 export const BLUETOOTH_SCAN_DURATION_MS = 20_000;
+// A restart can be refused while the last discovery winds down; it is retried after this.
+export const BLUETOOTH_SCAN_RETRY_MS = 1000;
+// Bonding waits at most this long for discovery to stop.
+export const BLUETOOTH_STOP_TIMEOUT_MS = 2000;
 
 type ErrorCallback = (error?: unknown) => void;
 
@@ -60,7 +68,9 @@ export const readBluetoothDevice = (value: unknown): BluetoothDevice | undefined
   if (!address) {
     return undefined;
   }
-  const name = typeof device.name === "string" && device.name.trim() ? device.name.trim() : address;
+  const reported = typeof device.name === "string" ? device.name.trim() : "";
+  // Nameless devices often report their address, in any case or separator, as the name.
+  const name = isUnnamedBluetoothDevice({ name: reported, address }) ? address : reported;
   const deviceClass = device.deviceClass && typeof device.deviceClass === "object" ? device.deviceClass : undefined;
   return {
     address,
@@ -72,16 +82,37 @@ export const readBluetoothDevice = (value: unknown): BluetoothDevice | undefined
   };
 };
 
-const readDevices = (value: unknown) =>
-  (Array.isArray(value) ? value : [])
-    .map(readBluetoothDevice)
-    .filter((device): device is BluetoothDevice => device !== undefined);
+const readDevices = (value: unknown, remember?: (device: unknown, reading: BluetoothDevice) => void) =>
+  (Array.isArray(value) ? value : []).reduce<BluetoothDevice[]>((devices, item) => {
+    const reading = readBluetoothDevice(item);
+    if (reading) {
+      remember?.(item, reading);
+      devices.push(reading);
+    }
+    return devices;
+  }, []);
 
 const failure = (reason: BluetoothFailure) => ({ ok: false as const, reason });
 
 export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform => {
-  let scan: { readonly id: number; readonly stop: () => void } | undefined;
+  let scan: { readonly id: number; readonly stop: () => Promise<void> } | undefined;
   let scanId = 0;
+  // Native calls get the address as the adapter spelled it; the rest of the launcher uses the normal form.
+  const nativeAddresses = new Map<string, string>();
+  const remember = (item: unknown, reading: BluetoothDevice) => {
+    const raw = (item as TizenBluetoothDevice).address;
+    if (typeof raw === "string") {
+      nativeAddresses.set(reading.address, raw.trim());
+    }
+  };
+  const read = (item: unknown) => {
+    const reading = readBluetoothDevice(item);
+    if (reading) {
+      remember(item, reading);
+    }
+    return reading;
+  };
+  const nativeAddress = (address: string) => nativeAddresses.get(address) ?? address;
   const adapter = (): TizenBluetoothAdapter | undefined => {
     try {
       return host.tizen?.bluetooth?.getDefaultAdapter?.() ?? undefined;
@@ -123,20 +154,35 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
         finish(failure("failed"));
       }
     });
-  const stopNative = () => {
-    try {
-      adapter()?.stopDiscovery?.(
-        () => undefined,
-        () => undefined,
-      );
-    } catch {
-      // Discovery may already have ended.
-    }
-  };
+  // Resolves once the adapter confirms, refuses, or stays silent past the stop timeout.
+  const stopNative = () =>
+    new Promise<void>((resolve) => {
+      let settled = false;
+      const timer = host.setTimeout(() => settle(), BLUETOOTH_STOP_TIMEOUT_MS);
+      const settle = () => {
+        if (!settled) {
+          settled = true;
+          host.clearTimeout(timer);
+          resolve();
+        }
+      };
+      try {
+        const current = adapter();
+        if (!current?.stopDiscovery) {
+          settle();
+          return;
+        }
+        current.stopDiscovery(settle, settle);
+      } catch {
+        // Discovery may already have ended.
+        settle();
+      }
+    });
+  // Returns how the native stop went; nothing to wait for when no scan was running.
   const stopScan = () => {
     const current = scan;
     scan = undefined;
-    current?.stop();
+    return current ? current.stop() : Promise.resolve();
   };
   return {
     state,
@@ -155,27 +201,35 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
           return;
         }
         current.getKnownDevices(
-          (devices) => done({ ok: true, devices: readDevices(devices).filter((device) => device.paired) }),
+          (devices) => done({ ok: true, devices: readDevices(devices, remember).filter((device) => device.paired) }),
           failed,
         );
       }),
     pair(address) {
-      // Bonding during discovery fails on some adapters.
-      stopScan();
-      return call<{ readonly device: BluetoothDevice }>(BLUETOOTH_PAIR_TIMEOUT_MS, (current, done, failed) => {
-        if (!current.createBonding) {
-          done(failure("failed"));
-          return;
-        }
-        current.createBonding(
-          address,
-          (device) => {
-            const paired = readBluetoothDevice(device);
-            done(paired ? { ok: true, device: { ...paired, paired: true } } : failure("failed"));
-          },
-          failed,
-        );
-      });
+      const bond = () =>
+        call<{ readonly device: BluetoothDevice }>(BLUETOOTH_PAIR_TIMEOUT_MS, (current, done, failed) => {
+          if (!current.createBonding) {
+            done(failure("failed"));
+            return;
+          }
+          current.createBonding(
+            nativeAddress(address),
+            (device) => {
+              // Some firmware answers without a readable device; the bond still succeeded.
+              const paired = read(device) ?? {
+                address,
+                name: address,
+                kind: "other" as const,
+                paired: true,
+                connected: false,
+              };
+              done({ ok: true, device: { ...paired, address, paired: true } });
+            },
+            failed,
+          );
+        });
+      // Bonding during discovery fails on some adapters, so wait for a running scan to stop.
+      return scan ? stopScan().then(bond) : bond();
     },
     unpair: (address) =>
       call(BLUETOOTH_CALL_TIMEOUT_MS, (current, done, failed) => {
@@ -183,39 +237,62 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
           done(failure("failed"));
           return;
         }
-        current.destroyBonding(address, () => done({ ok: true }), failed);
+        current.destroyBonding(nativeAddress(address), () => done({ ok: true }), failed);
       }),
     startScan(onUpdate) {
-      stopScan();
+      void stopScan();
       const id = ++scanId;
       const found = new Map<string, BluetoothDevice>();
       let finished = false;
+      // True once native discovery has run to its end at least once in this scan.
+      let restarted = false;
+      let restartTimer: number | undefined;
       const publish = (update: Omit<BluetoothScanUpdate, "devices">) =>
         onUpdate({ ...update, devices: [...found.values()] });
       const end = (failed?: BluetoothFailure) => {
         if (finished) {
-          return;
+          return Promise.resolve();
         }
         finished = true;
         host.clearTimeout(windowTimer);
+        if (restartTimer !== undefined) {
+          host.clearTimeout(restartTimer);
+        }
         if (scan?.id === id) {
           scan = undefined;
         }
-        stopNative();
+        const stopped = stopNative();
         publish(failed ? { scanning: false, failed } : { scanning: false });
+        return stopped;
       };
-      // Devices found before an error still count as a finished search.
+      const restart = (delay: number) => {
+        restartTimer = host.setTimeout(() => {
+          restartTimer = undefined;
+          if (!finished) {
+            discover();
+          }
+        }, delay);
+      };
       const failed = () => {
-        if (found.size) {
-          end();
+        if (finished) {
           return;
         }
-        end(state() === "off" ? "off" : "failed");
+        // A restart refused while the last round winds down is tried again within the window.
+        if (restarted && state() === "on") {
+          restart(BLUETOOTH_SCAN_RETRY_MS);
+          return;
+        }
+        // Devices found before an error still count as a finished search.
+        if (found.size) {
+          void end();
+          return;
+        }
+        void end(state() === "off" ? "off" : "failed");
       };
       const discover = () => {
         const current = adapter();
         if (!current?.discoverDevices) {
-          end(current ? "failed" : "unavailable");
+          void end(current ? "failed" : "unavailable");
           return;
         }
         try {
@@ -223,7 +300,7 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
             {
               onstarted: () => undefined,
               ondevicefound(device) {
-                const reading = readBluetoothDevice(device);
+                const reading = read(device);
                 if (reading && !finished) {
                   found.set(reading.address, reading);
                   publish({ scanning: true });
@@ -239,14 +316,11 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
                 if (finished) {
                   return;
                 }
-                readDevices(devices).forEach((device) => found.set(device.address, device));
+                readDevices(devices, remember).forEach((device) => found.set(device.address, device));
                 publish({ scanning: true });
                 // Native discovery is short; keep searching for the rest of the window.
-                host.setTimeout(() => {
-                  if (!finished) {
-                    discover();
-                  }
-                }, 0);
+                restarted = true;
+                restart(0);
               },
             },
             failed,
@@ -255,11 +329,13 @@ export const createBluetoothPlatform = (host: BluetoothHost): BluetoothPlatform 
           failed();
         }
       };
-      const windowTimer = host.setTimeout(() => end(), BLUETOOTH_SCAN_DURATION_MS);
+      const windowTimer = host.setTimeout(() => void end(), BLUETOOTH_SCAN_DURATION_MS);
       scan = { id, stop: () => end() };
       publish({ scanning: true });
       discover();
     },
-    stopScan,
+    stopScan() {
+      void stopScan();
+    },
   };
 };

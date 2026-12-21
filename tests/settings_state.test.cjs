@@ -266,6 +266,19 @@ test("Bluetooth names are saved per address and an empty name removes the local 
   assert.deepEqual(renamed.bluetoothNames, { [address]: "GameSir" });
 });
 
+test("Bluetooth names are trimmed, capped and keyed by the normal address form", () => {
+  const h = harness();
+  h.actions.setBluetoothName("02-00-00-00-b7-01", "   ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, {}, "a blank name is not saved");
+  h.actions.setBluetoothName("02-00-00-00-b7-01", "  " + "x".repeat(40) + "  ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, { "02:00:00:00:B7:01": "x".repeat(32) });
+  h.actions.setBluetoothName("02:00:00:00:B7:01", "  ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, {});
+  const saves = h.saves;
+  h.actions.setBluetoothName("not an address", "Pad");
+  assert.equal(h.saves, saves);
+});
+
 test("colour drafts do not save until Apply and cancellation retains the full saved background", () => {
   const h = harness();
   h.settings.update({ weatherPhoto: true });

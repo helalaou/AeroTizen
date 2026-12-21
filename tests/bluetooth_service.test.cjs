@@ -103,7 +103,7 @@ test("watching lists paired devices, polls every three seconds and follows gamep
   assert.equal(first.pairedLoaded, true);
   assert.deepEqual(
     first.paired.map((item) => item.name),
-    ["Xbox Wireless Controller", "DualSense Wireless Controller", "Echo Dot-4HK"],
+    ["DualSense Wireless Controller", "Xbox Wireless Controller", "Echo Dot-4HK"],
   );
 
   h.timers.tick();
@@ -125,6 +125,111 @@ test("watching lists paired devices, polls every three seconds and follows gamep
   assert.equal(h.timers.intervals.size, 0);
   assert.equal(h.events.listeners.size, 0);
   assert.equal(h.platform.stops, 1, "leaving the page ends any scan");
+});
+
+test("a list read before a pairing finished does not hide the new device", async () => {
+  const h = harness();
+  h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: PAIRED });
+  h.service.scan();
+  h.platform.scans[0]({ scanning: true, devices: [device(GAMESIR, "GameSir-G7 Pro 8K", "controller")] });
+  const pairing = h.service.pair(GAMESIR);
+  // A poll starts while bonding runs, and answers only after it.
+  h.timers.tick();
+  await h.answer("pair", {
+    ok: true,
+    device: device(GAMESIR, "GameSir-G7 Pro 8K", "controller", { paired: true }),
+  });
+  assert.equal(await pairing, true);
+  await h.answer("listPaired", { ok: true, devices: PAIRED });
+  assert.ok(
+    h.service.getSnapshot().paired.some((item) => item.address === GAMESIR),
+    "the stale list is dropped",
+  );
+  assert.equal(h.pending.listPaired.length, 1, "and read again");
+  await h.answer("listPaired", {
+    ok: true,
+    devices: [...PAIRED, device(GAMESIR, "GameSir-G7 Pro 8K", "controller", { paired: true })],
+  });
+  assert.equal(h.service.getSnapshot().paired.length, 4);
+});
+
+test("a list read before an unpairing finished does not bring the device back", async () => {
+  const h = harness();
+  h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: PAIRED });
+  h.timers.tick();
+  const removal = h.service.unpair(XBOX);
+  await h.answer("unpair", { ok: true });
+  assert.equal(await removal, true);
+  await h.answer("listPaired", { ok: true, devices: PAIRED });
+  assert.ok(!h.service.getSnapshot().paired.some((item) => item.address === XBOX));
+  await h.answer("listPaired", { ok: true, devices: PAIRED.filter((item) => item.address !== XBOX) });
+  assert.equal(h.service.getSnapshot().paired.length, 2);
+});
+
+test("searching again cannot interrupt a pairing in progress", async () => {
+  const h = harness();
+  h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: [] });
+  h.service.scan();
+  h.platform.scans[0]({ scanning: false, devices: [device(GAMESIR, "GameSir-G7 Pro 8K", "controller")] });
+  const pairing = h.service.pair(GAMESIR);
+  h.service.scan();
+  assert.equal(h.platform.scans.length, 1, "no new scan");
+  assert.deepEqual(h.service.getSnapshot().pairing, { address: GAMESIR, status: "busy" });
+  assert.equal(h.service.getSnapshot().found.length, 1);
+  await h.answer("pair", { ok: false, reason: "timeout" });
+  assert.equal(await pairing, false);
+});
+
+test("leaving the page clears the search and ignores its late reports; a pairing in progress carries on", async () => {
+  const h = harness();
+  const stop = h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: [] });
+  h.service.scan();
+  const report = h.platform.scans[0];
+  report({ scanning: true, devices: [device(GAMESIR, "GameSir-G7 Pro 8K", "controller")] });
+  void h.service.pair(GAMESIR);
+  stop();
+  const left = h.service.getSnapshot();
+  assert.equal(left.scan, "idle");
+  assert.deepEqual(left.found, []);
+  assert.deepEqual(left.pairing, { address: GAMESIR, status: "busy" });
+  report({ scanning: true, devices: [device(UNNAMED, UNNAMED, "other")] });
+  assert.equal(h.service.getSnapshot(), left, "a scan the page left stays quiet");
+
+  await h.answer("pair", { ok: false, reason: "failed" });
+  h.service.watch();
+  h.service.watch()();
+  assert.equal(h.service.getSnapshot().pairing.status, "failed");
+});
+
+test("a scan that a new one replaced cannot overwrite its results", async () => {
+  const h = harness();
+  h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: [] });
+  h.service.scan();
+  const first = h.platform.scans[0];
+  first({ scanning: false, devices: [] });
+  h.service.scan();
+  h.platform.scans[1]({ scanning: true, devices: [device(GAMESIR, "GameSir-G7 Pro 8K", "controller")] });
+  first({ scanning: false, devices: [], failed: "failed" });
+  assert.equal(h.service.getSnapshot().scan, "scanning");
+  assert.equal(h.service.getSnapshot().found.length, 1);
+});
+
+test("a bond answered with only the address keeps the name and kind the scan found", async () => {
+  const h = harness();
+  h.service.watch();
+  await h.answer("listPaired", { ok: true, devices: [] });
+  h.service.scan();
+  h.platform.scans[0]({ scanning: true, devices: [device(GAMESIR, "GameSir-G7 Pro 8K", "controller")] });
+  const pairing = h.service.pair(GAMESIR);
+  await h.answer("pair", { ok: true, device: device(GAMESIR, GAMESIR, "other", { paired: true }) });
+  assert.equal(await pairing, true);
+  const [paired] = h.service.getSnapshot().paired;
+  assert.deepEqual([paired.name, paired.kind], ["GameSir-G7 Pro 8K", "controller"]);
 });
 
 test("several watchers share one poll and Bluetooth turned off elsewhere is noticed", async () => {
@@ -200,7 +305,7 @@ test("a scan lists only unpaired devices and pairing moves the device into the p
   );
   assert.deepEqual(
     paired.paired.map((item) => item.address),
-    [GAMESIR, XBOX, DUALSENSE, "02:00:00:00:B7:03"],
+    [DUALSENSE, GAMESIR, XBOX, "02:00:00:00:B7:03"],
   );
 
   report({ scanning: false, devices: [], failed: "failed" });

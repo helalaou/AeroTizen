@@ -2,6 +2,7 @@ import { colourToChannels, normalizeColour } from "../../backgrounds/colours";
 import { normalizeGradient } from "../../backgrounds/gradients";
 import type { SettingsStore, SettingsValues } from "../../contracts/preferences";
 import { DEFAULT_SETTINGS } from "../../services/preferences/defaults";
+import { BLUETOOTH_NAME_MAX_LENGTH, normalizeBluetoothAddress } from "../../shared/bluetooth/bluetoothDevices";
 import type { MutableStore } from "../../shared/state/createStore";
 import type { SettingsActions, SettingsServices, ViewState } from "../types";
 
@@ -142,13 +143,16 @@ export const createSettingsActions = (
       const inputNames = value ? { ...otherNames, [port]: value } : otherNames;
       commit({ inputNames });
     },
-    setBluetoothName(address, name) {
+    setBluetoothName(address, value) {
+      // Saved names use the same address form and trimming as settings loaded from storage.
+      const key = normalizeBluetoothAddress(address);
+      const name = value.trim().slice(0, BLUETOOTH_NAME_MAX_LENGTH).trim();
       const names = settings.getSnapshot().bluetoothNames;
-      if ((names[address] || "") === name) {
+      if (!key || (names[key] || "") === name) {
         return;
       }
-      const { [address]: previousName, ...otherNames } = names;
-      commit({ bluetoothNames: name ? { ...otherNames, [address]: name } : otherNames });
+      const { [key]: previousName, ...otherNames } = names;
+      commit({ bluetoothNames: name ? { ...otherNames, [key]: name } : otherNames });
     },
     toggleApp(id) {
       const home = settings.getSnapshot().home;

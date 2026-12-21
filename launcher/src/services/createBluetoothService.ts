@@ -5,7 +5,7 @@ import type {
   BluetoothService,
   BluetoothSnapshot,
 } from "../contracts/bluetooth";
-import { sortFoundDevices, sortPairedDevices } from "../shared/bluetooth/bluetoothDevices";
+import { isUnnamedBluetoothDevice, sortFoundDevices, sortPairedDevices } from "../shared/bluetooth/bluetoothDevices";
 import { createStore } from "../shared/state/createStore";
 
 // Controllers connect without a launcher action, so the open page polls their state.
@@ -57,6 +57,9 @@ export const createBluetoothService = ({
   let interval: number | undefined;
   let scanned: readonly BluetoothDevice[] = [];
   let listing = false;
+  // Bumped by every pair, unpair and page exit, so answers started before it are dropped.
+  let revision = 0;
+  let scanToken = 0;
   const update = (patch: Partial<BluetoothSnapshot>) => {
     if (disposed) {
       return;
@@ -83,8 +86,16 @@ export const createBluetoothService = ({
       return;
     }
     listing = true;
+    const started = revision;
     void platform.listPaired().then((result) => {
       listing = false;
+      if (started !== revision) {
+        // A pair or unpair finished while this list was read; it may not include the change.
+        if (watchers > 0) {
+          refresh();
+        }
+        return;
+      }
       if (!result.ok) {
         update({ pairedLoaded: true, adapter: platform.state() });
         return;
@@ -93,7 +104,11 @@ export const createBluetoothService = ({
       update({ paired, pairedLoaded: true, found: unpaired(scanned, paired) });
     });
   };
-  const onScan = ({ devices, scanning, failed }: BluetoothScanUpdate) => {
+  const onScan = (token: number, { devices, scanning, failed }: BluetoothScanUpdate) => {
+    // Answers from a scan the page already left, or replaced, are dropped.
+    if (token !== scanToken) {
+      return;
+    }
     scanned = devices;
     let scan: BluetoothSnapshot["scan"] = "done";
     if (scanning) {
@@ -109,7 +124,17 @@ export const createBluetoothService = ({
       interval = undefined;
     }
     GAMEPAD_EVENTS.forEach((name) => events?.removeEventListener(name, refresh));
+    // The next visit starts fresh: nearby devices may have left pairing mode by then.
+    revision += 1;
+    scanToken += 1;
     platform.stopScan();
+    scanned = [];
+    const { pairing } = store.getSnapshot();
+    update({
+      found: [],
+      scan: "idle",
+      pairing: pairing?.status === "busy" ? pairing : null,
+    });
   };
   return {
     getSnapshot: store.getSnapshot,
@@ -147,12 +172,15 @@ export const createBluetoothService = ({
       });
     },
     scan() {
-      if (store.getSnapshot().scan === "scanning" || store.getSnapshot().adapter !== "on") {
+      const { adapter, pairing, scan } = store.getSnapshot();
+      // A new scan would stop discovery under a bonding in progress.
+      if (scan === "scanning" || adapter !== "on" || pairing?.status === "busy") {
         return;
       }
       scanned = [];
+      const token = ++scanToken;
       update({ found: [], pairing: null, scan: "scanning" });
-      platform.startScan(onScan);
+      platform.startScan((result) => onScan(token, result));
     },
     async pair(address) {
       if (store.getSnapshot().pairing?.status === "busy") {
@@ -164,9 +192,16 @@ export const createBluetoothService = ({
         update({ pairing: { address, status: "failed", failure: result.reason } });
         return false;
       }
+      revision += 1;
+      // Some adapters answer with only the address; keep what the scan knew about the device.
+      const seen = scanned.find((device) => device.address === address);
+      const bonded =
+        seen && isUnnamedBluetoothDevice(result.device)
+          ? { ...result.device, name: seen.name, kind: seen.kind }
+          : result.device;
       const paired = sortPairedDevices([
         ...store.getSnapshot().paired.filter((device) => device.address !== address),
-        result.device,
+        bonded,
       ]);
       scanned = scanned.filter((device) => device.address !== address);
       update({ pairing: null, paired, found: unpaired(scanned, paired) });
@@ -183,10 +218,9 @@ export const createBluetoothService = ({
         update({ removing: { address, status: "failed", failure: result.reason } });
         return false;
       }
-      update({
-        removing: null,
-        paired: store.getSnapshot().paired.filter((device) => device.address !== address),
-      });
+      revision += 1;
+      const paired = store.getSnapshot().paired.filter((device) => device.address !== address);
+      update({ removing: null, paired, found: unpaired(scanned, paired) });
       refresh();
       return true;
     },
