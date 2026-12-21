@@ -7,6 +7,7 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
 import type { HomeEnvironment } from "../../types";
+import { AllAppsHint } from "../AllAppsHint/AllAppsHint";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
 import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow";
@@ -147,6 +148,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
                 <Sections definition={definition} env={env} sections={homeSections} />
+                <AllAppsHint visible={page === "apps" && apps.length > 0} />
                 <AppGrid
                   env={env}
                   ids={apps.map((app) => app.id)}
