@@ -45,6 +45,8 @@ interface LaunchCandidate {
 
 interface WatcherState {
   apps: string[];
+  // Off when the viewer asked AeroTizen not to come back over other screens. The launcher sends it.
+  automaticReturn: boolean;
   epoch: number;
   guard: {
     capability: TvCapability;
@@ -206,6 +208,8 @@ const MAX_EVENT_BATCH_RECORDS = 24;
 const DIAGNOSTIC_SCHEMA_VERSION = 1;
 const MAX_STARTUP_TRACE_CHARACTERS = 4096;
 const MAX_STARTUP_MARKS = 32;
+// Matches AUTOMATIC_RETURN_OFF_QUERY in contracts/homeWatcher.ts.
+const AUTOMATIC_RETURN_OFF = "0";
 const HOME_CONTROL_PATH = "/control/home";
 const DIAGNOSTIC_PATHS = { logs: "/diagnostics/logs", events: "/diagnostics/events" } as const;
 const LOCAL_CONTROL_MARKER = "1";
@@ -241,6 +245,7 @@ const state: WatcherState = {
   seen: false,
   leaving: false,
   apps: [],
+  automaticReturn: true,
   running: {},
   selfVisible: null,
   hiddenSince: 0,
@@ -768,6 +773,11 @@ function tick() {
   if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
     return;
   }
+  // Opening at startup does not depend on these checks, so it still works.
+  if (!state.automaticReturn) {
+    block("automatic return is off");
+    return;
+  }
   // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
   if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
     return;
@@ -1191,6 +1201,9 @@ export const onStart = () => {
       } catch (e) {
         /* Ignore malformed diagnostics. */
       }
+    }
+    if (pathname === "/watch" || pathname === "/home") {
+      state.automaticReturn = query.return !== AUTOMATIC_RETURN_OFF;
     }
     if (pathname === "/watch" && watcherEnabled()) {
       invalidate("app launch requested");

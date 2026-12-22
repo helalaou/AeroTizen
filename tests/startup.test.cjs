@@ -13,6 +13,7 @@ function harness(mode = "deferred", saved = ["youtube.id"]) {
   const timers = new Map(),
     frames = [],
     calls = [],
+    returns = [],
     data = {},
     events = {},
     listeners = new Map();
@@ -67,7 +68,12 @@ function harness(mode = "deferred", saved = ["youtube.id"]) {
     weather: { start() {} },
     inputs: { start() {} },
     settingsUi: { isOpen: () => false },
-    homewatch: { start() {}, reportApps() {}, reportStartup() {} },
+    homewatch: {
+      start() {},
+      reportApps() {},
+      reportStartup() {},
+      setAutomaticReturn: (enabled) => returns.push(enabled),
+    },
     homeScreen: {
       render() {
         calls.push("render");
@@ -108,6 +114,7 @@ function harness(mode = "deferred", saved = ["youtube.id"]) {
   window.AeroStartup = createStartupTracing(window);
   installApps(context);
   return {
+    returns,
     A,
     calls,
     data,
@@ -170,6 +177,18 @@ test("missing cache and never-returning discovery do not save first-run defaults
   h.discover();
   assert.equal(h.A.settings.getSnapshot().homeInitialized, false);
   assert.equal(h.calls.includes("save"), false);
+});
+
+test("startup and later changes pass the automatic return setting to the service", () => {
+  const h = harness("deferred", null);
+  const dispose = h.boot();
+  h.discover();
+  h.A.settings.update({ automaticReturn: false });
+  assert.deepEqual([h.returns[0], h.returns.at(-1)], [true, false]);
+  const count = h.returns.length;
+  dispose();
+  h.A.settings.update({ automaticReturn: true });
+  assert.equal(h.returns.length, count);
 });
 
 test("app-control and visibility coalesce discovery on return and boot disposal cancels a pending refresh", () => {

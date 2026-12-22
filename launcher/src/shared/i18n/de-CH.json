@@ -379,6 +379,8 @@
   "wallpaper.gradientHint": "OK wählt eine Farbe. Auf/Ab: Regler wählen. Links/Rechts: anpassen. Gedrückt halten für schnelleres Anpassen.",
   "appearance.performanceMode": "Leistungsmodus",
   "appearance.performanceHint": "Deaktiviert Hintergrundanimationen und Übergänge für eine flüssigere Navigation.",
+  "appearance.automaticReturn": "Automatisch zu {{appName}} zurückkehren",
+  "appearance.automaticReturnHint": "Ausschalten, wenn {{appName}} AirPlay oder den Browser verdeckt. Die Home-Taste öffnet dann eventuell {{samsung}} Home.",
   "common.cancel": "Abbrechen",
   "weather.homeDisplay": "Wetter auf dem Startbildschirm",
   "weather.showLocationName": "Ortsnamen anzeigen",

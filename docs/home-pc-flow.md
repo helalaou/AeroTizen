@@ -17,6 +17,14 @@ Both Home options run on the TV after setup and work without root.
 - The watcher waits while Art Mode is active or if the TV does not report its Art
   Mode or power state. Watcher cold boot is unverified on the tested 2024 Frame.
 
+### Turn off automatic return
+
+If AeroTizen covers AirPlay, a browser or another screen, turn off **Settings →
+Appearance → Return to AeroTizen automatically**. AeroTizen still opens at startup, but the
+watcher no longer brings it back. The Home button then opens Samsung Home, unless your TV
+already sends it to AeroTizen. The service forgets this choice if the TV restarts it, until
+AeroTizen is opened again.
+
 ## Native Home setup
 
 Install the CLI and launcher from the [Quick Start](../README.md#quick-start).

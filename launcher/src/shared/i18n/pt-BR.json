@@ -379,6 +379,8 @@
   "wallpaper.gradientHint": "OK seleciona uma cor. Cima/Baixo: escolha um controle. Esquerda/Direita: ajuste. Segure para ajustar mais rápido.",
   "appearance.performanceMode": "Modo de desempenho",
   "appearance.performanceHint": "Desativa as animações de fundo e as transições da interface para uma navegação mais fluida.",
+  "appearance.automaticReturn": "Voltar ao {{appName}} automaticamente",
+  "appearance.automaticReturnHint": "Desative se o {{appName}} cobrir o AirPlay ou o navegador. O botão Home poderá então abrir a {{samsung}} Home.",
   "common.cancel": "Cancelar",
   "weather.homeDisplay": "Clima na tela inicial",
   "weather.showLocationName": "Mostrar nome do local",

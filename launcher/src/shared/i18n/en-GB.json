@@ -379,6 +379,8 @@
   "wallpaper.gradientHint": "OK selects a colour. Up/Down: choose a control. Left/Right: adjust. Hold to adjust faster.",
   "appearance.performanceMode": "Performance mode",
   "appearance.performanceHint": "Disables background animations and UI transitions for smoother navigation.",
+  "appearance.automaticReturn": "Return to {{appName}} automatically",
+  "appearance.automaticReturnHint": "Turn off if {{appName}} covers AirPlay or your browser. The Home button may then open {{samsung}} Home.",
   "common.cancel": "Cancel",
   "weather.homeDisplay": "Home weather",
   "weather.showLocationName": "Show location name",
