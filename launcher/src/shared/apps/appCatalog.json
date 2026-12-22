@@ -14,6 +14,16 @@
       }
     },
     {
+      "key": "allente",
+      "name": "Allente",
+      "variants": [
+        {
+          "appId": "kdSc0YxPzo.allente",
+          "storeId": "3202208028128"
+        }
+      ]
+    },
+    {
       "key": "amazon-luna",
       "name": "Amazon Luna",
       "variants": [
@@ -122,6 +132,26 @@
         {
           "appId": "OGLLvqej7u.CrunchyrollWebApp",
           "storeId": "3202302030097"
+        }
+      ]
+    },
+    {
+      "key": "direktesport",
+      "name": "Direktesport TV",
+      "variants": [
+        {
+          "appId": "vkZ7bTlYqE.Direktesport",
+          "storeId": "3202302029908"
+        }
+      ]
+    },
+    {
+      "key": "discovery-plus",
+      "name": "discovery+",
+      "variants": [
+        {
+          "appId": "pIaMf8YZyZ.whiteLabelTal",
+          "storeId": "3201803015944"
         }
       ]
     },
@@ -253,6 +283,16 @@
       ]
     },
     {
+      "key": "nrk-tv",
+      "name": "NRK TV",
+      "variants": [
+        {
+          "appId": "n8N84lD1cR.NRKTVBeta",
+          "storeId": "3202012022410"
+        }
+      ]
+    },
+    {
       "key": "osn-plus",
       "name": "OSN+",
       "variants": [
@@ -315,6 +355,16 @@
       ]
     },
     {
+      "key": "rikstv",
+      "name": "RiksTV",
+      "variants": [
+        {
+          "appId": "TsnI0QCoig.RiksTV",
+          "storeId": "3202009021664"
+        }
+      ]
+    },
+    {
       "key": "samsung-tv-plus",
       "name": "Samsung TV Plus",
       "variants": [
@@ -326,6 +376,16 @@
       "legacy": {
         "artworkNames": ["samsung tv plus"]
       }
+    },
+    {
+      "key": "skyshowtime",
+      "name": "SkyShowtime",
+      "variants": [
+        {
+          "appId": "skysh0WTIM.SkyShowtime",
+          "storeId": "3202208028071"
+        }
+      ]
     },
     {
       "key": "spotify",
@@ -352,6 +412,26 @@
       "legacy": {
         "artworkNames": ["stremio"]
       }
+    },
+    {
+      "key": "strim",
+      "name": "Strim",
+      "variants": [
+        {
+          "appId": "TcBafekLiB.Strim",
+          "storeId": "3202006021088"
+        }
+      ]
+    },
+    {
+      "key": "telia-play",
+      "name": "Telia Play",
+      "variants": [
+        {
+          "appId": "rn71epMMzT.TeliaPlayNo",
+          "storeId": "3202511042316"
+        }
+      ]
     },
     {
       "key": "tizenbrew",
@@ -384,6 +464,16 @@
       ]
     },
     {
+      "key": "tv-2-play",
+      "name": "TV 2 Play",
+      "variants": [
+        {
+          "appId": "PyZfkXAf88.tv2sumoTizen",
+          "storeId": "111399002181"
+        }
+      ]
+    },
+    {
       "key": "twitch",
       "name": "Twitch",
       "variants": [
@@ -405,6 +495,16 @@
       "legacy": {
         "artworkNames": ["u", "uktv play"]
       }
+    },
+    {
+      "key": "viaplay",
+      "name": "Viaplay",
+      "variants": [
+        {
+          "appId": "niYSnzL6h1.Viaplay",
+          "storeId": "11111300404"
+        }
+      ]
     },
     {
       "key": "watch-it",
