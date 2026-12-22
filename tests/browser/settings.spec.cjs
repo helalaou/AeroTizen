@@ -71,7 +71,7 @@ test("compiled Settings escape waits for /leave before launching native Samsung 
   await openSettings(page);
   await page.keyboard.press("Escape");
   const escape = page.locator("#editor").getByRole("button", { name: "Samsung Home", exact: true });
-  for (let step = 0; step < 7; step++) await page.keyboard.press("ArrowDown");
+  for (let step = 0; step < 8; step++) await page.keyboard.press("ArrowDown");
   await expect(escape).toBeFocused();
   await page.keyboard.press("Enter");
   await expect.poll(() => typeof acknowledge).toBe("function");
