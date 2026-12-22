@@ -28,6 +28,7 @@ function harness(options = {}) {
   let artOptions;
   let artValue = "unknown";
   const stored = options.stored || new Map();
+  let heldStorage;
   const preference = options.noPreference
     ? null
     : {
@@ -165,7 +166,11 @@ function harness(options = {}) {
           return art;
         };
       if (name === "./home-mode") return createHomeMode;
-      if (name === "./home-store") return (tz, ready) => ready(preference, !!options.storageReadFailed);
+      if (name === "./home-store")
+        return (tz, ready) => {
+          heldStorage = () => ready(preference, !!options.storageReadFailed);
+          if (!options.holdStorage) heldStorage();
+        };
       if (name === "url") return url;
       throw new Error("Unexpected require: " + name);
     },
@@ -265,6 +270,9 @@ function harness(options = {}) {
     },
     release(id) {
       held.delete("/api/v2/applications/" + encodeURIComponent(id));
+    },
+    releaseStorage() {
+      heldStorage();
     },
     pendingRequest(id) {
       const path = "/api/v2/applications/" + encodeURIComponent(id);
@@ -621,6 +629,199 @@ test("an unresolved TV type still opens the launcher after the boot fallback", (
   assert.equal(h.state().guard.capability, "unknown");
   h.advance(20000);
   assert.equal(h.launches.length, 1, "no reclaim while the type is unknown");
+});
+
+function openedBeforeDetection(capability = "http-error") {
+  const h = harness({ capability });
+  h.api.onStart();
+  h.advance(1000);
+  h.control("/apps?ids=AppA");
+  assert.equal(h.control("/watch?id=AppA").watched, "AppA");
+  h.statuses.set("AppA", { running: true, visible: true });
+  return h;
+}
+
+// Seen on a 2025 Frame (Tizen 10): after a cold boot the launcher opened Netflix, and the fallback
+// covered it because the TV type resolved only 28 s after the service started.
+test("the boot launch never covers an app opened from the launcher", () => {
+  for (const capability of ["http-error", false]) {
+    for (const visible of [true, false]) {
+      const h = openedBeforeDetection(capability);
+      h.statuses.set("AppA", { running: true, visible });
+      h.advance(30000);
+      assert.equal(h.launches.length, 0);
+    }
+  }
+});
+
+test("Home from an app returns once through the boot fallback while the TV type is unknown", () => {
+  for (const pressedAt of [5000, 20000]) {
+    const h = openedBeforeDetection();
+    h.advance(pressedAt);
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(1000);
+    assert.equal(h.launches.length, 0);
+    for (let waited = 0; waited < 10000 && !h.launches.length; waited += 100) h.advance(100);
+    assert.equal(h.launches.length, 1);
+    h.statuses.set(SELF, { running: true, visible: false });
+    h.statuses.set("AppA", { running: false, visible: false });
+    h.advance(20000);
+    assert.equal(h.launches.length, 1, "no reclaim while the type is unknown");
+  }
+});
+
+test("the held boot fallback follows a visible app that replaces the watched app", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "the fallback must leave AppB on screen");
+  assert.equal(h.state().watched, "AppB");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "Home from AppB should open the launcher");
+});
+
+test("the held boot fallback waits for app status and ignores apps started in the background", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "an incomplete inventory must leave the fallback waiting");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "an app running in the background should not block Home");
+});
+
+test("the held boot fallback checks for apps that become visible during an inventory scan", () => {
+  for (const visibleId of ["AppA", "AppB"]) {
+    const h = openedBeforeDetection();
+    h.control("/apps?ids=AppB,SlowApp"); // The watched app need not be in the inventory.
+    h.statuses.set("AppB", { running: false, visible: false });
+    h.statuses.set("SlowApp", { running: false, visible: false });
+    h.advance(20000);
+    assert.equal(h.state().seen, true);
+
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.hold("SlowApp");
+    h.advance(2000);
+    const pending = h.pendingRequest("SlowApp");
+    assert.ok(pending, "the first scan is still waiting for SlowApp");
+
+    h.statuses.set(visibleId, { running: true, visible: true });
+    h.release("SlowApp");
+    h.respond(pending);
+    h.advance(0);
+    assert.equal(h.launches.length, 0, "an app is now visible");
+    assert.equal(h.state().watched, visibleId);
+  }
+});
+
+test("the held boot fallback waits for a complete inventory after an unseen app closes", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB,UnavailableApp");
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.statuses.set("UnavailableApp", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, false);
+
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.state().watched, null);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(300);
+  assert.equal(h.state().watched, "AppB", "a partial scan can still find a visible app");
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.statuses.set("UnavailableApp", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("Home pressed during the boot delay still returns", () => {
+  for (const capability of ["http-error", false]) {
+    const h = openedBeforeDetection(capability);
+    h.advance(1000);
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(20000);
+    assert.equal(h.launches.length, 1);
+  }
+});
+
+test("a held boot fallback is dropped once the launcher is back", () => {
+  const h = openedBeforeDetection();
+  h.advance(20000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.control("/home");
+  h.advance(1000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a held boot fallback is dropped when the opened app never covers the launcher", () => {
+  const h = openedBeforeDetection();
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.advance(9000);
+  h.control("/watch?id=AppA");
+  h.advance(11000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("an app that closes before the TV type is known leaves the boot fallback to run", () => {
+  const h = openedBeforeDetection();
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("Home pressed before a Frame is detected returns through the Art guard", () => {
+  const h = openedBeforeDetection();
+  h.advance(5000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.setCapability(true);
+  h.advance(5000);
+  h.setArt("off");
+  candidate(h);
+  passFirst(h);
+  h.answerArt("off");
+  h.advance(0);
+  assert.equal(h.launches.length, 1);
+});
+
+test("a watch refused while the Home mode loads leaves the boot fallback armed", () => {
+  const h = harness({ capability: "http-error", holdStorage: true });
+  h.api.onStart();
+  const refused = h.control("/watch?id=AppA");
+  assert.equal(refused.watched, null);
+  assert.equal(refused.homeReady, false);
+  h.releaseStorage();
+  assert.equal(h.state().homeReady, true);
+  h.advance(15000);
+  assert.equal(h.launches.length, 1);
 });
 
 test("Frame TVs leave the boot launch to the guarded watcher", () => {

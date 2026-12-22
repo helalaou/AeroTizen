@@ -2,6 +2,7 @@ import ar from "./ar.json";
 import de from "./de.json";
 import deCH from "./de-CH.json";
 import en from "./en.json";
+import enGB from "./en-GB.json";
 import fr from "./fr.json";
 import gsw from "./gsw.json";
 import it from "./it.json";
@@ -13,7 +14,8 @@ export type MessageKey = keyof typeof en;
 const arabic = { name: "العربية", messages: ar, direction: "rtl" as const };
 const german = { name: "Deutsch", messages: de };
 const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: deCH };
-const english = { name: "English", messages: en };
+const english = { name: "English (US)", messages: en };
+const britishEnglish = { name: "English (UK)", messages: enGB };
 const french = { name: "Français", messages: fr };
 const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const italian = { name: "Italiano", messages: it };
@@ -27,6 +29,7 @@ export const catalogues: Readonly<
   de: german,
   "de-CH": swissStandardGerman,
   en: english,
+  "en-GB": britishEnglish,
   fr: french,
   gsw: swissGerman,
   it: italian,
@@ -34,6 +37,9 @@ export const catalogues: Readonly<
   ru: russian,
 };
 export const fallbackLanguage = "en";
+
+// English regions that spell the British way, with no catalogue of their own.
+const britishSpellingRegions = ["en-au", "en-nz", "en-ie", "en-in", "en-za"];
 
 export const resolveLanguage = (preference: unknown, systemLanguages: readonly string[]) => {
   const requested =
@@ -43,6 +49,9 @@ export const resolveLanguage = (preference: unknown, systemLanguages: readonly s
     const parts = locale.replace(/_/g, "-").toLowerCase().split("-");
     while (parts.length > 0) {
       const tag = parts.join("-");
+      if (britishSpellingRegions.includes(tag)) {
+        return "en-GB";
+      }
       const match = supported.find((language) => language.toLowerCase() === tag);
       if (match) {
         return match;

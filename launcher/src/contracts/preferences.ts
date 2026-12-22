@@ -23,6 +23,8 @@ export interface WeatherLocation {
 export interface SettingsValues {
   aeroClockStyle: "vertical" | "horizontal" | "minimal" | "bold";
   background: string;
+  // Names shown in AeroTizen for paired Bluetooth devices, keyed by MAC address.
+  bluetoothNames: Record<string, string>;
   clockLayout: "classic" | "custom";
   clockPosition: "start" | "end";
   continueWatching: boolean;
@@ -58,8 +60,12 @@ export interface SettingsValues {
   weatherShowLocation: boolean;
 }
 export type SettingsSnapshot = Readonly<
-  Omit<SettingsValues, "home" | "inputNames" | "weatherLocation" | "continueWatchingApps" | "hdmiKeepVisible">
+  Omit<
+    SettingsValues,
+    "bluetoothNames" | "home" | "inputNames" | "weatherLocation" | "continueWatchingApps" | "hdmiKeepVisible"
+  >
 > & {
+  readonly bluetoothNames: Readonly<Record<string, string>>;
   readonly home: readonly string[];
   readonly homeInitialized: boolean;
   readonly continueWatchingApps: readonly string[];

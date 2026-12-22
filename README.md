@@ -12,7 +12,7 @@ programmes; it cannot control a TV.
 
 ![AeroTizen Home with favourite apps, Continue Watching and inputs](docs/screenshots/home.png)
 
-*Browser preview with sample apps and programmes.*
+_Browser preview with sample apps and programmes._
 
 ## Quick Start
 
@@ -107,6 +107,7 @@ and how to restore the original settings before uninstalling AeroTizen.
 - [Set up with an AI assistant](docs/ai-setup.md)
 - [Troubleshoot and export logs](docs/diagnostics.md)
 - [Reduce ads and tracking in Samsung settings](docs/settings.md) and [DNS blocklists](dns/)
+- [Apps that pair well with AeroTizen](docs/companion-apps.md): TizenTube, Moonlight and ad-blocking DNS
 - [Optional root setup and recovery](docs/root-cli.md)
 - [Remap or disable remote app buttons](docs/root-cli.md#change-app-buttons-on-the-remote)
 
@@ -142,6 +143,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
     <td align="center"><a href="https://github.com/sailingrotevista"><img src="https://github.com/sailingrotevista.png?size=100" width="64" height="64" alt="sailingrotevista"><br><sub>sailingrotevista</sub></a></td>
     <td align="center"><a href="https://github.com/Gomes343"><img src="https://github.com/Gomes343.png?size=100" width="64" height="64" alt="Gomes343"><br><sub>Gomes343</sub></a></td>
     <td align="center"><a href="https://github.com/abaza7"><img src="https://github.com/abaza7.png?size=100" width="64" height="64" alt="abaza7"><br><sub>abaza7</sub></a></td>
+    <td align="center"><a href="https://github.com/jaydeep-pipaliya"><img src="https://github.com/jaydeep-pipaliya.png?size=100" width="64" height="64" alt="jaydeep-pipaliya"><br><sub>jaydeep-pipaliya</sub></a></td>
   </tr>
 </table>
 <!-- contributors:end -->
@@ -154,7 +156,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
 - App artwork is read from Samsung's cache on each TV; none is bundled or downloaded. Fallback logos
   are from [Simple Icons](https://simpleicons.org). Artwork and trademarks belong to their owners
 - Cinema looks up backdrop artwork through [Cinemeta](https://v3-cinemeta.strem.io/manifest.json), Stremio's catalogue. MetaHub serves the images.
-- Weather and location search from [Open-Meteo](https://open-meteo.com), automatic location from [ipapi](https://ipapi.co)
+- Weather and location search from [Open-Meteo](https://open-meteo.com), automatic location from [ipapi](https://ipapi.co), with [GeoJS](https://www.geojs.io) and [ipwho.is](https://ipwho.is) as fallbacks
 
 This project isn't affiliated with Samsung. Use it at your own risk.
 

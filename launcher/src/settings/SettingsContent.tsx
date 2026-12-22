@@ -11,10 +11,12 @@ import { AppearanceSettings } from "./sections/AppearanceSettings";
 import { HomeAppsSettings } from "./sections/apps/HomeAppsSettings/HomeAppsSettings";
 import { ColourPicker } from "./sections/backgrounds/ColourPicker/ColourPicker";
 import { BackgroundSettings } from "./sections/BackgroundSettings/BackgroundSettings";
+import { BluetoothSettings } from "./sections/BluetoothSettings/BluetoothSettings";
 import { ClockSettings } from "./sections/ClockSettings";
 import { ContinueWatchingSettings } from "./sections/ContinueWatchingSettings/ContinueWatchingSettings";
 import { InputSettings } from "./sections/inputs/InputSettings";
 import { LanguageSettings } from "./sections/LanguageSettings";
+import { TvInfoSettings } from "./sections/TvInfoSettings/TvInfoSettings";
 import { WeatherSettings } from "./sections/weather/WeatherSettings/WeatherSettings";
 
 export const SettingsContent = ({ active, openedAt }: { active: boolean; openedAt: number }) => {
@@ -87,7 +89,9 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
             status: <ClockSettings settings={settings} actions={actions} clock={services.clock} openedAt={openedAt} />,
             weather: <WeatherSettings settings={settings} actions={actions} active={active} />,
             sources: <InputSettings settings={settings} actions={actions} inputs={inputs} />,
+            bluetooth: <BluetoothSettings active={active} />,
             language: <LanguageSettings language={settings.language} />,
+            tv: <TvInfoSettings active={active} />,
             about: <AboutSettings active={active} />,
           }}
         />

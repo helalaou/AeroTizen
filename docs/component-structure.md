@@ -39,6 +39,8 @@ screens need the same behavior, rather than because they have a similar shape.
 | `SettingsToggle`                                                     | One labelled on/off switch with visible state and remote focus                  | Checked/disabled state and a change callback                                 |
 | `WallpaperSwatch`, `SettingsSlider`, `SettingsTextInput`             | Wallpaper choices, numeric sliders and location input                           | Explicit values, state and callbacks; no platform requests                   |
 | `SettingsHint`                                                       | Shared Settings help and status copy                                            | Text, semantic attributes and optional spacing override                      |
+| `TvInfoSettings`                                                     | About this TV facts, usage bars and the masked network addresses                | Device readings through `services.readDeviceInfo` while its pane is current  |
+| `BluetoothSettings`, `BluetoothDeviceField`                          | Paired and nearby Bluetooth devices, device actions and local names             | `services.bluetooth` snapshots and commands; names through Settings actions  |
 
 Styled components use a component-named directory, such as
 `AppGrid/AppGrid.tsx` and `AppGrid/AppGrid.module.css`. Private helpers stay there;
@@ -283,8 +285,8 @@ version reads, AppControl service startup, the on-demand `wrt:service` module an
 the original Samsung Home escape. Service requests retain their 1500 ms timeout;
 readiness and inventory probes retain 750 ms, a 200 ms retry delay and the 30-second
 startup deadline. Tizen 9 keeps AppControl first with the existing delayed fallback;
-Tizen 10 starts with `wrt:service`. HTTP protocol and app-ID checks establish readiness,
-and inventory is restored before a recovered handoff resumes. No view starts polling.
+Tizen 10 starts with `wrt:service`. HTTP protocol, app-ID and Home mode checks establish
+readiness, and inventory is restored before a recovered handoff resumes. No view starts polling.
 The background runtime builds from `launcher/src/service/` into ES5 CommonJS in
 `dist/launcher/service/`. Its `index.ts` retains the Tizen `onStart`, `onRequest`
 and `onExit` exports. `createArtMode` owns the lazy loopback WebSocket transport,
@@ -396,6 +398,62 @@ online/offline events. It preserves Samsung signal-level and standard Tizen fall
 including unavailable readings. Native watch IDs are released through the
 [SystemInfo API](https://developer.samsung.com/smarttv/develop/api-references/tizen-web-device-api-references/systeminfo-api.html).
 Cancelled discovery cannot start a later Wi-Fi query or publish a stale reading.
+
+## Device information ownership
+
+`platform/tizen/createDeviceInfoPlatform.ts` owns the About this TV reading. It reads
+SystemInfo capabilities, memory and the Samsung firmware version synchronously, then
+merges storage, network properties and the TV's loopback REST API as they answer. Each
+network reply replaces all network fields, so nothing from another connection remains.
+The REST request has a three-second timeout and runs only on the TV. Each answer is
+validated; missing, malformed or `Unknown` values are omitted, and failures never throw.
+Cancelling stops later readings and aborts the request. The reader has no timer or cache.
+The firmware version needs the Samsung `productinfo` privilege in `config.xml`; without
+it the row is omitted. The development preview supplies a sample reading through
+`PlatformOverrides.deviceInfo`; the compiled launcher in a browser shows empty groups.
+
+`TvInfoSettings` reads through `services.readDeviceInfo` only while Settings is open on
+its category, and cancels when the category changes, Settings closes or the pane unmounts.
+Network addresses render masked until the viewer selects Show addresses; this choice
+is view state, is not saved and resets when the expanded pane closes. Opening
+the pane always starts a new reading and drops the earlier network rows first. The serial number is not available to apps and is not shown.
+
+## Bluetooth ownership
+
+`platform/tizen/createBluetoothPlatform.ts` owns the `tizen.bluetooth` calls. It reads
+the default adapter, its power state, bonded devices, discovery, bonding and removal.
+Every method returns a typed result and never throws: a missing API or privilege reads
+as unavailable, native errors and synchronous throws as failures, and callbacks that
+never arrive as timeouts (40 seconds for bonding, 10 seconds otherwise). A search
+restarts native discovery until its 20-second window closes, and retries a restart the
+adapter refuses. Bonding stops a running search and waits up to 2 seconds for it to
+end. Native calls get each address as the adapter spelled it; everything else uses the
+upper-case colon form. A name that only repeats the address reads as the address. The
+connection flag is read as `isConnected` or the older `isACLConnected`. `config.xml` requests the `bluetooth` and `bluetooth.admin`
+privileges.
+
+`shared/bluetooth/bluetoothDevices.ts` holds the pure rules: address normalization,
+the device kind from its class of device or a controller name, unnamed devices whose
+name is their address, and list order. Paired devices sort by kind, controllers first,
+then name; connection state is left out so rows stay put while devices connect. Found
+devices keep the order the search found them, named ones first.
+
+`services/createBluetoothService.ts` owns the snapshot for Settings. `watch()` lists
+bonded devices and polls them every three seconds; the last watcher to stop clears the
+interval and ends a search; the next visit starts with no search results. A list read that
+started before a pair or unpair finished is dropped and read again, and reports from a
+search that was stopped or replaced are ignored. A search cannot start while a bonding
+runs. Found devices exclude paired ones, and unchanged lists keep their identity.
+`BluetoothSettings` watches only while Settings is open on its category. Each device is
+a Settings field with its name and kind on the left and its button on the right; **Add
+a device** stays at the top. **Manage** opens a paired device's actions; Back closes a
+removal prompt, then the actions. Devices that share a name also show their address.
+
+Tizen cannot rename a remote device. Local names live in the `bluetoothNames`
+preference, keyed by upper-case MAC address, and appear only in AeroTizen.
+Removing a device also deletes its name. The development preview supplies a sample
+adapter through `PlatformOverrides.bluetooth`; elsewhere a browser has no Bluetooth API
+and the pane says Bluetooth is unavailable.
 
 ## Continue Watching ownership
 
