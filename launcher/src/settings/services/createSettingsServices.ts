@@ -20,6 +20,13 @@ export const createSettingsServices = (runtime: LauncherRuntime, platform: Launc
     bluetooth: runtime.bluetooth,
     describeApp: (app) => describeApp(app, artworkEnvironment),
     searchLocations: (query, done) => runtime.weather.searchLocations(query, done),
+    readDeviceInfo(done) {
+      if (runtime.deviceInfo) {
+        return runtime.deviceInfo.read(done);
+      }
+      done({});
+      return () => undefined;
+    },
     applyBackground: () => runtime.applyBackground(),
     previewBackground: (preview) => platform.previewBackground(preview),
     applySpeed: (speed) => platform.backgrounds.setSpeed(speed),

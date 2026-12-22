@@ -37,6 +37,9 @@ These browser previews use sample data.
   forgets it. A paired device that isn't connected usually connects when you press one
   of its buttons.
 - **Language.** Choose the language for AeroTizen.
+- **About this TV.** See the TV's model, software version, memory, storage,
+  panel resolution and network connection. IP and MAC addresses stay hidden until
+  you select **Show addresses**.
 
 You can open the Samsung app store or switch to Samsung Home from Settings.
 The app list can include HbbTV apps such as BBC iPlayer and an optional Fireplace tile.

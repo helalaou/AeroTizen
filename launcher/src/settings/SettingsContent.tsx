@@ -16,6 +16,7 @@ import { ClockSettings } from "./sections/ClockSettings";
 import { ContinueWatchingSettings } from "./sections/ContinueWatchingSettings/ContinueWatchingSettings";
 import { InputSettings } from "./sections/inputs/InputSettings";
 import { LanguageSettings } from "./sections/LanguageSettings";
+import { TvInfoSettings } from "./sections/TvInfoSettings/TvInfoSettings";
 import { WeatherSettings } from "./sections/weather/WeatherSettings/WeatherSettings";
 
 export const SettingsContent = ({ active, openedAt }: { active: boolean; openedAt: number }) => {
@@ -90,6 +91,7 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
             sources: <InputSettings settings={settings} actions={actions} inputs={inputs} />,
             bluetooth: <BluetoothSettings active={active} />,
             language: <LanguageSettings language={settings.language} />,
+            tv: <TvInfoSettings active={active} />,
             about: <AboutSettings active={active} />,
           }}
         />

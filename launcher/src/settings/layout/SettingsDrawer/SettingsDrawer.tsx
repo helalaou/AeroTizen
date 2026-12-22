@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 
 import { FIXED_NAMES } from "../../../shared/fixedNames";
 import { useStore } from "../../../shared/hooks/useStore";
+import type { Translate } from "../../../shared/i18n/createTranslations";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { SettingsControl } from "../../components/SettingsControl/SettingsControl";
@@ -16,6 +17,16 @@ import { SettingsFocusIndicator } from "../SettingsFocusIndicator/SettingsFocusI
 import { SettingsHelp } from "../SettingsHelp/SettingsHelp";
 
 import styles from "./SettingsDrawer.module.css";
+
+const paneKicker = (category: Category, t: Translate) => {
+  if (category === "about") {
+    return FIXED_NAMES.appName.toUpperCase();
+  }
+  if (category === "tv") {
+    return t("settings.drawer.device");
+  }
+  return t("settings.drawer.customisation");
+};
 
 // Categories and remote behaviour are shared by both appearance themes.
 export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChildren> }) => {
@@ -79,7 +90,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
       <div class={styles.main} data-settings-drawer="main" ref={categoryContent} hidden={!state.expanded}>
         <SettingsHeading
           class={styles.contentHead}
-          kicker={state.category === "about" ? FIXED_NAMES.appName.toUpperCase() : t("settings.drawer.customisation")}
+          kicker={paneKicker(state.category, t)}
           title={active ? categoryTitle(active, t) : ""}
           data-settings-title
         >

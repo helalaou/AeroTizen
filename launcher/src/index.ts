@@ -26,6 +26,7 @@ import { createAppsPlatform } from "./platform/tizen/createAppsPlatform";
 import { createBluetoothPlatform } from "./platform/tizen/createBluetoothPlatform";
 import { createClockPlatform } from "./platform/tizen/createClockPlatform";
 import { createContinueWatchingPlatform } from "./platform/tizen/createContinueWatchingPlatform";
+import { createDeviceInfoPlatform } from "./platform/tizen/createDeviceInfoPlatform";
 import { createHomeWatcherPlatform } from "./platform/tizen/createHomeWatcherPlatform";
 import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
@@ -161,6 +162,7 @@ const network =
     timers: window,
   });
 runtime.network = network;
+runtime.deviceInfo = createPlatform(() => createDeviceInfoPlatform(window), runtime.platforms?.deviceInfo);
 runtime.bluetooth =
   hotData?.bluetooth ||
   createBluetoothService({

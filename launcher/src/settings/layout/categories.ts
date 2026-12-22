@@ -1,4 +1,15 @@
-import { AppWindow, Bluetooth, Cable, Clock, CloudSun, Image, Info, Languages, LayoutDashboard } from "lucide-preact";
+import {
+  AppWindow,
+  Bluetooth,
+  Cable,
+  Clock,
+  CloudSun,
+  Image,
+  Info,
+  Languages,
+  LayoutDashboard,
+  Tv,
+} from "lucide-preact";
 
 import { FIXED_NAMES } from "../../shared/fixedNames";
 import type { MessageKey } from "../../shared/i18n/catalogues";
@@ -13,6 +24,7 @@ export const categories = [
   // A product name needs no translation, so the title is the fixed name itself.
   { id: "bluetooth", name: FIXED_NAMES.bluetooth, hint: "settings.bluetooth.hint", icon: Bluetooth },
   { id: "language", title: "settings.language.title", hint: "settings.language.hint", icon: Languages },
+  { id: "tv", title: "settings.tv.title", hint: "settings.tv.hint", icon: Tv },
   { id: "about", title: "settings.about.title", hint: "settings.about.hint", icon: Info },
 ] as const;
 export type Category = (typeof categories)[number]["id"];
