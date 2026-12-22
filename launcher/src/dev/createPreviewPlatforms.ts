@@ -3,6 +3,7 @@ import type { IpControlCommand } from "../contracts/ipControl";
 import type { InputSource } from "../contracts/launcher";
 import type { PlatformOverrides } from "../contracts/platformOverrides";
 
+import { createPreviewBluetooth } from "./createPreviewBluetooth";
 import { previewApps } from "./previewApps";
 import { previewInputs } from "./previewInputs";
 
@@ -71,6 +72,7 @@ export const createPreviewPlatforms = (
             },
           }
         : platform,
+    bluetooth: (platform) => (enabled() ? createPreviewBluetooth() : platform),
     apps: (platform) =>
       enabled()
         ? {

@@ -1,5 +1,6 @@
 import type { AppsService } from "../../contracts/apps";
 import type { BackgroundBridge, BackgroundPreview } from "../../contracts/backgrounds";
+import type { BluetoothService } from "../../contracts/bluetooth";
 import type { ContinueWatchingService } from "../../contracts/continueWatching";
 import type { DeviceInfoSource } from "../../contracts/deviceInfo";
 import type { LauncherStartup, UiDiagnostics } from "../../contracts/diagnostics";
@@ -23,6 +24,7 @@ import type { StremioTizen } from "./createStremioContinueWatchingProvider";
 export interface LauncherRuntime {
   applyBackground(): void;
   apps: AppsService;
+  bluetooth: BluetoothService;
   clock: ClockService;
   config: LauncherConfig;
   continueWatching: ContinueWatchingService;

@@ -29,6 +29,13 @@ These browser previews use sample data.
   Use **Network indicator visibility** to show or hide Ethernet or Wi-Fi status.
 - **Inputs.** Rename HDMI inputs and choose whether to show disconnected ports
   or Live TV.
+- **Bluetooth.** Pair controllers, headphones, keyboards and other devices, give them
+  a name and remove them. Put the device in pairing mode, select **Search** next to
+  **Add a device**, then **Pair** next to the device. Select **Manage** next to a paired
+  device to rename or remove it; Samsung's own settings can't remove a paired device.
+  A new name shows only in AeroTizen, not in Samsung's menus, and removing the device
+  forgets it. A paired device that isn't connected usually connects when you press one
+  of its buttons.
 - **Language.** Choose the language for AeroTizen.
 - **About this TV.** See the TV's model, software version, memory, storage,
   panel resolution and network connection. IP and MAC addresses stay hidden until

@@ -1,0 +1,63 @@
+.message {
+  --settings-hint-margin: 0 0 16px;
+}
+
+/* Device rows are Settings fields in wrappers, so draw the dividers between wrappers. */
+.device:not(:last-child) > [data-settings-field] {
+  border-bottom: 1px solid var(--settings-divider);
+}
+
+/* Grid rather than gap, which older TV browsers lack; it also mirrors for right-to-left text. */
+.summary {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-column-gap: 10px;
+  align-items: center;
+}
+
+.kind {
+  width: 24px;
+  height: 24px;
+}
+
+.facts {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  & > * + *::before {
+    content: " · ";
+  }
+}
+
+/* Indent from the start only, so the controls end on the same edge as the row's button. */
+.actions {
+  padding: 0 0 8px 24px;
+
+  [dir="rtl"] & {
+    padding: 0 24px 8px 0;
+  }
+
+  /* The name field spans the two button columns, so its edges line up with Reset name and Remove. */
+  [data-settings-field-controls] > [data-key] {
+    flex-basis: calc(var(--settings-button-width) * 2 + 12px);
+  }
+}
+
+/* The button groups use the same column as a Settings field's controls: standard size, right-aligned. */
+.actions [data-settings-control-group] {
+  width: calc((100% - 32px) * 0.6);
+  margin-left: auto;
+}
+
+[dir="rtl"] .actions [data-settings-control-group] {
+  margin-right: auto;
+  margin-left: 0;
+}
+
+.actionHint {
+  --settings-hint-margin: 12px 0;
+}
+
+.buttons {
+  margin-top: 12px;
+}

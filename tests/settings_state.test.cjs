@@ -251,6 +251,34 @@ test("Continue Watching selection is persisted with immutable snapshots", () => 
   assert.deepEqual(h.settings.getSnapshot().continueWatchingApps, []);
 });
 
+test("Bluetooth names are saved per address and an empty name removes the local name", () => {
+  const h = harness();
+  const address = "02:00:00:00:B7:01";
+  h.actions.setBluetoothName(address, "GameSir");
+  const renamed = h.settings.getSnapshot();
+  assert.deepEqual(renamed.bluetoothNames, { [address]: "GameSir" });
+  assert.equal(Object.isFrozen(renamed.bluetoothNames), true);
+  const saves = h.saves;
+  h.actions.setBluetoothName(address, "GameSir");
+  assert.equal(h.saves, saves, "an unchanged name is not saved again");
+  h.actions.setBluetoothName(address, "");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, {});
+  assert.deepEqual(renamed.bluetoothNames, { [address]: "GameSir" });
+});
+
+test("Bluetooth names are trimmed, capped and keyed by the normal address form", () => {
+  const h = harness();
+  h.actions.setBluetoothName("02-00-00-00-b7-01", "   ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, {}, "a blank name is not saved");
+  h.actions.setBluetoothName("02-00-00-00-b7-01", "  " + "x".repeat(40) + "  ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, { "02:00:00:00:B7:01": "x".repeat(32) });
+  h.actions.setBluetoothName("02:00:00:00:B7:01", "  ");
+  assert.deepEqual(h.settings.getSnapshot().bluetoothNames, {});
+  const saves = h.saves;
+  h.actions.setBluetoothName("not an address", "Pad");
+  assert.equal(h.saves, saves);
+});
+
 test("colour drafts do not save until Apply and cancellation retains the full saved background", () => {
   const h = harness();
   h.settings.update({ weatherPhoto: true });
