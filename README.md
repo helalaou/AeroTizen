@@ -143,6 +143,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
     <td align="center"><a href="https://github.com/sailingrotevista"><img src="https://github.com/sailingrotevista.png?size=100" width="64" height="64" alt="sailingrotevista"><br><sub>sailingrotevista</sub></a></td>
     <td align="center"><a href="https://github.com/Gomes343"><img src="https://github.com/Gomes343.png?size=100" width="64" height="64" alt="Gomes343"><br><sub>Gomes343</sub></a></td>
     <td align="center"><a href="https://github.com/abaza7"><img src="https://github.com/abaza7.png?size=100" width="64" height="64" alt="abaza7"><br><sub>abaza7</sub></a></td>
+    <td align="center"><a href="https://github.com/jaydeep-pipaliya"><img src="https://github.com/jaydeep-pipaliya.png?size=100" width="64" height="64" alt="jaydeep-pipaliya"><br><sub>jaydeep-pipaliya</sub></a></td>
   </tr>
 </table>
 <!-- contributors:end -->
