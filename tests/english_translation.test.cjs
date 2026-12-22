@@ -55,3 +55,12 @@ test("British English uses only British spelling", () => {
     }
   }
 });
+
+test("British English says the same thing as US English, apart from spelling", () => {
+  const american = Object.fromEntries(Object.entries(british).map(([us, uk]) => [uk, us]));
+  const ukSpelling = new RegExp(Object.keys(american).join("|"), "g");
+  const inUsSpelling = (text) => text.toLowerCase().replace(ukSpelling, (word) => american[word]);
+  for (const [key, text] of Object.entries(catalogues.en.messages)) {
+    assert.equal(inUsSpelling(catalogues["en-GB"].messages[key]), text.toLowerCase(), key);
+  }
+});
