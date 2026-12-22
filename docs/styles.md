@@ -177,7 +177,8 @@ hides the placeholder without changing the card's geometry. The Fireplace retain
 its own motif through `--app-background`; installed apps do not set this property.
 
 `AppArtworkContent` shows Samsung cache artwork and square package icons of at
-least 304 × 304 pixels at full size. Other package icons use a smaller image with
+least 304 × 304 pixels at full size. Package banners up to 16:9 and at least 304
+pixels tall span the tile and extend their top and bottom edges to fill it. Other package icons use a smaller image with
 the app name below it in Home, All apps, Settings and source badges. `AppFallback`
 uses its explicit compact layout for that name. The presentation data identifies
 the package icon. Icon spacing uses margins for Chromium 63 compatibility.
