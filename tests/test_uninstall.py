@@ -121,6 +121,16 @@ def test_debloat_removes_packages_by_app_id(monkeypatch, tv):
     assert tv.removed == ["Abcdefghij.Player"]
 
 
+@pytest.mark.parametrize("answer", ["0", "-1", "3"])
+def test_debloat_rejects_numbers_outside_the_list(monkeypatch, tv, answer):
+    tv.installed.append("app_id=Klmnopqrst.Tips app_title=Tips")
+    answers = iter([answer, "y"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+    with pytest.raises(SystemExit, match="from 1 to 2"):
+        run(monkeypatch, "debloat")
+    assert tv.removed == []
+
+
 @pytest.mark.parametrize(
     "assignment",
     [

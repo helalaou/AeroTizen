@@ -171,7 +171,11 @@ def _debloat(args, host, s):
         if answer == "bloat":
             chosen = [p for p, v in candidates if v["class"] == "bloat"]
         else:
-            chosen = [candidates[int(n) - 1][0] for n in answer.replace(",", " ").split()]
+            numbers = [int(n) for n in answer.replace(",", " ").split()]
+            # A negative index would pick from the end of the list, so 0 removed the last package.
+            if not all(1 <= n <= len(candidates) for n in numbers):
+                sys.exit(f"Choose package numbers from 1 to {len(candidates)}.")
+            chosen = [candidates[n - 1][0] for n in numbers]
 
     for pkgid in chosen:
         if pkgid not in pkgs:
