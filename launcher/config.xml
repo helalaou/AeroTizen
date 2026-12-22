@@ -18,6 +18,8 @@
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="enable" encryption="disable" install-location="auto" hwkey-event="enable"/>
   <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true"/>
   <tizen:metadata key="http://samsung.com/tv/metadata/use.network" value="false"/>
+  <!-- Undocumented: without it, Tizen 10 stops HomeWatcher in the background and does not start it at boot. -->
+  <tizen:metadata key="http://samsung.com/tv/metadata/allow.bgservice" value="true"/>
   <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
   <access origin="*" subdomains="true"/>
   <tizen:privilege name="http://tizen.org/privilege/internet"/>
