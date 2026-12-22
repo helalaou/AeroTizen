@@ -431,6 +431,55 @@ test("an app launch waits for its recovered watch acknowledgement", async () => 
   assert.equal(launches, 1);
 });
 
+// Seen on a 2025 Frame (Tizen 10): after a cold boot the service answered about a second before it
+// had read the Home mode, and refused the watch until then.
+test("an app launch waits until the service has read the Home mode", async () => {
+  for (const starting of [false, true]) {
+    const h = harness({ version: "10.0", native: true });
+    let launches = 0;
+    h.A.homewatch.prepareAppLaunch(
+      "regular.app",
+      () => launches++,
+      () => assert.fail("must wait"),
+    );
+    if (starting) {
+      h.requests[0].fail();
+      h.requests[1].fail();
+      h.advance(6000);
+      h.loadWrt();
+      await Promise.resolve();
+    } else {
+      h.requests[0].reply({ watched: null, homeReady: false });
+    }
+    h.requests.at(-1).reply({ ...healthy, homeReady: false });
+    h.advance(200);
+    h.requests.at(-1).reply({ ...healthy, homeReady: true });
+    assert.equal(launches, 0);
+    assert.match(h.requests.at(-1).url, /\/watch\?id=regular.app$/);
+    h.requests.at(-1).reply({ watched: "regular.app", homeReady: true });
+    assert.equal(launches, 1);
+    assert.equal(h.scripts.length, starting ? 1 : 0, "a service that answers is not started again");
+  }
+});
+
+test("an app launch fails once when the service never reads the Home mode", () => {
+  const h = harness({
+    native: true,
+    onSend: (request) => request.reply({ ...healthy, watched: null, homeReady: false }),
+  });
+  let failures = 0;
+  h.A.homewatch.prepareAppLaunch(
+    "regular.app",
+    () => assert.fail("must not launch"),
+    () => failures++,
+  );
+  h.advance(29999);
+  assert.equal(failures, 0);
+  h.advance(1);
+  assert.equal(failures, 1);
+  assert.equal(h.timers.size, 0);
+});
+
 test("an old home recovery cannot rearm the watcher after a newer leave request", async () => {
   const h = harness({ version: "10.0" });
   h.A.homewatch.request("/home");

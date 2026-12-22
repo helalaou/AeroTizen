@@ -176,11 +176,11 @@ App names stay visible while an image is pending, missing or failed. Samsung art
 hides the placeholder without changing the card's geometry. The Fireplace retains
 its own motif through `--app-background`; installed apps do not set this property.
 
-`AppArtworkContent` keeps Samsung cache artwork full-size. Package-icon fallbacks
-use a smaller image with the app name below it in Home, All apps, Settings and
-source badges. `AppFallback` uses its explicit compact layout for that name.
-The presentation data identifies the package icon; views do not inspect file paths
-or maintain app lists. Icon spacing uses margins for Chromium 63 compatibility.
+`AppArtworkContent` shows Samsung cache artwork and square package icons of at
+least 304 × 304 pixels at full size. Other package icons use a smaller image with
+the app name below it in Home, All apps, Settings and source badges. `AppFallback`
+uses its explicit compact layout for that name. The presentation data identifies
+the package icon. Icon spacing uses margins for Chromium 63 compatibility.
 
 The shared `AppCard` favourite/source variants own Settings focus, selection dimming and
 disabled paint. All apps shows the shared check for Home members without dimming other

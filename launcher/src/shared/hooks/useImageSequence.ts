@@ -4,42 +4,49 @@ interface Attempt {
   settle(loaded: boolean): void;
   token: object;
 }
+
+interface ImageSequenceState {
+  index: number;
+  key: string;
+  size: { heightPx: number; widthPx: number } | null;
+}
+
 const IMAGE_TIMEOUT_MS = 2000;
 
 // The effect owns one pending attempt. Cleanup invalidates callbacks and clears
 // its deadline; the component renders the candidate and fallback from state.
 export const useImageSequence = (sources: readonly string[], active: boolean) => {
   const key = JSON.stringify(sources);
-  const [state, setState] = useState({ key, index: 0, loaded: false });
-  const current = state.key === key ? state : { key, index: 0, loaded: false };
+  const [state, setState] = useState<ImageSequenceState>({ key, index: 0, size: null });
+  const current = state.key === key ? state : { key, index: 0, size: null };
+  const loaded = current.size !== null;
   const source = sources[current.index];
-  const token = useMemo(
-    () => ({ key, index: current.index, loaded: current.loaded, active }),
-    [key, current.index, current.loaded, active],
-  );
+  const token = useMemo(() => ({ key, index: current.index, loaded, active }), [key, current.index, loaded, active]);
   const attempt = useRef<Attempt | null>(null);
   const image = useRef<HTMLImageElement | null>(null);
   useLayoutEffect(() => {
     if (!active) {
       // Retry failed sequences from the start next time; keep loaded images cached.
-      if (!current.loaded && current.index !== 0) {
-        setState({ key, index: 0, loaded: false });
+      if (!loaded && current.index !== 0) {
+        setState({ key, index: 0, size: null });
       }
       return;
     }
-    if (current.loaded || !source) {
+    if (loaded || !source) {
       return;
     }
     const hasLoadedImage = () =>
       image.current?.getAttribute("src") === source && image.current.complete && image.current.naturalWidth > 0;
     let live = true;
-    const settle = (loaded: boolean) => {
+    const settle = (succeeded: boolean) => {
       if (!live) {
         return;
       }
       live = false;
       window.clearTimeout(timer);
-      setState({ key, index: loaded ? current.index : current.index + 1, loaded });
+      const loadedImage = succeeded ? image.current : null;
+      const size = loadedImage ? { heightPx: loadedImage.naturalHeight, widthPx: loadedImage.naturalWidth } : null;
+      setState({ key, index: size ? current.index : current.index + 1, size });
     };
     const timer = window.setTimeout(() => settle(hasLoadedImage()), IMAGE_TIMEOUT_MS);
     attempt.current = { token, settle };
@@ -52,7 +59,7 @@ export const useImageSequence = (sources: readonly string[], active: boolean) =>
       window.clearTimeout(timer);
       attempt.current = null;
     };
-  }, [key, current.index, current.loaded, active, source, token]);
+  }, [key, current.index, loaded, active, source, token]);
   const settle = (loaded: boolean) => {
     if (attempt.current?.token === token) {
       attempt.current.settle(loaded);
@@ -60,8 +67,9 @@ export const useImageSequence = (sources: readonly string[], active: boolean) =>
   };
   return {
     ref: image,
-    src: active || current.loaded ? source : undefined,
-    loaded: current.loaded,
+    src: active || loaded ? source : undefined,
+    loaded,
+    size: current.size,
     onLoad: () => settle(true),
     onError: () => settle(false),
   };
