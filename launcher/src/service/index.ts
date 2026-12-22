@@ -232,6 +232,8 @@ let cancelGuardScan: (() => void) | null = null;
 let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
+let bootHeld = false; // the boot fallback waits for the watched app to leave the screen
+let homeReady = false; // the saved Home mode has been read; until then every watch is refused
 let bootFallback: ServiceTimer | undefined;
 let bootTimer: ServiceTimer | undefined;
 const state: WatcherState = {
@@ -306,6 +308,7 @@ function resetHiddenTiming() {
   state.watchAt = Date.now();
 }
 function resetTracking() {
+  bootHeld = false;
   state.watched = null;
   state.seen = false;
   resetWatchedTiming();
@@ -423,8 +426,11 @@ function guardDeadline(watched: string | null) {
 // Returns a function that cancels the scan: no more requests start, open ones are destroyed and
 // `cb` is not called. A scan that reaches its deadline is cancelled the same way, then reported
 // as incomplete.
-function snapshot(cb: (value: AppSnapshot) => void): () => void {
+function snapshot(cb: (value: AppSnapshot) => void, watchedId?: string): () => void {
   const ids = state.apps.slice();
+  if (watchedId && ids.indexOf(watchedId) < 0) {
+    ids.push(watchedId);
+  }
   const result: AppSnapshot = { running: {}, visible: null, complete: true };
   function report() {
     cb({
@@ -541,6 +547,7 @@ function launchNow(why: string) {
 }
 function commitLaunch(why: string) {
   state.lastLaunch = Date.now();
+  bootHeld = false;
   state.watched = null;
   state.seen = false;
   state.guard.lastBlocked = null;
@@ -562,7 +569,8 @@ function commitLaunch(why: string) {
 }
 // Open the launcher once at boot on non-Frame TVs. Frame TVs leave this to the guarded
 // watcher, so a Frame booting into Art Mode stays there. If the type never resolves, launch
-// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption.
+// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption. Neither may
+// cover an app the launcher has opened, so the fallback is held until that app leaves the screen.
 function bootLaunch() {
   if (bootDone || !watcherEnabled() || state.leaving) {
     return;
@@ -575,8 +583,12 @@ function bootLaunch() {
         return;
       }
       if (state.guard.capability === "unknown") {
-        launchNow("boot (TV type unknown)");
-      } else if (!isFrame()) {
+        if (state.watched) {
+          bootHeld = true;
+        } else {
+          launchNow("boot (TV type unknown)");
+        }
+      } else if (!isFrame() && !state.watched) {
         launchSelf("boot");
       }
     },
@@ -592,6 +604,9 @@ function permitted() {
     return true;
   }
   if (state.guard.capability !== "frame") {
+    if (bootHeld) {
+      return true;
+    }
     block("TV capability unknown");
     return false;
   }
@@ -750,7 +765,11 @@ function launchSelf(why: string) {
 
 function tick() {
   state.heartbeats += 1;
-  if (!watcherEnabled() || state.leaving || busy || pending || Date.now() < bootUntil || !permitted()) {
+  if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
+    return;
+  }
+  // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
+  if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
     return;
   }
   busy = true;
@@ -777,12 +796,22 @@ function tick() {
     }
   }
   abortScan = done;
-  function scan(cb: (value: AppSnapshot) => void) {
+  function scan(cb: (value: AppSnapshot) => void, watchedId?: string) {
     clearTimeout(watchdog);
-    cancelScan = snapshot(cb);
+    cancelScan = snapshot(cb, watchedId);
   }
   function valid() {
     return !finished && watcherEnabled() && !state.leaving && epoch === state.epoch && number === scanNumber;
+  }
+  function scanBeforeBootFallback(cb: (value: AppSnapshot) => void, watchedId?: string) {
+    scan(function (result) {
+      // An app can become visible during the scan. Confirm an empty result before opening.
+      if (valid() && result.complete && result.visible === null) {
+        scan(cb, watchedId);
+      } else {
+        cb(result);
+      }
+    }, watchedId);
   }
   appStatus(SELF, function (me) {
     if (!valid() || !me) {
@@ -796,6 +825,7 @@ function tick() {
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
       // app has had time to cover it. A real return to the launcher resets it through /home.
       if (now - state.watchAt >= WATCH_COVER_GRACE_MS) {
+        bootHeld = false;
         state.watched = null;
         state.seen = false;
         resetWatchedTiming();
@@ -839,7 +869,18 @@ function tick() {
           }
           const grace = isFrame() ? FRAME_HIDDEN_GRACE_MS : WATCHED_HIDDEN_GRACE_MS;
           if (Date.now() - state.watchedHiddenSince >= grace) {
-            launchSelf("home pressed in " + id);
+            const reason = "home pressed in " + id;
+            if (bootHeld && state.guard.capability === "unknown") {
+              // A TV shortcut can replace the watched app while the boot fallback waits.
+              scanBeforeBootFallback(function (result) {
+                if (valid() && (result.complete || result.visible) && !standAside(result, id, true)) {
+                  launchSelf(reason);
+                }
+                done();
+              }, id);
+              return;
+            }
+            launchSelf(reason);
           }
         } else if (watched.running) {
           state.watchedRan = true;
@@ -879,14 +920,16 @@ function tick() {
       return;
     }
     const scanAt = Date.now();
-    scan(function (result) {
+    const scanInventory = state.guard.capability === "unknown" ? scanBeforeBootFallback : scan;
+    scanInventory(function (result) {
       if (!valid()) {
         done();
         return;
       }
-      // A failed status reads as "not running" except on Frame TVs, where any gap blocks a
-      // relaunch. The TV's API can stall for seconds while Samsung Home loads.
-      if ((result.complete || !isFrame()) && !standAside(result)) {
+      // While the TV type is unknown, a partial scan can identify a visible app.
+      // Wait for a complete scan before using it to open AeroTizen.
+      const allowPartial = !isFrame() && (state.guard.capability !== "unknown" || result.visible !== null);
+      if ((result.complete || allowPartial) && !standAside(result)) {
         launchSelf("covered without an app");
       }
       // Scans that hit their deadline are logged by snapshot() as scan-timeout.
@@ -1169,7 +1212,7 @@ export const onStart = () => {
       state.leaving = false;
       resetTracking();
     }
-    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read() });
+    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read(), homeReady });
     res.writeHead(HTTP_STATUS.ok, {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/json",
@@ -1194,6 +1237,7 @@ export const onStart = () => {
       return;
     }
     homeMode = createHomeMode(storage, updateMode, failed);
+    homeReady = true;
     updateMode();
   });
 };

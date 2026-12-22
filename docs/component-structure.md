@@ -284,8 +284,8 @@ version reads, AppControl service startup, the on-demand `wrt:service` module an
 the original Samsung Home escape. Service requests retain their 1500 ms timeout;
 readiness and inventory probes retain 750 ms, a 200 ms retry delay and the 30-second
 startup deadline. Tizen 9 keeps AppControl first with the existing delayed fallback;
-Tizen 10 starts with `wrt:service`. HTTP protocol and app-ID checks establish readiness,
-and inventory is restored before a recovered handoff resumes. No view starts polling.
+Tizen 10 starts with `wrt:service`. HTTP protocol, app-ID and Home mode checks establish
+readiness, and inventory is restored before a recovered handoff resumes. No view starts polling.
 The background runtime builds from `launcher/src/service/` into ES5 CommonJS in
 `dist/launcher/service/`. Its `index.ts` retains the Tizen `onStart`, `onRequest`
 and `onExit` exports. `createArtMode` owns the lazy loopback WebSocket transport,
