@@ -415,8 +415,8 @@ it the row is omitted. The development preview supplies a sample reading through
 `TvInfoSettings` reads through `services.readDeviceInfo` only while Settings is open on
 its category, and cancels when the category changes, Settings closes or the pane unmounts.
 Network addresses render masked until the viewer selects Show addresses; this choice
-is view state, is not saved and resets when the expanded pane closes. Each reading replaces
-the previous one. The serial number is not available to apps and is not shown.
+is view state, is not saved and resets when the expanded pane closes. Opening
+the pane always starts a new reading and drops the earlier network rows first. The serial number is not available to apps and is not shown.
 
 ## Bluetooth ownership
 

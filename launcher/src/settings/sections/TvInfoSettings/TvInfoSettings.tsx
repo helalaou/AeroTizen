@@ -17,6 +17,15 @@ const PERCENT = 100;
 // Used share of a capacity, as a bar width.
 const usageWidth = (usage: number) => Math.min(PERCENT, Math.max(0, usage * PERCENT)) + "%";
 
+const withoutNetwork = (info: DeviceInfo): DeviceInfo => ({
+  ...info,
+  connection: undefined,
+  wifiName: undefined,
+  ipAddress: undefined,
+  ipv6Address: undefined,
+  macAddress: undefined,
+});
+
 export const TvInfoSettings = ({ active }: { active: boolean }) => {
   const { drawer, services } = useSettingsEnvironment();
   const { t } = useTranslation();
@@ -31,11 +40,15 @@ export const TvInfoSettings = ({ active }: { active: boolean }) => {
     if (!reading) {
       return undefined;
     }
-    // Each reading is complete so far. Earlier visits are not merged in, so old addresses cannot linger.
-    return services.readDeviceInfo(setInfo);
-  }, [reading, services]);
+    // The pane stays mounted, so opening it reads again. The TV facts stay while that loads, but the
+    // connection may have changed since, so the earlier network rows are dropped first.
+    setInfo((previous) => previous && withoutNetwork(previous));
+    return services.readDeviceInfo((next) =>
+      setInfo((previous) => (previous ? { ...withoutNetwork(previous), ...next } : next)),
+    );
+  }, [reading, expanded, services]);
   useEffect(() => {
-    // The pane stays mounted, so hide the addresses again whenever a visit ends.
+    // Hide the addresses again whenever a visit ends.
     if (!visible) {
       setShowAddresses(false);
     }

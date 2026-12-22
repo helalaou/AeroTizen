@@ -133,6 +133,7 @@ test("addresses are hidden again on every visit", async () => {
     fireEvent.click(screen.getByRole("button", { name: "Show addresses" }));
     expect(row("IP address")?.textContent).toBe(IP_ADDRESS);
     visit();
+    await reply(READING);
     expect(row("IP address")?.textContent).not.toBe(IP_ADDRESS);
     expect(screen.getByRole("button", { name: "Show addresses" })).not.toBeNull();
   }
@@ -149,6 +150,25 @@ test("a new offline reading drops the addresses from the previous visit", async 
   expect(row("Connection")?.textContent).toBe("Offline");
   expect(screen.queryByText("IP address")).toBeNull();
   expect(screen.queryByText("MAC address")).toBeNull();
+});
+
+test("reopening from the category list reads again and drops the earlier network rows first", async () => {
+  const { drawer, reads, reply } = setup();
+  renderWithEnglish(<TvInfoSettings active />);
+  await reply(READING);
+  void act(() => drawer.set({ category: "tv", expanded: false }));
+  const before = reads.length;
+  void act(() => drawer.set({ category: "tv", expanded: true }));
+  expect(reads).toHaveLength(before + 1);
+  expect(reads[before - 1].cancel).toHaveBeenCalledTimes(1);
+  expect(row("Model")?.textContent).toBe(READING.model);
+  expect(screen.queryByText("Connection")).toBeNull();
+  expect(screen.queryByText("IP address")).toBeNull();
+
+  await reply({ model: READING.model, connection: "none" });
+  expect(row("Connection")?.textContent).toBe("Offline");
+  expect(screen.queryByText("IP address")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
 });
 
 test("unmounting cancels the pending read", () => {
