@@ -670,6 +670,90 @@ test("Home from an app returns once through the boot fallback while the TV type 
   }
 });
 
+test("the held boot fallback follows a visible app that replaces the watched app", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "the fallback must leave AppB on screen");
+  assert.equal(h.state().watched, "AppB");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "Home from AppB should open the launcher");
+});
+
+test("the held boot fallback waits for app status and ignores apps started in the background", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "an incomplete inventory must leave the fallback waiting");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "an app running in the background should not block Home");
+});
+
+test("the held boot fallback checks for apps that become visible during an inventory scan", () => {
+  for (const visibleId of ["AppA", "AppB"]) {
+    const h = openedBeforeDetection();
+    h.control("/apps?ids=AppB,SlowApp"); // The watched app need not be in the inventory.
+    h.statuses.set("AppB", { running: false, visible: false });
+    h.statuses.set("SlowApp", { running: false, visible: false });
+    h.advance(20000);
+    assert.equal(h.state().seen, true);
+
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.hold("SlowApp");
+    h.advance(2000);
+    const pending = h.pendingRequest("SlowApp");
+    assert.ok(pending, "the first scan is still waiting for SlowApp");
+
+    h.statuses.set(visibleId, { running: true, visible: true });
+    h.release("SlowApp");
+    h.respond(pending);
+    h.advance(0);
+    assert.equal(h.launches.length, 0, "an app is now visible");
+    assert.equal(h.state().watched, visibleId);
+  }
+});
+
+test("the held boot fallback waits for a complete inventory after an unseen app closes", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB,UnavailableApp");
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.statuses.set("UnavailableApp", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, false);
+
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.state().watched, null);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(300);
+  assert.equal(h.state().watched, "AppB", "a partial scan can still find a visible app");
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.statuses.set("UnavailableApp", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+});
+
 test("Home pressed during the boot delay still returns", () => {
   for (const capability of ["http-error", false]) {
     const h = openedBeforeDetection(capability);

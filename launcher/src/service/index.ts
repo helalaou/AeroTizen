@@ -426,8 +426,11 @@ function guardDeadline(watched: string | null) {
 // Returns a function that cancels the scan: no more requests start, open ones are destroyed and
 // `cb` is not called. A scan that reaches its deadline is cancelled the same way, then reported
 // as incomplete.
-function snapshot(cb: (value: AppSnapshot) => void): () => void {
+function snapshot(cb: (value: AppSnapshot) => void, watchedId?: string): () => void {
   const ids = state.apps.slice();
+  if (watchedId && ids.indexOf(watchedId) < 0) {
+    ids.push(watchedId);
+  }
   const result: AppSnapshot = { running: {}, visible: null, complete: true };
   function report() {
     cb({
@@ -793,12 +796,22 @@ function tick() {
     }
   }
   abortScan = done;
-  function scan(cb: (value: AppSnapshot) => void) {
+  function scan(cb: (value: AppSnapshot) => void, watchedId?: string) {
     clearTimeout(watchdog);
-    cancelScan = snapshot(cb);
+    cancelScan = snapshot(cb, watchedId);
   }
   function valid() {
     return !finished && watcherEnabled() && !state.leaving && epoch === state.epoch && number === scanNumber;
+  }
+  function scanBeforeBootFallback(cb: (value: AppSnapshot) => void, watchedId?: string) {
+    scan(function (result) {
+      // An app can become visible during the scan. Confirm an empty result before opening.
+      if (valid() && result.complete && result.visible === null) {
+        scan(cb, watchedId);
+      } else {
+        cb(result);
+      }
+    }, watchedId);
   }
   appStatus(SELF, function (me) {
     if (!valid() || !me) {
@@ -856,7 +869,18 @@ function tick() {
           }
           const grace = isFrame() ? FRAME_HIDDEN_GRACE_MS : WATCHED_HIDDEN_GRACE_MS;
           if (Date.now() - state.watchedHiddenSince >= grace) {
-            launchSelf("home pressed in " + id);
+            const reason = "home pressed in " + id;
+            if (bootHeld && state.guard.capability === "unknown") {
+              // A TV shortcut can replace the watched app while the boot fallback waits.
+              scanBeforeBootFallback(function (result) {
+                if (valid() && (result.complete || result.visible) && !standAside(result, id, true)) {
+                  launchSelf(reason);
+                }
+                done();
+              }, id);
+              return;
+            }
+            launchSelf(reason);
           }
         } else if (watched.running) {
           state.watchedRan = true;
@@ -896,14 +920,16 @@ function tick() {
       return;
     }
     const scanAt = Date.now();
-    scan(function (result) {
+    const scanInventory = state.guard.capability === "unknown" ? scanBeforeBootFallback : scan;
+    scanInventory(function (result) {
       if (!valid()) {
         done();
         return;
       }
-      // A failed status reads as "not running" except on Frame TVs, where any gap blocks a
-      // relaunch. The TV's API can stall for seconds while Samsung Home loads.
-      if ((result.complete || !isFrame()) && !standAside(result)) {
+      // While the TV type is unknown, a partial scan can identify a visible app.
+      // Wait for a complete scan before using it to open AeroTizen.
+      const allowPartial = !isFrame() && (state.guard.capability !== "unknown" || result.visible !== null);
+      if ((result.complete || allowPartial) && !standAside(result)) {
         launchSelf("covered without an app");
       }
       // Scans that hit their deadline are logged by snapshot() as scan-timeout.
