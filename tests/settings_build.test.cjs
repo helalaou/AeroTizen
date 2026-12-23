@@ -109,7 +109,7 @@ test("packaged styles are flat and meet the Chromium 63 CSS rules", async () => 
 test("compilation preserves runtime scripts, CSS, service and app identity", () => {
   assert.deepEqual(
     readdirSync(path.join(output, "js")).sort(),
-    ["build-info.js", "launcher-ui.js", "launcher-ui.css", "launcher-diagnostics.js"].sort(),
+    ["build-info.js", "launcher-ui.js", "launcher-ui.css", "launcher-diagnostics.js", "launcher-handover.js"].sort(),
   );
   for (const file of readdirSync(path.join(root, "launcher/css"))) {
     assert.equal(read(output, `css/${file}`), read(path.join(root, "launcher"), `css/${file}`));

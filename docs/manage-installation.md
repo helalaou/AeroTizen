@@ -24,6 +24,16 @@ launcher without a version comparison, run `./aerotizen --tv TV_IP install launc
 This can replace a newer development build. To choose a release, add `--version X.Y.Z`
 and replace `X.Y.Z` with its version.
 
+### Update without a computer
+
+On Tizen 6.5 and newer, **Settings → About** has an **Update now** button when there is an
+update. If the new version doesn't start, the TV goes back to the version installed from
+your computer. Some updates still need the computer, and the TV then shows the command.
+
+This updates what you see on the TV, but not the Watcher, which brings you back to
+AeroTizen when you press Home. Updating from the computer updates both, and replaces an
+update installed on the TV.
+
 ## Update the CLI on your computer
 
 ```sh

@@ -30,10 +30,12 @@ const SERVICE_ENTRIES = {
   index: "service/index.ts",
 } as const;
 const EARLY_DIAGNOSTICS_ENTRY = "diagnostics/early.ts";
+const HANDOVER_ENTRY = "handover/index.ts";
 const BUILD_INFO_ENTRY = "buildInfo.ts";
 const DEVELOPMENT_SCRIPTS: Readonly<Record<string, { entry: string; globalName?: string }>> = {
   "/js/build-info.js": { entry: BUILD_INFO_ENTRY, globalName: "AeroBuildInfo" },
   "/js/launcher-diagnostics.js": { entry: EARLY_DIAGNOSTICS_ENTRY },
+  "/js/launcher-handover.js": { entry: HANDOVER_ENTRY },
 };
 
 const compileRuntimeScript = async ({
@@ -106,6 +108,10 @@ const widgetAssets = ({ output, demo }: { output: string; demo: boolean }): Plug
       path.join(output, "js/launcher-diagnostics.js"),
       await compileRuntimeScript({ entry: EARLY_DIAGNOSTICS_ENTRY }),
     );
+    await writeFile(
+      path.join(output, "js/launcher-handover.js"),
+      await compileRuntimeScript({ entry: HANDOVER_ENTRY }),
+    );
     await mkdir(path.join(output, "service"), { recursive: true });
     for (const [filename, entry] of Object.entries(SERVICE_ENTRIES)) {
       await writeFile(
@@ -129,6 +135,7 @@ const developmentEntry: Plugin = {
     const onChange = (file: string) => {
       if (
         file.startsWith(path.join(source, "src/diagnostics")) ||
+        file.startsWith(path.join(source, "src/handover")) ||
         file === path.join(source, "src/contracts/diagnostics.ts") ||
         file === path.join(source, "src", BUILD_INFO_ENTRY)
       ) {

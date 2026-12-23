@@ -381,6 +381,14 @@ location, cancelling, leaving the pane or closing Settings clears the editor and
 pending delivery. Back first leaves the on-screen keyboard, then closes the editor.
 The search uses the existing service and adds no polling timer.
 
+## Update ownership
+
+`handover/` runs before the rest of the page. It opens a launcher version stored on the
+TV, and goes back to the installed one if the stored version doesn't show Home.
+`services/launcherInstall/` checks and unpacks a release. The Tizen adapters in
+`platform/tizen/createLauncherInstallPlatform.ts` and `createUpdateStorage.ts` download
+and store it. `createLauncherUpdates` starts an install and publishes its progress.
+
 ## Network ownership
 
 `services/createNetworkService.ts` owns live network state. Views read its snapshots

@@ -29,6 +29,7 @@ import { createContinueWatchingPlatform } from "./platform/tizen/createContinueW
 import { createDeviceInfoPlatform } from "./platform/tizen/createDeviceInfoPlatform";
 import { createHomeWatcherPlatform } from "./platform/tizen/createHomeWatcherPlatform";
 import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
+import { createLauncherInstallPlatform } from "./platform/tizen/createLauncherInstallPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
 import { createNetworkPlatform } from "./platform/tizen/createNetworkPlatform";
 import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSamsungContinueWatchingProvider";
@@ -46,6 +47,7 @@ import { createLauncherUpdates } from "./services/createLauncherUpdates";
 import { createNetworkService } from "./services/createNetworkService";
 import { createSettingsService } from "./services/createSettingsService";
 import { createWeatherService } from "./services/createWeatherService";
+import { createLauncherInstaller } from "./services/launcherInstall/createLauncherInstaller";
 import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
 
@@ -254,6 +256,16 @@ const dispose = () => {
   backgrounds.dispose();
 };
 
+const launcherVersion = version.trim();
+const createInstaller = () => {
+  try {
+    const platform = createLauncherInstallPlatform(window);
+    return platform && createLauncherInstaller(platform, launcherVersion);
+  } catch {
+    // Home must open even if the TV can't read its update storage. Settings then shows the computer command.
+    return null;
+  }
+};
 let disposeApp: (() => void) | undefined;
 let unbindKeys: (() => void) | undefined;
 try {
@@ -265,7 +277,7 @@ try {
       home: (...args) => mountHome(...args, backgrounds.setCinemaBackdropVisible),
       settings: mountSettings,
     },
-    createLauncherUpdates(version.trim()),
+    createLauncherUpdates(launcherVersion, createInstaller()),
     settings,
   );
   disposeApp = app.dispose;
@@ -277,6 +289,7 @@ try {
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);
+  window.AeroHandover?.confirmStart();
   if (import.meta.hot && hotData) {
     if (hotData.backgrounds) {
       runtime.applyBackground();

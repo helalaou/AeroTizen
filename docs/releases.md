@@ -146,8 +146,8 @@ see [Working on the launcher](../CONTRIBUTING.md#working-on-the-launcher).
 Launcher releases contain:
 
 - `aerotizen-launcher-X.Y.Z.wgt`: deterministic, unsigned runtime files, including the watcher.
-- `launcher-release.json`: schema version, launcher version, minimum CLI version, app and
-  package IDs, package filename, and SHA-256 digest.
+- `launcher-release.json`: schema version, launcher version, minimum CLI version, minimum
+  installed launcher version, app and package IDs, package filename, and SHA-256 digest.
 - `SHA256SUMS`: checksums for the widget and manifest.
 
 The CLI reads all release-list pages and chooses the highest stable `launcher-vX.Y.Z`
@@ -199,7 +199,27 @@ Open **About** to clear the dots. The update details stay visible. The dots
 return once a newer launcher is installed and a further update is available.
 **What’s new** shows a short list from the release notes. AeroTizen saves the list
 with the update check so you can read it offline.
-Install updates from your computer with `aerotizen update launcher`.
+Install updates from your computer with `aerotizen update launcher`, or with
+**Update now** on TVs that support it.
+
+### Updates installed on the TV
+
+An app can't replace its own installed files. **Update now** downloads the release,
+checks it against the SHA-256 digest in `launcher-release.json`, and unpacks it into
+the app's private storage. From then on the installed page opens the stored copy at
+startup. Installing any version from a computer removes the stored copy.
+
+If the stored copy loads without showing Home, or two starts end before it shows Home,
+the installed launcher runs again.
+
+The permissions in `config.xml` and the Watcher stay at the version installed from the
+computer. When a change to `config.xml` or the Watcher has to reach every TV, set
+`min_installed_version` in `launcher/release.json` one patch above the latest release.
+TVs with an older installed version then ask for the computer.
+
+The digest comes from the same release as the package. It catches damaged downloads,
+but not a release that someone else has changed. The stored copy isn't covered by the
+signature of the installed app either.
 
 ### CLI updates
 

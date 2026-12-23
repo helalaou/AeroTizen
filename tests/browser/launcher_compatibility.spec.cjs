@@ -56,3 +56,45 @@ test("the packaged launcher starts, moves focus and checks for updates without s
   await expect(about.getByText("You have the latest version.")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("a launcher stored on the TV counts as started once it shows Home", async ({ page }) => {
+  await page.route("https://**/*", (route) => route.fulfill({ json: [] }));
+  await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "aerotizen.storedLauncher",
+      JSON.stringify({
+        version: "3.9.0",
+        page: location.href,
+        pageFile: "wgt-private/launcher/3.9.0/index.html",
+        installedAt: 1,
+        installedVersion: "3.8.0",
+        installedPage: location.origin + "/installed.html",
+        failed: false,
+        unconfirmedStarts: 1,
+      }),
+    );
+  });
+
+  await page.goto("/");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("aerotizen.storedLauncher")));
+  expect(stored).toMatchObject({ failed: false, unconfirmedStarts: 0 });
+  await expect(page.locator("#grid")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/");
+});
+
+test("Home opens on a TV that can't read its update storage", async ({ page }) => {
+  await page.route("https://**/*", (route) => route.fulfill({ json: [] }));
+  await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  await page.addInitScript(() => {
+    window.tizen = {
+      get filesystem() {
+        throw new Error("NotSupportedError");
+      },
+    };
+  });
+
+  await page.goto("/");
+  await page.locator("#gear").click();
+  await expect(page.locator('[data-key="section:about"]')).toBeVisible();
+});
