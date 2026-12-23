@@ -12,7 +12,13 @@ programmes; it cannot control a TV.
 
 ![AeroTizen Home with favourite apps, Continue Watching and inputs](docs/screenshots/home.png)
 
-_Browser preview with sample apps and programmes._
+| Cinema layout | Frost theme, Borealis wallpaper |
+| --- | --- |
+| ![Cinema layout with a sunset filling the screen behind Continue Watching](docs/screenshots/cinema.jpg) | ![Home in the Frost theme over green northern lights](docs/screenshots/frost-borealis.jpg) |
+| **Halo theme, Twilight Peaks wallpaper** | **Amethyst theme in Arabic** |
+| ![Home in the Halo theme over purple mountains](docs/screenshots/halo-peaks.jpg) | ![Home in Arabic with the layout running right to left](docs/screenshots/arabic.jpg) |
+
+_Browser previews with sample apps and programmes._
 
 ## Quick Start
 
