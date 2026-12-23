@@ -92,6 +92,11 @@
   font-size: 24px;
   font-weight: var(--continue-title-weight, 500);
   line-height: 1.2;
+
+  /* Titles read in their own direction but still line up with the page. */
+  [dir="rtl"] & {
+    text-align: right;
+  }
 }
 
 .image {
@@ -132,6 +137,10 @@
 
   &[data-single-line="true"] {
     display: block;
+  }
+
+  [dir="rtl"] & {
+    text-align: right;
   }
 }
 

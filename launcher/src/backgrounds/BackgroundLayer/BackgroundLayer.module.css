@@ -11,4 +11,10 @@
   &[data-cinema-covered="true"] {
     --wallpaper-animation-play-state: paused;
   }
+
+  /* The page itself cannot be flipped, so a mirrored wallpaper paints its base here too. */
+  [dir="rtl"] &[data-mirror-rtl="true"] {
+    background: var(--wallpaper-base);
+    transform: scaleX(-1);
+  }
 }

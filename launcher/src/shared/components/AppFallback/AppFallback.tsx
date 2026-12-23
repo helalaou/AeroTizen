@@ -18,6 +18,8 @@ export const AppFallback = ({
     data-app-fallback
     hidden={hidden}
   >
-    <div class={styles.label}>{title}</div>
+    <div class={styles.label} dir="auto">
+      {title}
+    </div>
   </div>
 );
