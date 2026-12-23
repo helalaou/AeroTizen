@@ -1,5 +1,5 @@
 import { flushSync } from "preact/compat";
-import { useLayoutEffect, useMemo } from "preact/hooks";
+import { useCallback, useLayoutEffect, useMemo } from "preact/hooks";
 
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useInputScope } from "../../../shared/input/useInputScope";
@@ -17,9 +17,24 @@ export const useSliderInput = ({ accelerate = false, active = true, focusKey, on
   const navigation = useSettingsNavigationOwner();
   const focused = useStoreSelector(navigation, (key) => key === focusKey);
   const acceleration = useMemo(() => createKeyAcceleration(), []);
+  // Settings renders and measures every control again when a scope reports a change, so report only
+  // when this slider gains or loses focus.
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      let wasFocused = navigation.getSnapshot() === focusKey;
+      return navigation.subscribe(() => {
+        const isFocused = navigation.getSnapshot() === focusKey;
+        if (isFocused !== wasFocused) {
+          wasFocused = isFocused;
+          listener();
+        }
+      });
+    },
+    [navigation, focusKey],
+  );
   useInputScope({
     isActive: () => active && navigation.getSnapshot() === focusKey,
-    subscribe: navigation.subscribe,
+    subscribe,
     onCancel: acceleration.reset,
     handle({ action, phase }) {
       if (phase === "up" || (action !== "left" && action !== "right")) {
