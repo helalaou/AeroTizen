@@ -6,6 +6,7 @@ import { snapshotList } from "../shared/state/snapshotList";
 
 interface AppsDependencies {
   catalog: {
+    isSideloaded?(id: string): boolean;
     preloadedStoreId(id: string): string | null;
     storeId?(id: string): string | null;
     storeIdByName?(name: string): string | null;
@@ -93,7 +94,10 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
     return storeId && storeId !== id ? [id, storeId] : [id];
   };
   const isRealApp = (app: AppRecord) =>
-    app.show !== false && (config.STORE_PACKAGE.test(app.packageId || "") || !!catalog.preloadedStoreId(app.id));
+    app.show !== false &&
+    (config.STORE_PACKAGE.test(app.packageId || "") ||
+      !!catalog.preloadedStoreId(app.id) ||
+      !!catalog.isSideloaded?.(app.id));
   const service: AppsService = {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,

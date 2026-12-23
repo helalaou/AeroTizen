@@ -22,6 +22,7 @@ type ArtworkIdentity = Pick<InstalledApp, "id"> & Partial<Pick<InstalledApp, "na
 export interface AppCatalog {
   readonly apps: readonly AppCatalogEntry[];
   artworkStoreId(app: ArtworkIdentity): string | null;
+  isSideloaded(id: string): boolean;
   preloadedStoreId(id: string): string | null;
   storeId(id: string): string | null;
   storeIdByName(name: string): string | null;
@@ -32,6 +33,7 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
   const byName = new Map<string, string | null>();
   const byEntryName = new Map<string, string>();
   const preloaded = new Map<string, string>();
+  const sideloaded = new Set<string>();
   for (const entry of entries) {
     for (const variant of entry.variants) {
       const storeId = variant.storeId || null;
@@ -40,6 +42,9 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
       }
       if (variant.storeId) {
         byId.set(variant.storeId, storeId);
+      }
+      if (variant.sideloaded) {
+        sideloaded.add(variant.appId);
       }
       if (variant.preloaded && variant.storeId) {
         preloaded.set(variant.appId, variant.storeId);
@@ -63,6 +68,7 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
       }
       return byName.get(artworkAlias(app.name || "")) || null;
     },
+    isSideloaded: (id: string) => sideloaded.has(id),
     preloadedStoreId: (id: string) => preloaded.get(id) || null,
     storeId: (id: string) => byId.get(id) || null,
     storeIdByName: (name: string) => byEntryName.get(artworkAlias(name)) || null,
