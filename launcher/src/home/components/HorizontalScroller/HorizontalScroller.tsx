@@ -33,8 +33,7 @@ export const HorizontalScroller = ({
 }) => {
   const ownTrack = useRef<HTMLDivElement>(null);
   const track = trackRef || ownTrack;
-  const { language } = useTranslation();
-  const rtl = language === "ar";
+  const { rtl } = useTranslation();
   useLayoutEffect(() => {
     const node = track.current;
     if (!enabled || !visible || !node?.clientWidth) {

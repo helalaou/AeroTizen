@@ -12,6 +12,7 @@ export type Translate = (key: MessageKey, values?: Readonly<Record<string, strin
 
 interface TranslationSnapshot {
   readonly language: string;
+  readonly rtl: boolean;
   readonly t: Translate;
 }
 
@@ -35,7 +36,8 @@ export const createTranslations = (initialLanguage: string) => {
   });
   const snapshot = (language: string): TranslationSnapshot => {
     const translate = engine.getFixedT(language);
-    return { language, t: (key, values) => translate(key, { replace: values }) };
+    const rtl = catalogues[language]?.direction === "rtl";
+    return { language, rtl, t: (key, values) => translate(key, { replace: values }) };
   };
   const store = createStore(snapshot(initialLanguage));
   return {
