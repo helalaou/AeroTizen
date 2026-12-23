@@ -71,6 +71,10 @@
   font-size: 58px;
   font-weight: var(--home-section-heading-weight, 500);
   line-height: 1.04;
+
+  [dir="rtl"] & {
+    text-align: right;
+  }
 }
 
 .meta {
