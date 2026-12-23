@@ -128,6 +128,32 @@ test("vertical navigation follows aligned controls in rows with different length
   }
 });
 
+test("a pane measured while scrolled keeps its rows below the controls outside it", () => {
+  const scope = { contains: () => true };
+  const header = { scrollTop: 0, parentElement: scope };
+  const pane = { scrollTop: 300, parentElement: scope };
+  // Positions on the screen: the first row has scrolled away and the second is level with Close.
+  const onScreen = (parentElement, top, left) => ({
+    ...element(top, left),
+    parentElement,
+    getBoundingClientRect: () => ({ top, left }),
+  });
+  const nav = createNavigation(() => {});
+  nav.setScope(scope);
+  nav.register("close", onScreen(header, 40, 900));
+  nav.register("first", onScreen(pane, -60, 0));
+  nav.register("second", onScreen(pane, 40, 0));
+  nav.register("third", onScreen(pane, 140, 0));
+  nav.select("third");
+  nav.move("up");
+  nav.move("right");
+  assert.equal(nav.getSnapshot(), "second");
+  nav.move("up");
+  assert.equal(nav.getSnapshot(), "first");
+  nav.move("up");
+  assert.equal(nav.getSnapshot(), "close");
+});
+
 test("category entry uses the first visible registered control inside its pane", () => {
   const close = element(0, 0),
     hidden = element(50, 0),
