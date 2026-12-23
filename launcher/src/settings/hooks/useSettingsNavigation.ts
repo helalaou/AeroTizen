@@ -10,7 +10,7 @@ import type { SettingsInventorySnapshot } from "../types";
 
 import { useSettingsEnvironment } from "./useSettingsEnvironment";
 
-interface Layout extends SettingsInventorySnapshot {
+export interface SettingsLayout extends SettingsInventorySnapshot {
   animated: boolean;
   continueEnabled: boolean;
   dateEnabled: boolean;
@@ -40,7 +40,7 @@ export const useSettingsNavigation = (
     dateEnabled,
     hdmiExceptionsEnabled,
     homeLayout,
-  }: Layout,
+  }: SettingsLayout,
 ) => {
   const { language } = useTranslation();
   const { navigation, bridge, services, settings, root, drawer, categoryMenu, categoryContent, categoryScroll, panes } =

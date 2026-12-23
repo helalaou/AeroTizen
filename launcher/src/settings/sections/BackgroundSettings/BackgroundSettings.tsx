@@ -4,7 +4,7 @@ import { useLayoutEffect, useState } from "preact/hooks";
 import { normalizeColour } from "../../../backgrounds/colours";
 import { gradientBackground } from "../../../backgrounds/gradients";
 import type { BackgroundOption, LauncherConfig } from "../../../contracts/launcher";
-import { useStore } from "../../../shared/hooks/useStore";
+import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { ChoiceGroup } from "../../components/ChoiceGroup";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
@@ -46,12 +46,12 @@ export const BackgroundSettings = ({ settings, actions, config, backgrounds: lis
   const unavailable = webGL === false && selected?.requiresWebGL === true;
   const animated = Boolean(selected?.anim) && !unavailable;
   const { view, drawer, navigation, services } = useSettingsEnvironment();
-  const { category, expanded } = useStore(drawer);
+  const shown = useStoreSelector(drawer, ({ category, expanded }) => category === "wallpaper" && expanded);
   useLayoutEffect(() => {
-    if (category === "wallpaper" && expanded) {
+    if (shown) {
       services.backgroundWebGL.check();
     }
-  }, [category, expanded, services.backgroundWebGL]);
+  }, [shown, services.backgroundWebGL]);
   useLayoutEffect(() => {
     navigation.invalidate();
   }, [navigation, webGL]);
@@ -127,7 +127,7 @@ export const BackgroundSettings = ({ settings, actions, config, backgrounds: lis
                 ariaLabel={t("wallpaper.speedLabel")}
                 inline
                 unit="×"
-                active={open && !colourPicker && category === "wallpaper" && expanded && show("animated")}
+                active={open && !colourPicker && shown && show("animated")}
                 value={settings.speed}
                 min={config.SPEED.MIN}
                 max={config.SPEED.MAX}

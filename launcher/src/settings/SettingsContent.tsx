@@ -4,7 +4,6 @@ import { useStore } from "../shared/hooks/useStore";
 import { isDateVisible } from "../shared/time/clockVisibility";
 
 import { useSettingsEnvironment } from "./hooks/useSettingsEnvironment";
-import { useSettingsNavigation } from "./hooks/useSettingsNavigation";
 import { SettingsDrawer } from "./layout/SettingsDrawer/SettingsDrawer";
 import { AboutSettings } from "./sections/AboutSettings/AboutSettings";
 import { AppearanceSettings } from "./sections/AppearanceSettings";
@@ -32,20 +31,6 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
       (!background.requiresWebGL || webGL !== false),
   );
   const locationLabel = settings.weatherLocation?.label || settings.weatherLocation?.name;
-  useSettingsNavigation(active, {
-    apps,
-    inputs,
-    continueSources,
-    continueMessage,
-    continueEnabled: settings.continueWatching,
-    animated,
-    locationLabel,
-    weatherEnabled: settings.showWeather,
-    timeEnabled: settings.showTime,
-    dateEnabled: isDateVisible(settings),
-    hdmiExceptionsEnabled: settings.hideDisconnectedHdmi,
-    homeLayout: settings.homeLayout,
-  });
   const homeApps = useMemo(
     () => (
       <HomeAppsSettings
@@ -63,6 +48,21 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
     <>
       <div hidden={Boolean(colourPicker)}>
         <SettingsDrawer
+          open={active}
+          layout={{
+            apps,
+            inputs,
+            continueSources,
+            continueMessage,
+            continueEnabled: settings.continueWatching,
+            animated,
+            locationLabel,
+            weatherEnabled: settings.showWeather,
+            timeEnabled: settings.showTime,
+            dateEnabled: isDateVisible(settings),
+            hdmiExceptionsEnabled: settings.hideDisconnectedHdmi,
+            homeLayout: settings.homeLayout,
+          }}
           panes={{
             appearance: <AppearanceSettings settings={settings} actions={actions} />,
             apps: (

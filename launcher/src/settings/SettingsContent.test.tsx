@@ -5,6 +5,7 @@ import { bindLauncherKeys } from "../app/bindLauncherKeys";
 import type { LauncherUpdateNotice } from "../contracts/updates";
 import { launcherConfig } from "../launcherConfig";
 import type { LauncherPlatform, LauncherRuntime } from "../platform/tizen/launcherRuntime";
+import { createClockService } from "../services/createClockService";
 import { createSettingsService } from "../services/createSettingsService";
 import { createTranslations } from "../shared/i18n/createTranslations";
 import { createStore } from "../shared/state/createStore";
@@ -21,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// The test DOM has no layout: give each settings field its own row of controls.
+// The test DOM has no layout: give each section and each settings field its own row of controls.
 const layOutFields = () => {
   vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) {
     return this.closest("[hidden]") ? null : document.body;
@@ -29,7 +30,9 @@ const layOutFields = () => {
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(CONTROL_SIZE);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const field = this.closest("[data-settings-field]");
-    const row = field ? [...document.querySelectorAll("[data-settings-field]")].indexOf(field) + 1 : 0;
+    const row = field
+      ? [...document.querySelectorAll("[data-settings-field]")].indexOf(field) + 1
+      : Math.max([...document.querySelectorAll("[data-key^='section:']")].indexOf(this), 0);
     const column = field ? [...field.querySelectorAll("[data-key]")].indexOf(this) : 0;
     return new DOMRect(column * CONTROL_SIZE, row * CONTROL_SIZE, CONTROL_SIZE, CONTROL_SIZE);
   });
@@ -43,10 +46,20 @@ const openSettings = () => {
     storage: { getItem: () => null, setItem: () => undefined },
     storageKey: launcherConfig.STORAGE_KEY,
   });
+  const clock = createClockService({
+    now: Date.now,
+    platform: {
+      dateTimeFormat: (locales, options) => new Intl.DateTimeFormat(locales, options),
+      getDatePattern: () => "dd/mm/yyyy",
+      getLocales: () => ["en"],
+      getTimePattern: () => "HH:mm",
+    },
+    timers: window,
+  });
   const runtime = {
     apps: createStore({ all: [] }),
     bluetooth: createStore({ adapter: "unavailable", found: [], paired: [] }),
-    clock: { DATE_FORMATS: [], formatTime: () => "" },
+    clock,
     config: launcherConfig,
     inputs: { ...createStore({ sources: [] }), canLearnIpControlInput: () => false },
     weather: createTestStatus().weather,
@@ -92,8 +105,21 @@ const openSettings = () => {
       passed.push(setting);
     }
   };
-  return { press, settings, walkDown };
+  return { clock, press, settings, walkDown };
 };
+
+test("moving through the sections draws no page again", () => {
+  const { clock, press } = openSettings();
+  // The clock page asks for its examples each time it is drawn.
+  const drawClockPage = vi.spyOn(clock, "formatTime");
+  const sections = ["section:apps", "section:wallpaper", "section:status", "section:weather"];
+  const passed = sections.map(() => {
+    press(KEY.DOWN);
+    return document.querySelector<HTMLElement>("[data-focused]")?.dataset.key;
+  });
+  expect(passed).toEqual(sections);
+  expect(drawClockPage).not.toHaveBeenCalled();
+});
 
 test("Down follows the rows that the chosen launcher layout shows", () => {
   const { press, settings, walkDown } = openSettings();

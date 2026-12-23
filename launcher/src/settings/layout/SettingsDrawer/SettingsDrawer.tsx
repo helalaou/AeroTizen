@@ -10,6 +10,8 @@ import { SettingsControl } from "../../components/SettingsControl/SettingsContro
 import { SettingsHeading } from "../../components/SettingsHeading/SettingsHeading";
 import { SettingsPanel } from "../../components/SettingsPanel/SettingsPanel";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
+import type { SettingsLayout } from "../../hooks/useSettingsNavigation";
+import { useSettingsNavigation } from "../../hooks/useSettingsNavigation";
 import type { Category } from "../categories";
 import { categories, categoryTitle } from "../categories";
 import { SettingsCategory } from "../SettingsCategory/SettingsCategory";
@@ -28,8 +30,15 @@ const paneKicker = (category: Category, t: Translate) => {
   return t("settings.drawer.customisation");
 };
 
+interface SettingsDrawerProps {
+  layout: SettingsLayout;
+  open: boolean;
+  panes: Record<Category, ComponentChildren>;
+}
+
 // Categories and remote behaviour are shared by both appearance themes.
-export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChildren> }) => {
+// Moving through the sidebar renders only this frame: the panes that it receives stay the same.
+export const SettingsDrawer = ({ open, layout, panes }: SettingsDrawerProps) => {
   const {
     drawer,
     categoryMenu,
@@ -40,6 +49,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
     updates,
     panes: paneRefs,
   } = useSettingsEnvironment();
+  useSettingsNavigation(open, layout);
   const state = useStore(drawer);
   const { unread } = useStore(updates);
   const { t } = useTranslation();
