@@ -1,4 +1,4 @@
-body[data-theme="inkpop"] {
+body[data-theme="retro"] {
   --font-ui: "Jost", "Tajawal", SamsungOne, Arial, sans-serif;
   --app-label-weight: 600;
   --home-section-heading-weight: 700;
@@ -195,7 +195,7 @@ body[data-theme="inkpop"] {
   --network-offline: #ff7a59;
 }
 
-:root:not([data-light-background="true"]) body[data-theme="inkpop"] {
+:root:not([data-light-background="true"]) body[data-theme="retro"] {
   --home-section-heading-text: #fff;
   --muted: rgba(255, 236, 208, 0.82);
   --clock-minimal-date-text: #fff4e0;
@@ -203,7 +203,7 @@ body[data-theme="inkpop"] {
   --weather-minimal-text: #fff;
 }
 
-:root[data-light-background="true"] body[data-theme="inkpop"] {
+:root[data-light-background="true"] body[data-theme="retro"] {
   --home-section-heading-text: #000;
   --muted: #000;
   --clock-text: #000;
@@ -222,21 +222,21 @@ body[data-theme="inkpop"] {
   --network-offline: #a01429;
 }
 
-:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-shortcuts] {
+:root[data-light-background="true"] body[data-theme="retro"] [data-header-shortcuts] {
   --header-focus-surface: rgba(0, 0, 0, 0.12);
   --header-focus-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-shortcuts],
-:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-status] {
+:root[data-light-background="true"] body[data-theme="retro"] [data-header-shortcuts],
+:root[data-light-background="true"] body[data-theme="retro"] [data-header-status] {
   --fg: #000;
   --muted: #000;
 }
 
-body[data-theme="inkpop"] [data-settings-drawer] {
+body[data-theme="retro"] [data-settings-drawer] {
   --muted: #c9b59c;
 }
 
-body[data-theme="inkpop"] [data-app-store-part="subtitle"] {
+body[data-theme="retro"] [data-app-store-part="subtitle"] {
   --muted: #c9b59c;
 }
