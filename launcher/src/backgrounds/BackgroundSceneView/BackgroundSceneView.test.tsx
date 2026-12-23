@@ -46,3 +46,25 @@ test("Stage reports that WebGL is unavailable when the TV cannot create a WebGL 
   expect(reportWebGL).not.toHaveBeenCalledWith(true);
   getContext.mockRestore();
 });
+
+test("Retro Stripes follows the speed setting and stays on its still version in performance mode", () => {
+  const scene = SCENES.find(({ id }) => id === "retrostripes")!;
+  const webGL: BackgroundGraphics = { ...createStore(false), check: vi.fn() };
+  const view = (speed: number, performanceMode = false) => (
+    <BackgroundSceneView
+      scene={scene}
+      speed={speed}
+      webGL={webGL}
+      reportWebGL={vi.fn()}
+      performanceMode={performanceMode}
+    />
+  );
+  const { container, rerender } = render(view(1));
+  const discs = () => [...container.querySelectorAll<HTMLElement>("[data-background-stripe]")];
+  expect(discs()).toHaveLength(6);
+  expect(discs()[0].style.animationDuration).toBe("7s");
+  rerender(view(2));
+  expect(discs()[0].style.animationDuration).toBe("3.5s");
+  rerender(view(1, true));
+  expect(discs()).toHaveLength(0);
+});

@@ -5,7 +5,7 @@ const { createBackgrounds } = loadTypeScript("launcher/src/backgrounds/createBac
 const { preview, SCENES } = loadTypeScript("launcher/src/backgrounds/scenes.ts");
 const { needsWebGL } = loadTypeScript("launcher/src/contracts/backgrounds.ts");
 
-const NEW_GRADIENTS = ["prism", "pastel", "afterglow", "twilightpeaks", "borealis", "retrostripes"];
+const NEW_GRADIENTS = ["prism", "pastel", "afterglow", "twilightpeaks", "borealis"];
 const GRADIENT_LAYER = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/;
 const COLOUR_LAYER = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i;
 
@@ -102,6 +102,14 @@ test("the new gradient backgrounds are static and pure CSS, with no imagery", ()
     assert.equal(scene.category, undefined, `${id} is listed with the gradients`);
     assertPureCss(scene.base, id);
   }
+});
+
+test("Retro Stripes moves without WebGL and has a pure CSS still version", () => {
+  const scene = SCENES.find((candidate) => candidate.id === "retrostripes");
+  assert.equal(scene.anim, "stripes");
+  assert.equal(needsWebGL(scene), false);
+  assertPureCss(scene.base, "Retro Stripes");
+  assert.equal(preview(scene), scene.base);
 });
 
 test("Stage is an animated WebGL background with a pure CSS fallback and a still swatch", () => {
