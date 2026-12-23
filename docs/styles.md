@@ -34,7 +34,7 @@ unset:
 - type: `--font-ui`, `--app-label-weight`, `--header-tab-weight`,
   `--home-section-heading-weight`, `--home-section-heading-tracking`,
   `--continue-title-weight`, `--clock-date-weight`, `--clock-time-weight`,
-  `--clock-digits-font`, `--clock-digits-weight`, `--clock-digits-shadow`, `--clock-period-shadow`,
+  `--clock-digits-font`, `--clock-digits-weight`, `--clock-digits-shadow`, `--clock-period-shadow`, `--clock-colon-opacity`,
   `--settings-title-transform`, `--settings-title-tracking`,
   `--settings-sidebar-line-height`, `--settings-return-label-wrap`;
 - radii: `--home-card-radius`, `--continue-card-radius`,

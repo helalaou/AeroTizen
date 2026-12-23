@@ -33,7 +33,7 @@ body[data-theme="retro"] {
   --home-card-focus-gap: #fff4e0;
   --home-card-focus-shadow: 0 0 0 4px var(--home-card-focus-gap), var(--theme-stripes);
   --home-card-focus-shadow-top: var(--home-card-focus-shadow);
-  --home-card-sheen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='rgb(255,244,224)' fill-opacity='0.2' transform='translate(-0.9 -0.9)'%3E%3Ccircle cx='97' cy='97' r='2.5'/%3E%3Ccircle cx='97' cy='91.4' r='2.1'/%3E%3Ccircle cx='91.4' cy='97' r='2.1'/%3E%3Ccircle cx='97' cy='85.8' r='1.7'/%3E%3Ccircle cx='91.4' cy='91.4' r='1.7'/%3E%3Ccircle cx='85.8' cy='97' r='1.7'/%3E%3Ccircle cx='97' cy='80.2' r='1.3'/%3E%3Ccircle cx='91.4' cy='85.8' r='1.3'/%3E%3Ccircle cx='85.8' cy='91.4' r='1.3'/%3E%3Ccircle cx='80.2' cy='97' r='1.3'/%3E%3Ccircle cx='97' cy='74.6' r='0.9'/%3E%3Ccircle cx='91.4' cy='80.2' r='0.9'/%3E%3Ccircle cx='85.8' cy='85.8' r='0.9'/%3E%3Ccircle cx='80.2' cy='91.4' r='0.9'/%3E%3Ccircle cx='74.6' cy='97' r='0.9'/%3E%3Ccircle cx='97' cy='69' r='0.5'/%3E%3Ccircle cx='91.4' cy='74.6' r='0.5'/%3E%3Ccircle cx='85.8' cy='80.2' r='0.5'/%3E%3Ccircle cx='80.2' cy='85.8' r='0.5'/%3E%3Ccircle cx='74.6' cy='91.4' r='0.5'/%3E%3Ccircle cx='69' cy='97' r='0.5'/%3E%3C/g%3E%3Cg fill='rgb(20,16,13)' fill-opacity='0.3'%3E%3Ccircle cx='97' cy='97' r='2.5'/%3E%3Ccircle cx='97' cy='91.4' r='2.1'/%3E%3Ccircle cx='91.4' cy='97' r='2.1'/%3E%3Ccircle cx='97' cy='85.8' r='1.7'/%3E%3Ccircle cx='91.4' cy='91.4' r='1.7'/%3E%3Ccircle cx='85.8' cy='97' r='1.7'/%3E%3Ccircle cx='97' cy='80.2' r='1.3'/%3E%3Ccircle cx='91.4' cy='85.8' r='1.3'/%3E%3Ccircle cx='85.8' cy='91.4' r='1.3'/%3E%3Ccircle cx='80.2' cy='97' r='1.3'/%3E%3Ccircle cx='97' cy='74.6' r='0.9'/%3E%3Ccircle cx='91.4' cy='80.2' r='0.9'/%3E%3Ccircle cx='85.8' cy='85.8' r='0.9'/%3E%3Ccircle cx='80.2' cy='91.4' r='0.9'/%3E%3Ccircle cx='74.6' cy='97' r='0.9'/%3E%3Ccircle cx='97' cy='69' r='0.5'/%3E%3Ccircle cx='91.4' cy='74.6' r='0.5'/%3E%3Ccircle cx='85.8' cy='80.2' r='0.5'/%3E%3Ccircle cx='80.2' cy='85.8' r='0.5'/%3E%3Ccircle cx='74.6' cy='91.4' r='0.5'/%3E%3Ccircle cx='69' cy='97' r='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  --home-card-sheen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='rgb(255,200,46)' d='M100 72V79L79 100H72Z'/%3E%3Cpath fill='rgb(242,69,42)' d='M100 79V86L86 100H79Z'/%3E%3Cpath fill='rgb(43,127,224)' d='M100 86V100H86Z'/%3E%3C/svg%3E");
   --home-card-focus-transform: translate3d(-8px, -8px, 0) scale(1.03);
   --home-card-move-shadow: var(--home-card-focus-shadow);
   --home-row-clearance: 96px;
@@ -167,6 +167,7 @@ body[data-theme="retro"] {
   --clock-bold-shadow: var(--clock-digits-shadow);
   --clock-digits-font: "Jost", "SamsungOne", Arial, sans-serif;
   --clock-period-shadow: 2px 2px 0 var(--theme-tomato);
+  --clock-colon-opacity: 1;
   --clock-digits-weight: 600;
   --clock-digits-shadow: 3px 3px 0 var(--focus), 6px 6px 0 var(--theme-tomato), 9px 9px 0 var(--theme-blue);
   --weather-expanded-text: #fff4e0;
