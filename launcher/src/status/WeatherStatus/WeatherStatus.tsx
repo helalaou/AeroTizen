@@ -29,8 +29,8 @@ export const WeatherStatus = ({
       {weather.visible ? (
         <>
           <WeatherIcon code={weather.code} />
-          <b class={styles.compactTemperature} dir="ltr">
-            {weather.text}
+          <b class={styles.compactTemperature}>
+            <bdi dir="ltr">{weather.text}</bdi>
           </b>
           {weather.showLocation ? (
             <span class={styles.compactLocation + " " + text.truncate}>{weather.city}</span>
@@ -44,8 +44,8 @@ export const WeatherStatus = ({
         <span class={styles.icon} data-weather-part="icon">
           {weather.visible ? <WeatherIcon code={weather.code} /> : null}
         </span>
-        <span class={styles.temperature} data-weather-part="temperature" dir="ltr">
-          {weather.text}
+        <span class={styles.temperature} data-weather-part="temperature">
+          <bdi dir="ltr">{weather.text}</bdi>
         </span>
         <span class={styles.condition} data-weather-part="condition">
           {weather.condition}
