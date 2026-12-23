@@ -10,9 +10,15 @@ inputs in one place. The `aerotizen` command-line tool installs it from your com
 arrow keys, Enter and Escape as the remote. The demo uses sample apps, inputs and
 programmes; it cannot control a TV.
 
-![AeroTizen Home with favourite apps, Continue Watching and inputs](docs/screenshots/home.png)
+![AeroTizen Home in the Retro theme with favourite apps and Continue Watching](docs/screenshots/home.png)
 
-_Browser preview with sample apps and programmes._
+| Cinema layout | Frost theme, Borealis wallpaper |
+| --- | --- |
+| ![Cinema layout with a sunset filling the screen behind Continue Watching](docs/screenshots/cinema.jpg) | ![Home in the Frost theme over green northern lights](docs/screenshots/frost-borealis.jpg) |
+| **Pop theme, Afterglow wallpaper** | **Amethyst theme in Arabic** |
+| ![Home in the Pop theme over a blue and pink glow](docs/screenshots/pop-afterglow.jpg) | ![Home in Arabic with the layout running right to left](docs/screenshots/arabic.jpg) |
+
+_Browser previews with sample apps and programmes._
 
 ## Quick Start
 
@@ -144,6 +150,9 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
     <td align="center"><a href="https://github.com/Gomes343"><img src="https://github.com/Gomes343.png?size=100" width="64" height="64" alt="Gomes343"><br><sub>Gomes343</sub></a></td>
     <td align="center"><a href="https://github.com/abaza7"><img src="https://github.com/abaza7.png?size=100" width="64" height="64" alt="abaza7"><br><sub>abaza7</sub></a></td>
     <td align="center"><a href="https://github.com/jaydeep-pipaliya"><img src="https://github.com/jaydeep-pipaliya.png?size=100" width="64" height="64" alt="jaydeep-pipaliya"><br><sub>jaydeep-pipaliya</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/reyzzprjkt"><img src="https://github.com/reyzzprjkt.png?size=100" width="64" height="64" alt="reyzzprjkt"><br><sub>reyzzprjkt</sub></a></td>
   </tr>
 </table>
 <!-- contributors:end -->

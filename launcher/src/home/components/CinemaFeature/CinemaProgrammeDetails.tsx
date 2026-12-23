@@ -19,7 +19,9 @@ export const CinemaProgrammeDetails = ({ env, item }: { env: HomeEnvironment; it
   }, [env]);
   return (
     <div class={styles.details} data-cinema-feature ref={details}>
-      <h1 class={styles.title}>{item.title}</h1>
+      <h1 class={styles.title} dir="auto">
+        {item.title}
+      </h1>
       <div class={styles.meta}>
         {item.season > 0 && item.episode > 0 && (
           <span class={styles.episode} data-continue-part="episode">
