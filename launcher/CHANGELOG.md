@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.8.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.7.0...launcher-v3.8.0) (2026-12-23)
+
+
+### Features
+
+* **launcher:** add a Bluetooth devices page ([#444](https://github.com/helalaou/AeroTizen/issues/444)) ([264d335](https://github.com/helalaou/AeroTizen/commit/264d335250ec9a55d1e3684dc259b9da281586d9))
+* **launcher:** add an About this TV page ([#439](https://github.com/helalaou/AeroTizen/issues/439)) ([52a302b](https://github.com/helalaou/AeroTizen/commit/52a302b88080319a93336140f4ff5e74358e5f02))
+* **launcher:** describe AeroTizen's features on the About page ([#462](https://github.com/helalaou/AeroTizen/issues/462)) ([f5cfdff](https://github.com/helalaou/AeroTizen/commit/f5cfdffd645509eaa75dd5333c73eb4c1c3379bd))
+* **launcher:** explain how All apps and Home relate ([#463](https://github.com/helalaou/AeroTizen/issues/463)) ([214938e](https://github.com/helalaou/AeroTizen/commit/214938ecf6f5efcc644cdffe22693a06ac8824b4))
+
+
+### Bug Fixes
+
+* **launcher:** add streaming app IDs used in Norway ([#475](https://github.com/helalaou/AeroTizen/issues/475)) ([ef33975](https://github.com/helalaou/AeroTizen/commit/ef33975b86721ae00fa951e0f03d57ef5c8c9ded))
+* **launcher:** add US and UK English ([#460](https://github.com/helalaou/AeroTizen/issues/460)) ([614a10e](https://github.com/helalaou/AeroTizen/commit/614a10e692f0371ba25e89336a48414c98934ff0))
+* **launcher:** bring the UK English hints up to date ([#472](https://github.com/helalaou/AeroTizen/issues/472)) ([ec464e6](https://github.com/helalaou/AeroTizen/commit/ec464e60c50f25d959249e85ea6a21813ab90b27))
+* **launcher:** call the app store tile Add or manage apps ([#461](https://github.com/helalaou/AeroTizen/issues/461)) ([694c8e4](https://github.com/helalaou/AeroTizen/commit/694c8e4d4eb8ca30f0b45fdac3b8f2514f8509ef))
+* **launcher:** fall back to other services for automatic weather location ([#468](https://github.com/helalaou/AeroTizen/issues/468)) ([1f03eca](https://github.com/helalaou/AeroTizen/commit/1f03eca9bf1ee271cd67195faf463117041798ef))
+* **launcher:** keep the boot launch from covering an opened app ([#445](https://github.com/helalaou/AeroTizen/issues/445)) ([95ed165](https://github.com/helalaou/AeroTizen/commit/95ed16541e93f88b667a77fea96f3ab9bbf0bb25))
+* **launcher:** show large square package icons at full size ([#474](https://github.com/helalaou/AeroTizen/issues/474)) ([17a87b5](https://github.com/helalaou/AeroTizen/commit/17a87b55d7a4a83936e26aac0f84aa0f014116f8))
+* **launcher:** show wide app banners across the whole tile ([#478](https://github.com/helalaou/AeroTizen/issues/478)) ([d59ff50](https://github.com/helalaou/AeroTizen/commit/d59ff5067096b98b3513c51a91eb8d989cbcc3a6))
+* **launcher:** simplify the Continue Watching and Home apps hints ([#466](https://github.com/helalaou/AeroTizen/issues/466)) ([bacb1d7](https://github.com/helalaou/AeroTizen/commit/bacb1d718076c5e45169b587627fac643fb02739))
+
 ## [3.7.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.6.0...launcher-v3.7.0) (2026-12-15)
 
 
