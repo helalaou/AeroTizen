@@ -59,3 +59,19 @@ test.each(["compact", "vertical"] as const)("hides the location while keeping %s
   expect(location === null || location.hidden).toBe(true);
   expect(screen.getByText("12°").hidden).toBe(false);
 });
+
+test.each(["compact", "vertical"] as const)(
+  "keeps the minus sign before a %s temperature in every language",
+  (layout) => {
+    renderWithEnglish(
+      <WeatherStatus
+        layout={layout}
+        only={false}
+        weather={{ ...cloudy, text: "-5°", showLocation: false }}
+        showWeather
+        showLocation={false}
+      />,
+    );
+    expect(screen.getByText("-5°").dir).toBe("ltr");
+  },
+);

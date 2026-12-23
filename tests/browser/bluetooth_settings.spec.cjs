@@ -1,6 +1,7 @@
 const { test, expect } = require("./launcher_fixture.cjs");
 const arabic = require("../../launcher/src/shared/i18n/ar.json");
 const english = require("../../launcher/src/shared/i18n/en.json");
+const hebrew = require("../../launcher/src/shared/i18n/he.json");
 
 // Loading both languages at the same moment can overwhelm the test server.
 test.describe.configure({ mode: "default" });
@@ -8,6 +9,7 @@ test.describe.configure({ mode: "default" });
 for (const { locale, messages, back, forward } of [
   { locale: "en-US", messages: english, back: "ArrowLeft", forward: "ArrowRight" },
   { locale: "ar", messages: arabic, back: "ArrowRight", forward: "ArrowLeft" },
+  { locale: "he-IL", messages: hebrew, back: "ArrowRight", forward: "ArrowLeft" },
 ]) {
   test.describe(locale, () => {
     test.use({ locale });
