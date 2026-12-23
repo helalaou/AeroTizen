@@ -220,6 +220,11 @@ const HTTP_STATUS = {
   unsupportedMedia: 415,
 } as const;
 
+// Services on Tizen 5.5 run on Node 4, which lacks Object.values. Samsung's own toURI() calls it, so no storage opens.
+if (!Object.values) {
+  Object.values = (value: Readonly<Record<string, unknown>>) => Object.keys(value).map((key) => value[key]);
+}
+
 let started = false;
 let stopped = false;
 let server: Server | null = null;
