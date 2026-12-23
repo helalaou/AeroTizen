@@ -900,8 +900,9 @@ function tick() {
   if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
     return;
   }
-  // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
-  if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
+  // Follow an opened app even before the TV type or Art status is known, so Home pressed meanwhile is noticed.
+  const undecided = state.guard.capability === "unknown" || (isFrame() && state.guard.artMode === "unknown");
+  if (!permitted() && !(undecided && state.watched)) {
     return;
   }
   busy = true;
@@ -982,15 +983,15 @@ function tick() {
     }
     state.selfVisible = false;
     const settling = now - state.hiddenSince < hiddenGrace() || now - state.watchAt < APP_GRACE_MS;
-    // Frame waits out the grace period even for a watched app; other TVs check it at once.
-    if (settling && isFrame()) {
-      done();
-      return;
-    }
     if (state.watched) {
       const id = state.watched;
       appStatus(id, function (watched) {
         if (!valid() || state.watched !== id || !watched) {
+          done();
+          return;
+        }
+        if (settling && isFrame() && !watched.visible) {
+          // Frame gives Art Mode time to report before a hidden app can mean Home; other TVs act at once.
           done();
           return;
         }

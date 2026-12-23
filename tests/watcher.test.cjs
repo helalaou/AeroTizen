@@ -577,6 +577,40 @@ test("missing or standby power status denies a relaunch despite fresh Art off", 
   }
 });
 
+test("a Frame returns from an app that was left within the grace period", () => {
+  const h = ready();
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.control("/apps?ids=AppA");
+  h.control("/watch?id=AppA");
+  h.advance(1200);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(1200);
+  assert.equal(h.artReplies.length, 0, "the grace period still holds the return back");
+  h.advance(3300);
+  passFirst(h);
+  h.answerArt("off");
+  h.advance(0);
+  assert.equal(h.launches.length, 1);
+});
+
+test("a Frame returns from an app that was left before the Art status was known", () => {
+  const h = harness();
+  h.api.onStart();
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.control("/apps?ids=AppA");
+  h.control("/watch?id=AppA");
+  h.advance(15000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.artReplies.length + h.launches.length, 0, "nothing opens while the Art status is unknown");
+  h.setArt("off");
+  h.advance(4500);
+  passFirst(h);
+  h.answerArt("off");
+  h.advance(0);
+  assert.equal(h.launches.length, 1);
+});
+
 test("Art round trip preserves a known app with unavailable visibility", () => {
   const h = ready();
   h.statuses.set("Cobalt", { running: true, visible: false });
