@@ -106,7 +106,37 @@ test(`hidden companion metadata, exact identities, preferred foreground app and 
     { ...source, icon: "icon.png", status: "Not selected" },
     { id: "unmapped", name: "Video", icon: "", storeId: "", status: "App ID unavailable" },
   ]);
-  assert.equal(h.metadataReads.length, inventory.length, "native metadata queries are not added or skipped");
+  assert.deepEqual(
+    h.metadataReads,
+    ["alias", "hidden.service", "unmapped", "preview", "denied"],
+    "reading stops at the first supported app in a package",
+  );
+});
+
+test("repeat discovery reads only new, removed-and-returned or previously denied apps", () => {
+  const h = harness();
+  const supported = [{ key: prefix + "app_support_continue_watching", value: "true" }];
+  const video = { id: "video", name: "Video" };
+  const background = { id: "background", packageId: "system", name: "Background", show: false };
+  const denied = { id: "denied", name: "Denied" };
+  h.metadata.set("video", supported);
+  h.metadata.set("denied", new Error("metadata denied"));
+  const ids = (inventory) => {
+    h.metadataReads.length = 0;
+    return h.provider.discover(inventory).map(({ id }) => id);
+  };
+  assert.deepEqual(ids([video, background, denied]), ["video"]);
+  assert.deepEqual(h.metadataReads, ["video", "denied"], "packages without a visible app are never read");
+
+  h.metadata.set("denied", supported);
+  assert.deepEqual(ids([video, background, denied]), ["video", "denied"]);
+  assert.deepEqual(h.metadataReads, ["denied"], "a denied read is tried again");
+
+  assert.deepEqual(ids([denied]), ["denied"]);
+  assert.deepEqual(h.metadataReads, []);
+  h.metadata.set("video", []);
+  assert.deepEqual(ids([video, denied]), ["denied"]);
+  assert.deepEqual(h.metadataReads, ["video"], "a reinstalled app is read again");
 });
 
 test(`every request keeps the URL, app_id header, timeout and unique cache buster`, () => {
