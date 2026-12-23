@@ -38,6 +38,9 @@ const layOutFields = () => {
   });
 };
 
+const openCategory = (category: string) =>
+  act(() => document.querySelector<HTMLElement>(`[data-key="section:${category}"]`)?.click());
+
 const openSettings = () => {
   layOutFields();
   const settings = createSettingsService({
@@ -82,8 +85,10 @@ const openSettings = () => {
     tizenVersion: null,
   };
   const host = document.body.appendChild(document.createElement("div"));
+  let open!: () => void;
   void act(() => {
     const { bridge, dispose } = mountSettings(runtime, platform, settings, host, createTranslations("en"), updates);
+    open = () => void act(() => bridge.open());
     bridge.open();
     disposers.push(bindLauncherKeys(document, KEY, [bridge.inputScope]), dispose, () => host.remove());
   });
@@ -105,7 +110,7 @@ const openSettings = () => {
       passed.push(setting);
     }
   };
-  return { clock, press, settings, walkDown };
+  return { clock, open, press, settings, walkDown };
 };
 
 test("moving through the sections draws no page again", () => {
@@ -119,6 +124,24 @@ test("moving through the sections draws no page again", () => {
   });
   expect(passed).toEqual(sections);
   expect(drawClockPage).not.toHaveBeenCalled();
+});
+
+test("a change draws only the page on the screen, and the others show it when they are opened", async () => {
+  const { clock, open, press, settings } = openSettings();
+  const drawClockPage = vi.spyOn(clock, "formatTime");
+  const networkShown = () => document.querySelector("[data-key=network-visibility]")?.getAttribute("aria-checked");
+  await act(() => settings.update({ showNetwork: false }));
+  expect(drawClockPage).not.toHaveBeenCalled();
+  await openCategory("status");
+  expect(networkShown()).toBe("false");
+
+  press(KEY.BACK);
+  press(KEY.BACK);
+  drawClockPage.mockClear();
+  await act(() => settings.update({ showNetwork: true }));
+  expect(drawClockPage).not.toHaveBeenCalled();
+  open();
+  expect(networkShown()).toBe("true");
 });
 
 test("Down follows the rows that the chosen launcher layout shows", () => {

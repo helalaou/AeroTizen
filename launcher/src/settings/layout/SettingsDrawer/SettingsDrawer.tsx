@@ -1,5 +1,6 @@
 import { House, X } from "lucide-preact";
 import type { ComponentChildren } from "preact";
+import { memo } from "preact/compat";
 
 import { Wordmark } from "../../../shared/components/Wordmark/Wordmark";
 import { useStore } from "../../../shared/hooks/useStore";
@@ -30,6 +31,37 @@ const paneKicker = (category: Category, t: Translate) => {
   return t("settings.drawer.customisation");
 };
 
+interface SettingsPaneProps {
+  children: ComponentChildren;
+  current: boolean;
+  id: Category;
+  open: boolean;
+}
+
+// A page out of sight is drawn again when it is shown, not at every change of a setting or the app list.
+const SettingsPane = memo(
+  ({ children, current, id }: SettingsPaneProps) => {
+    const { panes } = useSettingsEnvironment();
+    return (
+      <section
+        class={styles.pane}
+        data-section-pane={id}
+        ref={(node) => {
+          if (node) {
+            panes.set(id, node);
+          } else {
+            panes.delete(id);
+          }
+        }}
+        hidden={!current}
+      >
+        {children}
+      </section>
+    );
+  },
+  (previous, next) => previous.open === next.open && !(next.open && (previous.current || next.current)),
+);
+
 interface SettingsDrawerProps {
   layout: SettingsLayout;
   open: boolean;
@@ -39,16 +71,7 @@ interface SettingsDrawerProps {
 // Categories and remote behaviour are shared by both appearance themes.
 // Moving through the sidebar renders only this frame: the panes that it receives stay the same.
 export const SettingsDrawer = ({ open, layout, panes }: SettingsDrawerProps) => {
-  const {
-    drawer,
-    categoryMenu,
-    categoryContent,
-    categoryScroll,
-    bridge,
-    actions,
-    updates,
-    panes: paneRefs,
-  } = useSettingsEnvironment();
+  const { drawer, categoryMenu, categoryContent, categoryScroll, bridge, actions, updates } = useSettingsEnvironment();
   useSettingsNavigation(open, layout);
   const state = useStore(drawer);
   const { unread } = useStore(updates);
@@ -116,21 +139,9 @@ export const SettingsDrawer = ({ open, layout, panes }: SettingsDrawerProps) => 
         <div class={styles.scroll} data-settings-drawer="scroll" ref={categoryScroll}>
           <SettingsFocusIndicator container={categoryScroll} />
           {categories.map((category) => (
-            <section
-              key={category.id}
-              class={styles.pane}
-              data-section-pane={category.id}
-              ref={(node) => {
-                if (node) {
-                  paneRefs.set(category.id, node);
-                } else {
-                  paneRefs.delete(category.id);
-                }
-              }}
-              hidden={category.id !== state.category}
-            >
+            <SettingsPane key={category.id} id={category.id} current={category.id === state.category} open={open}>
               {panes[category.id]}
-            </section>
+            </SettingsPane>
           ))}
         </div>
       </div>
