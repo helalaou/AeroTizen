@@ -42,6 +42,7 @@
     "watcher.capability",
     "watcher.checking",
     "watcher.launch",
+    "watcher.resumed",
     "watcher.unseen",
     "watcher.unwatched"
   ],
@@ -98,6 +99,7 @@
     "source selection failed",
     "another app is active",
     "app inventory changed",
+    "service restarted",
     "app inventory unavailable",
     "app launch requested",
     "boot",

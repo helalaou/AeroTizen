@@ -251,7 +251,9 @@ module.exports = [
         "error",
         {
           allow: [
+            "^fs$",
             "^http$",
+            "^os$",
             "^url$",
             "^\\./(artmode|home-mode|home-store|diagnostics|diagnostics-context|diagnostics-store)$",
           ],
