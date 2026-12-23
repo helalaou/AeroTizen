@@ -5,7 +5,7 @@ const { createBackgrounds } = loadTypeScript("launcher/src/backgrounds/createBac
 const { preview, SCENES } = loadTypeScript("launcher/src/backgrounds/scenes.ts");
 const { needsWebGL } = loadTypeScript("launcher/src/contracts/backgrounds.ts");
 
-const NEW_GRADIENTS = ["prism", "pastel", "afterglow", "twilightpeaks", "borealis"];
+const NEW_GRADIENTS = ["prism", "pastel", "afterglow", "twilightpeaks", "borealis", "retrostripes"];
 const GRADIENT_LAYER = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/;
 const COLOUR_LAYER = /^(?:#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i;
 

@@ -56,7 +56,7 @@ test(`${theme}: gradient tiles and remote editor preview, cancel, save and reope
 }) => {
   const errors = await openGradient(page, theme);
   const tiles = page.locator("#bg-still [data-wallpaper-swatch]:visible");
-  await expect(tiles).toHaveCount(20);
+  await expect(tiles).toHaveCount(21);
   await expect(tiles.first()).toHaveAttribute("data-key", "bg:custom-gradient");
   await expect(tiles.first().locator("[data-wallpaper-edit]")).toBeVisible();
   const before = await saved(page);
