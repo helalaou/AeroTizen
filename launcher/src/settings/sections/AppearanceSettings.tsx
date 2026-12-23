@@ -15,6 +15,7 @@ const APPEARANCE_OPTIONS = [
   { value: "amethyst", labelKey: "appearance.amethyst" },
   { value: "mint", labelKey: "appearance.mint" },
   { value: "halo", labelKey: "appearance.halo" },
+  { value: "inkpop", labelKey: "appearance.inkpop" },
 ] as const;
 
 const HOME_APP_LAYOUT_OPTIONS = [

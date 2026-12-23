@@ -1,0 +1,242 @@
+body[data-theme="inkpop"] {
+  --font-ui: "Jost", "Tajawal", SamsungOne, Arial, sans-serif;
+  --app-label-weight: 600;
+  --home-section-heading-weight: 700;
+  --header-tab-weight: 700;
+  --clock-date-weight: 600;
+  --continue-title-weight: 700;
+
+  --bg: #14100d;
+  --muted: rgba(255, 236, 208, 0.76);
+  --focus-rgb: 255, 200, 46;
+  --focus: rgb(var(--focus-rgb));
+  --focus-glow: rgba(var(--focus-rgb), 0.4);
+  --theme-tomato: #f2452a;
+  --theme-blue: #2b7fe0;
+  /* Flat, unblurred stripes: cheap to draw, and the look of a misaligned poster print. */
+  --theme-stripes: 5px 5px 0 4px var(--focus), 10px 10px 0 4px var(--theme-tomato), 15px 15px 0 4px var(--theme-blue);
+
+  --header-tab-surface: #1b1512;
+  --header-tab-border: rgba(255, 236, 208, 0.2);
+  --header-tab-shadow: none;
+  --header-tab-text: #fff4e0;
+  --header-focus-surface: rgba(255, 200, 46, 0.28);
+  --header-focus-shadow: none;
+  --header-tab-radius: 24px;
+  --header-tab-plate-radius: 16px;
+  --header-tab-plate-surface: var(--focus);
+  --header-tab-plate-shadow: 4px 4px 0 var(--theme-tomato);
+  --header-tab-plate-text: #1b1108;
+
+  --home-card-radius: 22px;
+  --home-card-selection-offset: 14px;
+  --home-card-focus-gap: #fff4e0;
+  --home-card-focus-shadow: 0 0 0 4px var(--home-card-focus-gap), var(--theme-stripes);
+  --home-card-focus-shadow-top: var(--home-card-focus-shadow);
+  --home-card-focus-transform: translate3d(-8px, -8px, 0) scale(1.03);
+  --home-card-move-shadow: var(--home-card-focus-shadow);
+  --home-row-clearance: 96px;
+
+  --continue-surface: #211a16;
+  --continue-shadow: none;
+  --continue-label-surface: #211a16;
+  --continue-episode-text: #ffc82e;
+  --continue-progress-track: rgba(255, 236, 208, 0.2);
+  --continue-card-radius: 22px;
+  --continue-badge-radius: 14px;
+  --continue-artwork-surface: #2c231d;
+  --continue-title-text: #fff4e0;
+  --continue-focus-shadow: 0 0 0 4px var(--home-card-focus-gap), var(--theme-stripes);
+
+  --input-dock-surface: #1b1512;
+  --input-dock-border: rgba(255, 236, 208, 0.2);
+  --input-dock-radius: 30px;
+  --input-dock-shadow: none;
+  --input-dock-shine: none;
+  --input-card-radius: 18px;
+  --input-card-border: rgba(255, 236, 208, 0.16);
+  --input-card-surface: #2a211b;
+  --input-empty-border: var(--input-card-border);
+  --input-empty-surface: var(--input-card-surface);
+  --input-card-shadow: none;
+  --input-subtitle-text: rgba(255, 236, 208, 0.78);
+  --input-connected-border: #fff4e0;
+  --input-connected-surface: #fff4e0;
+  --input-connected-shadow: none;
+  --input-connected-text: #1b1108;
+  --input-connected-subtitle-text: #4a3a2c;
+  --input-connected-icon-text: #1b1108;
+  --input-recognized-border: #fff4e0;
+  --input-recognized-surface: #fff4e0;
+  --input-focus-border: var(--focus);
+  --input-focus-surface: var(--focus);
+  --input-focus-shadow: 4px 4px 0 var(--theme-tomato), 8px 8px 0 var(--theme-blue);
+  --continue-focus-label-surface: var(--focus);
+  --continue-focus-title-text: #1b1108;
+  --continue-focus-episode-text: #3d2c10;
+  --input-focus-text: #1b1108;
+  --input-focus-subtitle-text: #3d2c10;
+  --input-empty-opacity: 1;
+  --input-empty-text: #fff4e0;
+  --input-empty-subtitle-text: rgba(255, 236, 208, 0.8);
+  --input-empty-focus-subtitle-text: #3d2c10;
+  --input-status-text: #fff;
+  --input-connected-status-text: #0b6247;
+  --input-connected-status-border: rgba(12, 154, 104, 0.3);
+  --input-connected-status-surface: rgba(12, 154, 104, 0.1);
+  --input-recognized-status-text: #7d4700;
+  --input-recognized-status-border: rgba(200, 130, 20, 0.3);
+  --input-recognized-status-surface: rgba(240, 170, 40, 0.14);
+  --input-focus-status-border: rgba(27, 17, 8, 0.4);
+  --input-focus-status-surface: rgba(27, 17, 8, 0.1);
+  --input-underline: rgba(255, 236, 208, 0.3);
+  --input-placeholder: #b9a48c;
+
+  --back-to-top-surface: #1b1512;
+  --back-to-top-border: rgba(255, 236, 208, 0.5);
+
+  --settings-overlay: rgba(10, 6, 4, 0.35);
+  --settings-surface: #1b1512;
+  --settings-main-surface: #231b16;
+  --settings-border: #fff4e0;
+  --settings-radius: 28px;
+  --settings-shadow: var(--theme-stripes);
+  --settings-text: #fff4e0;
+  --settings-muted: #c9b59c;
+  --settings-kicker: #ff8a6b;
+  --settings-subtitle: #c9b59c;
+  --settings-category-text: #f3e4cb;
+  --settings-divider: rgba(255, 236, 208, 0.1);
+  --settings-heading-divider: rgba(255, 236, 208, 0.14);
+  --settings-close-surface: rgba(255, 236, 208, 0.1);
+  --settings-focused-surface: rgba(255, 200, 46, 0.16);
+  --settings-sidebar-focus-surface: rgba(255, 200, 46, 0.16);
+  --settings-sidebar-focus-shadow: none;
+  --settings-content-focus-surface: rgba(255, 200, 46, 0.05);
+  --settings-focus-border: var(--focus);
+  --settings-content-focus-shadow: none;
+  --settings-selected-focus-outline: 2px solid var(--choice-selected-text, var(--control-focused-text));
+  --settings-sidebar-line-height: 1.2;
+  --surface-control: #30261f;
+  --settings-card-shadow: inset 0 0 0 1px rgba(255, 236, 208, 0.2);
+  --settings-card-unselected-opacity: 0.6;
+  --border-control: rgba(255, 236, 208, 0.12);
+  --choice-selected-surface: #c9341a;
+  --choice-selected-border: #c9341a;
+  --choice-selected-text: #fff;
+  --choice-focused-surface: #4a3a22;
+  --selection-surface: #c9341a;
+  --control-focused-text: #fff4e0;
+  --settings-category-icon: #ff7a59;
+  --control-text: #fff4e0;
+  --settings-slider-track: #4a3c32;
+  --settings-toggle-off-surface: #3a2e26;
+  --settings-toggle-off-border: #8d7a67;
+  --settings-toggle-off-thumb: #c9b59c;
+  --settings-toggle-on-surface: #c9341a;
+  --settings-toggle-on-border: #c9341a;
+  --settings-toggle-on-thumb: #fff;
+  --settings-toggle-radius: 14px;
+  --settings-slider-thumb: var(--focus);
+
+  --menu-focus-surface: #4a3a22;
+  --menu-option-text: #f3e4cb;
+  --menu-text: #fff4e0;
+  --toast-surface: #fff4e0;
+  --toast-text: #1b1108;
+  --toast-radius: 20px;
+  --toast-shadow: var(--theme-stripes);
+  --fg: #fff4e0;
+  --card: #211a16;
+  --update-notice: #ffc82e;
+  --fireplace-notice-surface: rgba(0, 0, 0, 0.55);
+  --app-label-shadow: none;
+  --settings-slider-thumb-shadow: none;
+  --wallpaper-label-text: #fff;
+  --wallpaper-label-surface: rgba(0, 0, 0, 0.72);
+  --wallpaper-label-shadow: 0 1px 4px #000;
+  --header-tab-isolation: isolate;
+  --clock-text: #fff4e0;
+  --clock-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
+  --clock-minimal-text: #fff4e0;
+  --clock-minimal-shadow: 0 2px 11px rgba(0, 0, 0, 0.33);
+  --clock-minimal-date-text: rgba(255, 244, 224, 0.88);
+  --clock-bold-text: #fff4e0;
+  --clock-bold-stroke: #fff4e0;
+  --clock-bold-shadow: 5px 5px 0 rgba(20, 16, 13, 0.75);
+  --weather-expanded-text: #fff4e0;
+  --weather-location-text: rgba(255, 244, 224, 0.84);
+  --weather-minimal-text: #fff4e0;
+  --weather-icon-sun: #ffc82e;
+  --weather-icon-cloud: #f3e4cb;
+  --weather-icon-rain: #5cb8ff;
+  --weather-icon-snow: #fff;
+  --header-gear-border: 2px;
+  --back-to-top-focus-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--focus);
+  --home-section-heading-text: #fff4e0;
+  --home-section-heading-shadow: 0 2px 9px rgba(0, 0, 0, 0.42);
+  --reorder-surface: #fff4e0;
+  --reorder-shadow: 4px 4px 0 var(--theme-tomato);
+  --reorder-icon: #1b1108;
+  --control-radius: 14px;
+  --selection-text: #fff;
+  --input-icon-badge: transparent;
+  --input-icon-text: #fff4e0;
+  --input-text: #fff4e0;
+  --input-label-shadow: none;
+  --input-status-border: rgba(255, 255, 255, 0.2);
+  --input-status-surface: rgba(0, 0, 0, 0.25);
+  --app-placeholder-surface: var(--continue-surface);
+  --continue-badge-shadow: none;
+  --menu-surface: var(--settings-surface);
+  --menu-border: var(--settings-border);
+  --menu-shadow: var(--settings-shadow);
+  --menu-backdrop: rgba(10, 6, 4, 0.55);
+  --network-offline: #ff7a59;
+}
+
+:root:not([data-light-background="true"]) body[data-theme="inkpop"] {
+  --home-section-heading-text: #fff;
+  --muted: rgba(255, 236, 208, 0.82);
+  --clock-minimal-date-text: #fff4e0;
+  --weather-location-text: #fff;
+  --weather-minimal-text: #fff;
+}
+
+:root[data-light-background="true"] body[data-theme="inkpop"] {
+  --home-section-heading-text: #000;
+  --muted: #000;
+  --clock-text: #000;
+  --clock-minimal-text: #000;
+  --clock-minimal-date-text: #000;
+  --weather-expanded-text: #000;
+  --weather-location-text: #000;
+  --weather-minimal-text: #000;
+  --clock-shadow: none;
+  --clock-minimal-shadow: none;
+  --clock-bold-text: #15151b;
+  --clock-bold-stroke: #15151b;
+  --clock-bold-shadow: none;
+  --weather-icon-contrast: currentColor;
+  --home-section-heading-shadow: none;
+  --network-offline: #a01429;
+}
+
+:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-shortcuts] {
+  --header-focus-surface: rgba(0, 0, 0, 0.12);
+  --header-focus-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-shortcuts],
+:root[data-light-background="true"] body[data-theme="inkpop"] [data-header-status] {
+  --fg: #000;
+  --muted: #000;
+}
+
+body[data-theme="inkpop"] [data-settings-drawer] {
+  --muted: #c9b59c;
+}
+
+body[data-theme="inkpop"] [data-app-store-part="subtitle"] {
+  --muted: #c9b59c;
+}

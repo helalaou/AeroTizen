@@ -13,6 +13,7 @@
   [data-theme="mint"] &,
   [data-theme="halo"] &,
   [data-theme="pop"] &,
+  [data-theme="inkpop"] &,
   [data-theme="frost"] & {
     --input-dock-spacing: 11px;
 
