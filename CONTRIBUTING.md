@@ -348,8 +348,9 @@ so loading the catalogue does not make an asynchronous request. Keep one record 
 - `variants` pairs verified Tizen `appId` and Samsung `storeId` values. Keep IDs as
   strings. Each store variant requires both fields. Add variants from TV captures
   or primary project/store metadata; do not guess missing IDs. Keep records sorted by key.
-- `sideloaded: true` marks the explicit TizenBrew exception, which has an app ID
-  and no store ID.
+- `sideloaded: true` marks verified sideloaded apps such as TizenBrew and AIOStreams,
+  which have an app ID and no store ID. These IDs are accepted during discovery even
+  when the package does not match the Samsung store package format.
 - `preloaded: true` marks native apps whose discovery and Home watcher use the
   Samsung store ID. Existing Netflix and Prime Video mappings are kept here.
 - `legacy.artworkNames` retains exact name matches while more IDs are verified.
@@ -363,7 +364,7 @@ theme-based tile until artwork loads. Failed or missing images keep that same
 placeholder. Per-app colours, generated gradients and bundled fallback logos are
 not part of the production catalogue.
 If Samsung artwork is unavailable, a square package icon of at least 304 × 304
-pixels fills the tile. Other package icons appear smaller with the app name
+pixels fills the tile, and a banner up to 16:9 spans its width. Other package icons appear smaller with the app name
 beneath them.
 Keep the catalogue as plain JSON. Image files and cache paths do not belong in it.
 

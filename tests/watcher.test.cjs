@@ -168,7 +168,11 @@ function harness(options = {}) {
       if (name === "./home-mode") return createHomeMode;
       if (name === "./home-store")
         return (tz, ready) => {
-          heldStorage = () => ready(preference, !!options.storageReadFailed);
+          heldStorage = () => {
+            // Samsung's toURI() on Tizen 5.5 calls Object.values, and storage fails to open without it.
+            const opens = vm.runInContext('!!Object.values && Object.values({ a: "b" })[0] === "b"', context);
+            ready(opens ? preference : null, !opens || !!options.storageReadFailed);
+          };
           if (!options.holdStorage) heldStorage();
         };
       if (name === "url") return url;
@@ -191,7 +195,9 @@ function harness(options = {}) {
     },
   };
   context.exports = context.module.exports;
-  vm.runInNewContext(source, context, { filename: "watcher.js" });
+  vm.createContext(context);
+  if (options.node4) vm.runInContext("delete Object.values", context);
+  vm.runInContext(source, context, { filename: "watcher.js" });
   function control(path = "/", headers) {
     let body;
     servers[0].handler(
@@ -1042,6 +1048,14 @@ test("missing persistence refuses the handoff; failed persistence blocks all lau
   assert.equal(h.state().homeControl.mode, "blocked");
   h.advance(60000);
   assert.equal(h.launches.length, 0);
+});
+
+test("storage opens on Tizen 5.5, where Node 4 lacks the Object.values that Samsung's code calls", () => {
+  const h = harness({ node4: true, capability: false });
+  h.api.onStart();
+  h.advance(0);
+  assert.equal(h.state().homeControl.mode, "watcher");
+  assert.equal(h.state().homeControl.persistent, true);
 });
 
 test("corrupt saved mode fails closed at service startup", () => {

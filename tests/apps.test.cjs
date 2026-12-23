@@ -2,6 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadTypeScript } = require("./helpers/load_typescript.cjs");
 const { createAppsService } = loadTypeScript("launcher/src/services/createAppsService.ts");
+const { appCatalog } = loadTypeScript("launcher/src/shared/apps/appCatalog.ts");
 const { createAppsPlatform } = loadTypeScript("launcher/src/platform/tizen/createAppsPlatform.ts");
 const { createPreviewPlatforms } = loadTypeScript("launcher/src/dev/createPreviewPlatforms.ts");
 
@@ -122,6 +123,31 @@ test("discovery keeps hidden provider records, resolves watcher IDs and saves on
   ]) {
     assert.equal(Object.isFrozen(value), true);
   }
+});
+
+test("verified native sideloaded apps appear and launch by their app ID without exposing other native packages", () => {
+  const h = harness({ catalog: appCatalog });
+  const app = {
+    id: "io.github.viren070.aiostreams",
+    packageId: "io.github.viren070.aiostreams",
+    name: "AIOStreams",
+    iconPath: "aiostreams.png",
+    show: true,
+  };
+  const unrelated = { id: "unrelated.native", packageId: "unrelated.native", name: app.name, show: true };
+  h.service.load();
+  h.requests[0].done([app, unrelated]);
+  const snapshot = h.service.getSnapshot();
+  assert.deepEqual(snapshot.all, [{ id: app.id, name: app.name, icon: app.iconPath }]);
+  assert.deepEqual(snapshot.realIds, [app.id]);
+  assert.equal(snapshot.inventory.length, 2);
+  h.service.launch(snapshot.all[0]);
+  assert.equal(h.launches[0].app.id, app.id);
+
+  h.service.load();
+  h.requests[1].done([{ ...app, show: false }, unrelated]);
+  assert.deepEqual(h.service.getSnapshot().all, []);
+  assert.deepEqual(h.service.getSnapshot().realIds, []);
 });
 
 test("unchanged discovery does not publish or replace arrays; one changed app retains the other card", () => {

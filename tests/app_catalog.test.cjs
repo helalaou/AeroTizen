@@ -106,17 +106,19 @@ test("Jellyfin installed under another app ID finds its artwork by name", () => 
   assert.equal(A.catalog.artworkStoreId({ id: "rTn6ClEurC.Jellyfin", name: "Jellyfin" }), "3202007021208");
 });
 
-test("TizenBrew is the explicit sideloaded exception and never maps to a store", () => {
+test("verified sideloaded apps never map to a store", () => {
   const { A } = runtime();
   const sideloaded = A.catalog.apps.filter((entry) => entry.variants.some((variant) => variant.sideloaded));
   assert.deepEqual(
     Array.from(sideloaded, (entry) => entry.key),
-    ["tizenbrew"],
+    ["aiostreams", "tizenbrew"],
   );
-  const appId = "xvvl3S1bvH.TizenBrewStandalone";
-  assert.equal(sideloaded[0].variants[0].appId, appId);
-  assert.equal(A.catalog.storeId(appId), null);
-  assert.equal(A.catalog.preloadedStoreId(appId), null);
+  for (const appId of ["io.github.viren070.aiostreams", "xvvl3S1bvH.TizenBrewStandalone"]) {
+    assert.equal(A.catalog.isSideloaded(appId), true);
+    assert.equal(A.catalog.storeId(appId), null);
+    assert.equal(A.catalog.preloadedStoreId(appId), null);
+  }
+  assert.equal(A.catalog.isSideloaded("unrelated.native"), false);
 });
 
 test("Samsung TV Plus maps its standalone app without claiming helper or privacy apps", () => {
