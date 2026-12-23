@@ -119,6 +119,7 @@ export const SCENES: readonly BackgroundScene[] = [
   },
   {
     id: "retrostripes",
+    mirrorRtl: true,
     anim: "stripes",
     base: "radial-gradient(circle at 96% 104%, rgba(20,16,13,0) 0%, rgba(168,122,22,0) 21.15%, rgb(168,122,22) 21.25%, rgb(168,122,22) 24.14%, rgba(168,122,22,0) 24.24%, rgba(172,74,24,0) 24.38%, rgb(172,74,24) 24.48%, rgb(172,74,24) 27.37%, rgba(172,74,24,0) 27.47%, rgba(150,36,24,0) 27.61%, rgb(150,36,24) 27.71%, rgb(150,36,24) 30.6%, rgba(150,36,24,0) 30.7%, rgba(92,26,44,0) 30.84%, rgb(92,26,44) 30.94%, rgb(92,26,44) 33.83%, rgba(92,26,44,0) 33.93%, rgba(22,62,112,0) 34.07%, rgb(22,62,112) 34.17%, rgb(22,62,112) 37.06%, rgba(22,62,112,0) 37.16%), linear-gradient(200deg, rgba(20,16,13,0) 0%, rgb(20,16,13) 38%), radial-gradient(circle, rgba(255,200,46,.36) 1.2px, rgba(255,200,46,0) 1.9px) 0 0 / 16px 16px, linear-gradient(200deg, #2c1a12 0%, #14100d 45%, #0d0a08 100%)",
   },
