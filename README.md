@@ -151,6 +151,9 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
     <td align="center"><a href="https://github.com/abaza7"><img src="https://github.com/abaza7.png?size=100" width="64" height="64" alt="abaza7"><br><sub>abaza7</sub></a></td>
     <td align="center"><a href="https://github.com/jaydeep-pipaliya"><img src="https://github.com/jaydeep-pipaliya.png?size=100" width="64" height="64" alt="jaydeep-pipaliya"><br><sub>jaydeep-pipaliya</sub></a></td>
   </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/reyzzprjkt"><img src="https://github.com/reyzzprjkt.png?size=100" width="64" height="64" alt="reyzzprjkt"><br><sub>reyzzprjkt</sub></a></td>
+  </tr>
 </table>
 <!-- contributors:end -->
 
