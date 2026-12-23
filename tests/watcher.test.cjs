@@ -615,6 +615,59 @@ test("with automatic return off, AeroTizen opens at startup but never covers ano
   }
 });
 
+// The service keeps running through standby on some TVs and is suspended on others.
+function sleepWithReturnOff(options = {}) {
+  const h = harness({ capability: false, ...options });
+  h.api.onStart();
+  h.advance(3000);
+  h.control("/apps?ids=AppA,AppB");
+  h.control("/watch?id=AppA&return=0");
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.advance(5000);
+  h.setPowerState("standby");
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(30000);
+  return h;
+}
+
+test("with automatic return off, turning the TV on opens AeroTizen once", () => {
+  const h = sleepWithReturnOff();
+  const before = h.launches.length;
+  h.setPowerState("on");
+  // An app that started in the background is not on screen.
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(10000);
+  assert.equal(h.launches.length, before + 1);
+  h.advance(5000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, before + 1, "later screens are not covered");
+});
+
+test("with automatic return off, an app the TV wakes up to stays open", () => {
+  const h = sleepWithReturnOff();
+  const before = h.launches.length;
+  h.setPowerState("on");
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(10000);
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, before);
+});
+
+test("with automatic return off, a Frame in Art Mode is left alone while the TV stays on", () => {
+  const h = harness({ capability: true });
+  h.api.onStart();
+  h.advance(3000);
+  h.control("/home?return=0");
+  h.setArt("on");
+  h.advance(120000);
+  assert.equal(h.launches.length, 0);
+  assert.equal(h.artReplies.length, 0);
+});
+
 test("automatic return works again after the launcher turns it back on", () => {
   const h = harness({ capability: false });
   h.api.onStart();

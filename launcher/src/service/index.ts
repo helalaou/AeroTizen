@@ -200,6 +200,9 @@ const SCAN_WATCHDOG_MS = 2000;
 const MAX_PARALLEL_STATUS_REQUESTS = 4; // a slow local API is not asked for the whole inventory at once
 const SLOW_SCAN_MS = 4000; // longer inventory scans are logged so slow TVs show up in reports
 const CAPABILITY_RETRY_MS = 5000;
+const POWER_POLL_INTERVAL_MS = 2000; // how often to look for standby while automatic return is off
+const SUSPEND_GAP_MS = 15000; // polls this far apart mean the TV suspended the service in standby
+const WAKE_OPEN_WINDOW_MS = 60000; // after the TV wakes, AeroTizen may open once within this time
 const WATCHER_POLL_INTERVAL_MS = 300;
 const GUARD_HISTORY_LIMIT = 100;
 const MAX_MODE_REQUEST_CHARACTERS = 4096;
@@ -237,6 +240,10 @@ let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
 let bootHeld = false; // the boot fallback waits for the watched app to leave the screen
+let slept = false; // the TV went to standby, or a Frame showed art, and hasn't been turned on since
+let wakeUntil = 0; // with automatic return off, AeroTizen may still open until this time
+let lastTickAt = 0;
+let powerReadAt = 0;
 let homeReady = false; // the saved Home mode has been read; until then every watch is refused
 let bootFallback: ServiceTimer | undefined;
 let bootTimer: ServiceTimer | undefined;
@@ -529,6 +536,7 @@ function standAside(result: AppSnapshot, knownApp?: string | null, visibleOnly =
     return false;
   }
   invalidate("another app is active");
+  wakeUntil = 0;
   state.watched = id;
   state.seen = result.visible === id;
   resetWatchedTiming();
@@ -553,6 +561,7 @@ function launchNow(why: string) {
 function commitLaunch(why: string) {
   state.lastLaunch = Date.now();
   bootHeld = false;
+  wakeUntil = 0;
   state.watched = null;
   state.seen = false;
   state.guard.lastBlocked = null;
@@ -714,8 +723,41 @@ function recheck(candidate: LaunchCandidate, cb: () => void) {
     }
   });
 }
+function returnAllowed() {
+  return state.automaticReturn || Date.now() < wakeUntil;
+}
+// Turning the TV on counts as startup, which works even while automatic return is off. The
+// service can run through standby, so bootLaunch() alone would miss it.
+function noticeWake(sinceLastTick: number) {
+  if (sinceLastTick > SUSPEND_GAP_MS || state.guard.artMode === "on") {
+    slept = true;
+  }
+  const now = Date.now();
+  if (now - powerReadAt < POWER_POLL_INTERVAL_MS) {
+    return;
+  }
+  powerReadAt = now;
+  get(SAMSUNG_INFO_PATH, function (info) {
+    const power = object(info?.device)?.PowerState;
+    if (!info || state.automaticReturn || !watcherEnabled()) {
+      return;
+    }
+    if (power === "standby" || power === "off") {
+      slept = true;
+      wakeUntil = 0;
+    } else if (slept && state.guard.artMode !== "on") {
+      slept = false;
+      wakeUntil = Date.now() + WAKE_OPEN_WINDOW_MS;
+      resetHiddenTiming();
+    }
+  });
+}
 function launchSelf(why: string) {
   if (pending || state.leaving || stopped || !permitted()) {
+    return;
+  }
+  if (why !== "boot" && !returnAllowed()) {
+    block("automatic return is off");
     return;
   }
   if (!isFrame()) {
@@ -770,12 +812,12 @@ function launchSelf(why: string) {
 
 function tick() {
   state.heartbeats += 1;
-  if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
-    return;
+  const sinceLastTick = lastTickAt ? Date.now() - lastTickAt : 0;
+  lastTickAt = Date.now();
+  if (!state.automaticReturn && watcherEnabled()) {
+    noticeWake(sinceLastTick);
   }
-  // Opening at startup does not depend on these checks, so it still works.
-  if (!state.automaticReturn) {
-    block("automatic return is off");
+  if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
     return;
   }
   // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
@@ -832,6 +874,7 @@ function tick() {
     if (me.visible) {
       state.selfVisible = true;
       state.hiddenSince = 0;
+      wakeUntil = 0;
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
       // app has had time to cover it. A real return to the launcher resets it through /home.
       if (now - state.watchAt >= WATCH_COVER_GRACE_MS) {
@@ -872,6 +915,7 @@ function tick() {
         }
         if (watched.visible) {
           state.seen = true;
+          wakeUntil = 0;
           state.watchedHiddenSince = 0;
         } else if (state.seen) {
           if (!state.watchedHiddenSince) {
@@ -880,8 +924,14 @@ function tick() {
           const grace = isFrame() ? FRAME_HIDDEN_GRACE_MS : WATCHED_HIDDEN_GRACE_MS;
           if (Date.now() - state.watchedHiddenSince >= grace) {
             const reason = "home pressed in " + id;
-            if (bootHeld && state.guard.capability === "unknown") {
-              // A TV shortcut can replace the watched app while the boot fallback waits.
+            if (!returnAllowed()) {
+              block("automatic return is off");
+              done();
+              return;
+            }
+            if ((bootHeld && state.guard.capability === "unknown") || !state.automaticReturn) {
+              // A TV shortcut can replace the watched app while the boot fallback waits, and a TV
+              // can wake up to a different app than the one it slept with.
               scanBeforeBootFallback(function (result) {
                 if (valid() && (result.complete || result.visible) && !standAside(result, id, true)) {
                   launchSelf(reason);
@@ -929,6 +979,13 @@ function tick() {
       done();
       return;
     }
+    if (!returnAllowed()) {
+      block("automatic return is off");
+      done();
+      return;
+    }
+    // Apps may have started in the background meanwhile; only one on screen counts then.
+    const visibleOnly = !state.automaticReturn;
     const scanAt = Date.now();
     const scanInventory = state.guard.capability === "unknown" ? scanBeforeBootFallback : scan;
     scanInventory(function (result) {
@@ -939,7 +996,7 @@ function tick() {
       // While the TV type is unknown, a partial scan can identify a visible app.
       // Wait for a complete scan before using it to open AeroTizen.
       const allowPartial = !isFrame() && (state.guard.capability !== "unknown" || result.visible !== null);
-      if ((result.complete || allowPartial) && !standAside(result)) {
+      if ((result.complete || allowPartial) && !standAside(result, null, visibleOnly)) {
         launchSelf("covered without an app");
       }
       // Scans that hit their deadline are logged by snapshot() as scan-timeout.
@@ -1204,6 +1261,8 @@ export const onStart = () => {
     }
     if (pathname === "/watch" || pathname === "/home") {
       state.automaticReturn = query.return !== AUTOMATIC_RETURN_OFF;
+      slept = false;
+      wakeUntil = 0;
     }
     if (pathname === "/watch" && watcherEnabled()) {
       invalidate("app launch requested");
