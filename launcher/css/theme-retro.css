@@ -33,7 +33,6 @@ body[data-theme="retro"] {
   --home-card-focus-gap: #fff4e0;
   --home-card-focus-shadow: 0 0 0 4px var(--home-card-focus-gap), var(--theme-stripes);
   --home-card-focus-shadow-top: var(--home-card-focus-shadow);
-  --home-card-sheen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='rgb(255,200,46)' d='M100 72V79L79 100H72Z'/%3E%3Cpath fill='rgb(242,69,42)' d='M100 79V86L86 100H79Z'/%3E%3Cpath fill='rgb(43,127,224)' d='M100 86V100H86Z'/%3E%3C/svg%3E");
   --home-card-focus-transform: translate3d(-8px, -8px, 0) scale(1.03);
   --home-card-move-shadow: var(--home-card-focus-shadow);
   --home-row-clearance: 96px;
