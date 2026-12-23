@@ -25,6 +25,7 @@ test("Hebrew and Arabic read right to left, other languages left to right", () =
 test("Hebrew keeps placeholder values in translated phrases", () => {
   const { t } = createTranslations("he").getSnapshot();
   assert.equal(t("common.samsungHome"), "מסך הבית של Samsung");
+  assert.equal(t("settings.bluetooth.title"), "בלוטות׳");
   assert.equal(t("apps.openFailedDetail", { name: "My App", reason: "test" }), "לא ניתן היה לפתוח את My App: test");
 });
 
