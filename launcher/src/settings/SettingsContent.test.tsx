@@ -1,0 +1,112 @@
+import { act } from "@testing-library/preact";
+import { afterEach, expect, test, vi } from "vitest";
+
+import { bindLauncherKeys } from "../app/bindLauncherKeys";
+import type { LauncherUpdateNotice } from "../contracts/updates";
+import { launcherConfig } from "../launcherConfig";
+import type { LauncherPlatform, LauncherRuntime } from "../platform/tizen/launcherRuntime";
+import { createSettingsService } from "../services/createSettingsService";
+import { createTranslations } from "../shared/i18n/createTranslations";
+import { createStore } from "../shared/state/createStore";
+import { createTestStatus } from "../test/createTestStatus";
+
+import { mountSettings } from "./index";
+
+const { KEY } = launcherConfig;
+const CONTROL_SIZE = 100;
+
+const disposers: (() => void)[] = [];
+afterEach(() => {
+  disposers.splice(0).forEach((dispose) => dispose());
+  vi.restoreAllMocks();
+});
+
+// The test DOM has no layout: give each settings field its own row of controls.
+const layOutFields = () => {
+  vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) {
+    return this.closest("[hidden]") ? null : document.body;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(CONTROL_SIZE);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const field = this.closest("[data-settings-field]");
+    const row = field ? [...document.querySelectorAll("[data-settings-field]")].indexOf(field) + 1 : 0;
+    const column = field ? [...field.querySelectorAll("[data-key]")].indexOf(this) : 0;
+    return new DOMRect(column * CONTROL_SIZE, row * CONTROL_SIZE, CONTROL_SIZE, CONTROL_SIZE);
+  });
+};
+
+const openSettings = () => {
+  layOutFields();
+  const settings = createSettingsService({
+    locale: { timeFormat: () => "24", tempUnit: () => "C" },
+    speedRange: launcherConfig.SPEED,
+    storage: { getItem: () => null, setItem: () => undefined },
+    storageKey: launcherConfig.STORAGE_KEY,
+  });
+  const runtime = {
+    apps: createStore({ all: [] }),
+    bluetooth: createStore({ adapter: "unavailable", found: [], paired: [] }),
+    clock: { DATE_FORMATS: [], formatTime: () => "" },
+    config: launcherConfig,
+    inputs: { ...createStore({ sources: [] }), canLearnIpControlInput: () => false },
+    weather: createTestStatus().weather,
+  } as unknown as LauncherRuntime;
+  const platform = {
+    backgrounds: { list: [], webGL: createStore(undefined) },
+  } as unknown as LauncherPlatform;
+  const updates: LauncherUpdateNotice = {
+    ...createStore({
+      check: "idle",
+      install: "unsupported",
+      installedVersion: "1.0.0",
+      latestVersion: null,
+      releaseNotes: [],
+      unread: false,
+    } as const),
+    acknowledge: () => undefined,
+    checkNow: () => undefined,
+    install: () => undefined,
+    tizenVersion: null,
+  };
+  const host = document.body.appendChild(document.createElement("div"));
+  void act(() => {
+    const { bridge, dispose } = mountSettings(runtime, platform, settings, host, createTranslations("en"), updates);
+    bridge.open();
+    disposers.push(bindLauncherKeys(document, KEY, [bridge.inputScope]), dispose, () => host.remove());
+  });
+  const press = (keyCode: number) => {
+    void act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { keyCode, bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent("keyup", { keyCode, bubbles: true }));
+    });
+  };
+  // Names the settings that Down passes on its way to the last one.
+  const walkDown = () => {
+    const passed: (string | undefined)[] = [];
+    for (;;) {
+      press(KEY.DOWN);
+      const setting = document.querySelector<HTMLElement>("[data-focused]")?.dataset.key?.split(":")[0];
+      if (setting === passed[passed.length - 1]) {
+        return passed;
+      }
+      passed.push(setting);
+    }
+  };
+  return { press, settings, walkDown };
+};
+
+test("Down follows the rows that the chosen launcher layout shows", () => {
+  const { press, settings, walkDown } = openSettings();
+  press(KEY.RIGHT);
+  press(KEY.RIGHT);
+  press(KEY.ENTER);
+  expect(settings.getSnapshot().homeLayout).toBe("cinema");
+  const cinemaRows = walkDown();
+  expect(cinemaRows).toContain("home-card-columns");
+  expect(cinemaRows).not.toContain("home-app-layout");
+
+  cinemaRows.forEach(() => press(KEY.UP));
+  press(KEY.ENTER);
+  expect(settings.getSnapshot().homeLayout).toBe("standard");
+  expect(walkDown()).toContain("home-app-layout");
+});

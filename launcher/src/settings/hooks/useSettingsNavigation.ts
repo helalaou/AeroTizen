@@ -1,6 +1,7 @@
 import { flushSync } from "preact/compat";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 
+import type { HomeLayoutId } from "../../shared/homeLayout";
 import { useStore } from "../../shared/hooks/useStore";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Direction } from "../../shared/navigation/createNavigation";
@@ -14,6 +15,7 @@ interface Layout extends SettingsInventorySnapshot {
   continueEnabled: boolean;
   dateEnabled: boolean;
   hdmiExceptionsEnabled: boolean;
+  homeLayout: HomeLayoutId;
   locationLabel?: string;
   timeEnabled: boolean;
   weatherEnabled: boolean;
@@ -37,6 +39,7 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
+    homeLayout,
   }: Layout,
 ) => {
   const { language } = useTranslation();
@@ -86,6 +89,7 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
+    homeLayout,
     language,
     navigation,
     settings,
