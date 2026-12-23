@@ -363,7 +363,7 @@ theme-based tile until artwork loads. Failed or missing images keep that same
 placeholder. Per-app colours, generated gradients and bundled fallback logos are
 not part of the production catalogue.
 If Samsung artwork is unavailable, a square package icon of at least 304 × 304
-pixels fills the tile. Other package icons appear smaller with the app name
+pixels fills the tile, and a banner up to 16:9 spans its width. Other package icons appear smaller with the app name
 beneath them.
 Keep the catalogue as plain JSON. Image files and cache paths do not belong in it.
 

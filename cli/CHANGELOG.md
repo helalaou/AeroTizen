@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.3.0](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.3...cli-v3.3.0) (2026-12-22)
+
+
+### Features
+
+* **cli:** add partner certificates for apps that need them ([#435](https://github.com/helalaou/AeroTizen/issues/435)) ([fb24c0b](https://github.com/helalaou/AeroTizen/commit/fb24c0bffa9bb95e4664c0bb251b4b26e9f663d2))
+
+
+### Bug Fixes
+
+* **cli:** read only the device ID from getduid ([#458](https://github.com/helalaou/AeroTizen/issues/458)) ([ec21e24](https://github.com/helalaou/AeroTizen/commit/ec21e24d1d067ee13557506c64549f065503169b))
+* **cli:** reject debloat numbers outside the list ([#471](https://github.com/helalaou/AeroTizen/issues/471)) ([5d9102d](https://github.com/helalaou/AeroTizen/commit/5d9102dbcfb02ea39420084f53bc900ec2e45a53))
+* **cli:** suggest checking the firewall when the TV can't connect back ([#438](https://github.com/helalaou/AeroTizen/issues/438)) ([e84a0c5](https://github.com/helalaou/AeroTizen/commit/e84a0c5716304bde3257ecd6114e8b8fc786fb0d))
+
 ## [3.2.3](https://github.com/helalaou/AeroTizen/compare/cli-v3.2.2...cli-v3.2.3) (2026-12-10)
 
 
