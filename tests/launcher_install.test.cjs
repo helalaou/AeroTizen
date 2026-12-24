@@ -220,6 +220,13 @@ for (const [name, options] of Object.entries({
   });
 }
 
+test("a start that can't read the record keeps the stored launcher", () => {
+  const tv = createTv();
+  tv.files.set(STORED.pageFile, "kept");
+  createInstaller({ stored: null, tv });
+  assert.deepEqual([...tv.files.keys()], [STORED.pageFile]);
+});
+
 test("leftovers from an interrupted update are replaced", async () => {
   const tv = createTv();
   tv.files.set("wgt-private/launcher/3.9.0/js/old.js", "old");

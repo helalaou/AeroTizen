@@ -1,4 +1,6 @@
 import type { LauncherInstallPlatform } from "../../contracts/launcherInstall";
+import type { RecordHost } from "../../shared/createRecordStorage";
+import { createRecordStorage } from "../../shared/createRecordStorage";
 import type { InstalledApp } from "../../shared/storedLauncher";
 import { readInstallTime, readStoredLauncher, saveStoredLauncher } from "../../shared/storedLauncher";
 
@@ -15,7 +17,7 @@ interface InstallHost {
   readonly localStorage: Storage;
   readonly location: Pick<Location, "href" | "replace">;
   readonly Response: typeof Response;
-  readonly tizen?: (InstalledApp & { filesystem?: Partial<UpdateFilesystem> }) | null;
+  readonly tizen?: (InstalledApp & RecordHost["tizen"] & { filesystem?: Partial<UpdateFilesystem> }) | null;
   readonly XMLHttpRequest: typeof XMLHttpRequest;
 }
 
@@ -56,7 +58,7 @@ export const createLauncherInstallPlatform = (host: InstallHost): LauncherInstal
     installedAt: () => readInstallTime(host.tizen),
     openPage: (page) => host.location.replace(page),
     page: host.location.href.split(/[?#]/)[0],
-    readStored: () => readStoredLauncher(host.localStorage),
-    saveStored: (launcher) => saveStoredLauncher(host.localStorage, launcher),
+    readStored: () => readStoredLauncher(createRecordStorage(host)),
+    saveStored: (launcher) => saveStoredLauncher(createRecordStorage(host), launcher),
   };
 };

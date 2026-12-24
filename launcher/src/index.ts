@@ -51,6 +51,7 @@ import { createWeatherService } from "./services/createWeatherService";
 import { createLauncherInstaller } from "./services/launcherInstall/createLauncherInstaller";
 import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
+import { createRecordStorage } from "./shared/createRecordStorage";
 import { confirmFinishedUpdate, readFinishedUpdate } from "./shared/storedLauncher";
 
 const createPlatform = <Platform>(create: () => Platform, override?: (platform: Platform) => Platform) => {
@@ -251,7 +252,7 @@ const updateNotice = mountUpdateNotice(updateNoticeHost, {
   onDismiss: () => {
     runtime.homeScreen?.focus();
     try {
-      confirmFinishedUpdate(localStorage);
+      confirmFinishedUpdate(createRecordStorage(window));
     } catch {
       // Without free storage, the notice shows again at the next start.
     }
@@ -259,7 +260,7 @@ const updateNotice = mountUpdateNotice(updateNoticeHost, {
 });
 const showFinishedUpdate = () => {
   try {
-    const update = readFinishedUpdate(localStorage, location.href.split(/[?#]/)[0]);
+    const update = readFinishedUpdate(createRecordStorage(window), location.href.split(/[?#]/)[0]);
     if (update) {
       updateNotice.show(update);
     }

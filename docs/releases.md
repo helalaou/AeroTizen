@@ -2,9 +2,9 @@
 
 AeroTizen has two release streams in one repository:
 
-| Component | Tag | Version files | Release notes |
-|---|---|---|---|
-| CLI | `cli-vX.Y.Z` | `cli/src/aerotizen/__init__.py` | `cli/CHANGELOG.md` |
+| Component            | Tag               | Version files                                 | Release notes           |
+| -------------------- | ----------------- | --------------------------------------------- | ----------------------- |
+| CLI                  | `cli-vX.Y.Z`      | `cli/src/aerotizen/__init__.py`               | `cli/CHANGELOG.md`      |
 | Launcher and watcher | `launcher-vX.Y.Z` | `launcher/version.txt`, `launcher/config.xml` | `launcher/CHANGELOG.md` |
 
 Release Please manages both versions from `.release-please-manifest.json`. The existing
@@ -208,6 +208,10 @@ An app can't replace its own installed files. **Update now** downloads the relea
 checks it against the SHA-256 digest in `launcher-release.json`, and unpacks it into
 the app's private storage. From then on the installed page opens the stored copy at
 startup. Installing any version from a computer removes the stored copy.
+
+The TV keeps one stored copy, about 4.3 MB. Older ones are deleted at the next start.
+`record.json` beside it says which version to open. It is a file because the TV sometimes
+starts the app before `localStorage` can be read.
 
 If the stored copy loads without showing Home, or two starts end before it shows Home,
 the installed launcher runs again.

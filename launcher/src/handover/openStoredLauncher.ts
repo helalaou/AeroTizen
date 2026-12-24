@@ -1,3 +1,5 @@
+import type { RecordHost } from "../shared/createRecordStorage";
+import { createRecordStorage } from "../shared/createRecordStorage";
 import type { InstalledApp, StoredLauncher } from "../shared/storedLauncher";
 import {
   forgetStoredLauncher,
@@ -14,7 +16,14 @@ export interface HandoverHost {
   readonly localStorage: Storage;
   readonly location: Pick<Location, "href" | "replace">;
   stop(): void;
-  readonly tizen?: (InstalledApp & { filesystem?: { pathExists?(path: string): boolean } }) | null;
+  readonly tizen?:
+    | (InstalledApp & {
+        filesystem?: NonNullable<RecordHost["tizen"]>["filesystem"] & {
+          deleteDirectory?(path: string, recursive: boolean): void;
+          pathExists?(path: string): boolean;
+        };
+      })
+    | null;
 }
 
 export interface LauncherHandover {
@@ -26,7 +35,7 @@ const NOTHING_TO_CONFIRM: LauncherHandover = { confirmStart: () => {} };
 
 const saveIfPossible = (host: HandoverHost, launcher: StoredLauncher) => {
   try {
-    saveStoredLauncher(host.localStorage, launcher);
+    saveStoredLauncher(createRecordStorage(host), launcher);
   } catch {
     // Neither a working Home nor the way back to the installed page may depend on free storage.
   }
@@ -52,7 +61,9 @@ const watchStoredStart = (host: HandoverHost, stored: StoredLauncher): LauncherH
 const openFromInstalledPage = (host: HandoverHost, stored: StoredLauncher) => {
   const installedAt = readInstallTime(host.tizen);
   if (!Number.isNaN(installedAt) && installedAt !== stored.installedAt) {
-    forgetStoredLauncher(host.localStorage);
+    forgetStoredLauncher(createRecordStorage(host));
+    // Nothing opens the stored copy anymore, so free its space.
+    host.tizen?.filesystem?.deleteDirectory?.(stored.pageFile.slice(0, stored.pageFile.lastIndexOf("/")), true);
     return;
   }
   if (stored.failed) {
@@ -63,11 +74,11 @@ const openFromInstalledPage = (host: HandoverHost, stored: StoredLauncher) => {
     return;
   }
   if (stored.unconfirmedStarts >= MAX_UNCONFIRMED_STARTS) {
-    saveStoredLauncher(host.localStorage, { ...stored, failed: true });
+    saveStoredLauncher(createRecordStorage(host), { ...stored, failed: true });
     return;
   }
   // If this can't be saved, the installed launcher opens: a stored copy that fails would come back every time.
-  saveStoredLauncher(host.localStorage, { ...stored, unconfirmedStarts: stored.unconfirmedStarts + 1 });
+  saveStoredLauncher(createRecordStorage(host), { ...stored, unconfirmedStarts: stored.unconfirmedStarts + 1 });
   // Keep the installed launcher from starting while the page changes.
   host.stop();
   host.location.replace(stored.page);
@@ -76,7 +87,7 @@ const openFromInstalledPage = (host: HandoverHost, stored: StoredLauncher) => {
 // Runs first in both the installed and the stored page.
 export const openStoredLauncher = (host: HandoverHost): LauncherHandover => {
   try {
-    const stored = readStoredLauncher(host.localStorage);
+    const stored = readStoredLauncher(createRecordStorage(host));
     if (stored && host.location.href.split(/[?#]/)[0] === stored.page) {
       return watchStoredStart(host, stored);
     }

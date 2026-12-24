@@ -36,7 +36,10 @@ export const createLauncherInstaller = (
   // The installed page opens the stored copy, and still owns the permissions and the Watcher.
   const installedVersion = runsStored ? stored.installedVersion : runningVersion;
   const installedPage = runsStored ? stored.installedPage : platform.page;
-  platform.files.removeOthers(stored && !stored.failed ? stored.version : null);
+  // Without a record, a stored copy may still be in use: the TV can fail to read the record.
+  if (stored) {
+    platform.files.removeOthers(stored.failed ? null : stored.version);
+  }
 
   return {
     failedVersion: stored?.failed ? stored.version : null,

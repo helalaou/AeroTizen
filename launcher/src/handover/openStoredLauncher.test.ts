@@ -55,10 +55,14 @@ test("the installed page stops loading and opens the stored launcher", () => {
   expect(readStoredLauncher(localStorage)).toEqual({ ...STORED, unconfirmedStarts: 1 });
 });
 
-test("a later install from a computer ends the use of the stored launcher", () => {
+test("a later install from a computer ends the use of the stored launcher and deletes it", () => {
   saveStoredLauncher(localStorage, STORED);
-  expect(startInstalled({ installedAt: INSTALLED_AT + 1000 }).replace).not.toHaveBeenCalled();
+  const { host, replace } = createHost(INSTALLED_PAGE, { installedAt: INSTALLED_AT + 1000 });
+  const deleteDirectory = vi.fn();
+  openStoredLauncher({ ...host, tizen: { ...host.tizen, filesystem: { deleteDirectory } } });
+  expect(replace).not.toHaveBeenCalled();
   expect(readStoredLauncher(localStorage)).toBeNull();
+  expect(deleteDirectory).toHaveBeenCalledExactlyOnceWith("wgt-private/launcher/3.9.0", true);
 });
 
 test.each([

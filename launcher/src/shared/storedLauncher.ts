@@ -31,7 +31,7 @@ export interface InstalledApp {
   readonly application?: { getAppInfo?(): { installDate?: Date } };
 }
 
-type LauncherStorage = Pick<Storage, "getItem" | "removeItem" | "setItem">;
+export type LauncherStorage = Pick<Storage, "getItem" | "removeItem" | "setItem">;
 
 const isStoredLauncher = (value: Partial<Record<keyof StoredLauncher, unknown>> | null): value is StoredLauncher =>
   value !== null &&
