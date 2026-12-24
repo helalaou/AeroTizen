@@ -13,21 +13,32 @@ import { previewAppIcons } from "./previewAppIcons";
 import { previewAppId } from "./previewApps";
 
 const CARD_ART_BASE_URL = "https://images.metahub.space/background/small/";
+const YOUTUBE_THUMBNAIL_BASE_URL = "https://i.ytimg.com/vi/";
+const YOUTUBE_SOURCE_NAME = "YouTube";
+const YOUTUBE_SOURCE_ID = previewAppId(YOUTUBE_SOURCE_NAME);
 
-interface PreviewProgramme {
-  readonly artworkId: string;
+interface PreviewPlayback {
   readonly durationSeconds: number;
-  readonly episode?: number;
   readonly playbackSeconds: number;
+  readonly title: string;
+}
+
+interface PreviewFilmOrSeries extends PreviewPlayback {
+  readonly artworkId: string;
+  readonly episode?: number;
   readonly releaseYear: number;
   readonly season?: number;
-  readonly sourceName: Parameters<typeof previewAppId>[0];
-  readonly title: string;
+  readonly sourceName: Exclude<Parameters<typeof previewAppId>[0], typeof YOUTUBE_SOURCE_NAME>;
+}
+
+interface PreviewYouTubeVideo extends PreviewPlayback {
+  readonly sourceName: typeof YOUTUBE_SOURCE_NAME;
+  readonly videoId: string;
 }
 
 // The titles and episodes are real. Viewing history belongs only to the demo.
 /* eslint-disable launcher-i18n/translated-copy -- Programme titles are sample content metadata, like source-provided titles. */
-const programmes: readonly PreviewProgramme[] = [
+const programmes: readonly (PreviewFilmOrSeries | PreviewYouTubeVideo)[] = [
   {
     title: "Stranger Things",
     sourceName: "Netflix",
@@ -45,6 +56,13 @@ const programmes: readonly PreviewProgramme[] = [
     releaseYear: 2024,
     durationSeconds: 7260,
     playbackSeconds: 0,
+  },
+  {
+    title: "Installing Smart Hub Apps on your TV",
+    sourceName: YOUTUBE_SOURCE_NAME,
+    videoId: "AFdQxkoKGJA",
+    durationSeconds: 96,
+    playbackSeconds: 42,
   },
   {
     title: "The Expanse",
@@ -85,6 +103,13 @@ const programmes: readonly PreviewProgramme[] = [
     playbackSeconds: 798,
   },
   {
+    title: "How to move and rearrange Apps on your TV",
+    sourceName: YOUTUBE_SOURCE_NAME,
+    videoId: "6wndUMdfoNw",
+    durationSeconds: 68,
+    playbackSeconds: 15,
+  },
+  {
     title: "Severance",
     sourceName: "Apple TV",
     artworkId: "tt11280740",
@@ -107,26 +132,39 @@ export const previewContinueSources = Object.freeze(
 );
 
 const items: readonly ContinueFeedItem[] = Object.freeze(
-  programmes.map(
-    ({ title, sourceName, artworkId, releaseYear, season = 0, episode = 0, durationSeconds, playbackSeconds }) =>
-      Object.freeze({
-        key: "demo-" + artworkId,
-        title,
-        sourceId: previewAppId(sourceName),
-        sourceName,
-        season,
-        episode,
-        releaseYear,
-        mediaKind: episode ? "tv" : "movie",
-        // Like Samsung feeds, the other sample sources match by title and year.
-        imdbId: sourceName === "Stremio" ? artworkId : undefined,
-        duration: durationSeconds,
-        playback: playbackSeconds,
-        backgroundImage: CARD_ART_BASE_URL + artworkId + "/img",
-        payload: "",
-        timestamp: 0,
-      }),
-  ),
+  programmes.map((programme): ContinueFeedItem => {
+    const { title, sourceName, durationSeconds, playbackSeconds } = programme;
+    const item = {
+      title,
+      sourceId: previewAppId(sourceName),
+      sourceName,
+      duration: durationSeconds,
+      playback: playbackSeconds,
+      payload: "",
+      timestamp: 0,
+    };
+    if (programme.sourceName === YOUTUBE_SOURCE_NAME) {
+      return Object.freeze({
+        ...item,
+        key: "demo-youtube-" + programme.videoId,
+        season: 0,
+        episode: 0,
+        thumbnailImage: YOUTUBE_THUMBNAIL_BASE_URL + programme.videoId + "/maxresdefault.jpg",
+      });
+    }
+    const { artworkId, releaseYear, season = 0, episode = 0 } = programme;
+    return Object.freeze({
+      ...item,
+      key: "demo-" + artworkId,
+      season,
+      episode,
+      releaseYear,
+      mediaKind: episode ? "tv" : "movie",
+      // Like Samsung feeds, the other sample sources match by title and year.
+      imdbId: sourceName === "Stremio" ? artworkId : undefined,
+      backgroundImage: CARD_ART_BASE_URL + artworkId + "/img",
+    });
+  }),
 );
 
 export const createPreviewContinueWatching = (
@@ -134,7 +172,7 @@ export const createPreviewContinueWatching = (
 ): ContinueWatchingService => {
   const artwork = createCinemetaArtworkLookup({
     createRequest: () => new XMLHttpRequest(),
-    excludedSourceIds: new Set(),
+    excludedSourceIds: new Set([YOUTUBE_SOURCE_ID]),
     storage: {
       getItem: (key) => localStorage.getItem(key),
       setItem: (key, value) => localStorage.setItem(key, value),
