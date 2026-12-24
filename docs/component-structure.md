@@ -128,6 +128,10 @@ Closing, hiding or replacing a scope cancels its pending input; releases never m
 to the newly exposed screen. Activation subscriptions cancel pending input before
 another key event, including Home's long-press timer.
 
+`bindSettingsBackHold` closes Settings when Back stays down for the shared long-press time.
+It is bound before the launcher keys and acts only while Settings is the front screen, because the
+first Back can replace the scope that received the press.
+
 `createLauncherInputScopes` adapts Fireplace and input playback, then receives the
 Settings and Home input scopes in that priority order. Screen-owned scopes keep
 existing commands while controls adopt scoped actions. Services retain device calls
