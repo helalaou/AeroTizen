@@ -6,6 +6,7 @@ const CONTINUE_WATCHING_COUNT = 7;
 const CONTINUE_WATCHING_SOURCE_COUNT = 5;
 const INPUT_CARD_COUNT = 4;
 const GLASS_FOCUS_COLOUR = "rgb(237, 242, 255)";
+const SETTINGS_KEY = "aerotizen.settings.v1";
 test.beforeEach(async ({ page }) => {
   await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
@@ -94,4 +95,47 @@ test("static demo loads its own sample data and assets from a project subpath", 
   await expect(launcher.locator("#toast")).toHaveText("Would switch to HDMI 5");
   expect(bridgeRequests).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("a Pages demo preset reaches the launcher and preserves saved preferences", async ({ page }) => {
+  const launcher = page.frameLocator("iframe");
+  const saved = {
+    theme: "frost",
+    homeLayout: "standard",
+    continueWatching: false,
+    showWeather: false,
+  };
+  await page.goto(DEMO_URL);
+  await expect(launcher.locator("#grid")).toBeVisible();
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [SETTINGS_KEY, JSON.stringify(saved)]);
+
+  await test.step("open the preset from the Pages URL", async () => {
+    await page.goto(
+      DEMO_URL +
+        "?theme=halo&layout=cinema&coverArt=1&continueWatching=1&continueWatchingHeading=0&continueWatchingApps=netflix",
+    );
+    await expect(launcher.locator("body")).toHaveAttribute("data-theme", "halo");
+    await expect(launcher.locator("[data-home]")).toHaveAttribute("data-layout", "cinema");
+    const row = launcher.locator("#continue-items");
+    await expect(row).toHaveAttribute("data-cover-art", "true");
+    const programmes = row.locator("[data-key]");
+    await expect(programmes).toHaveCount(1);
+    await expect(programmes.first()).toHaveAccessibleName(/Stranger Things.*Netflix/);
+  });
+
+  await test.step("edit Settings for the visit and return to the saved preferences", async () => {
+    await launcher.locator("#gear").click();
+    await openCategory(launcher, "apps");
+    await expect(launcher.getByRole("switch", { name: "Show Continue Watching heading" })).not.toBeChecked();
+    const toggle = launcher.getByRole("switch", { name: "Continue Watching", exact: true });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    expect(await page.evaluate((key) => localStorage.getItem(key), SETTINGS_KEY)).toBe(JSON.stringify(saved));
+
+    await page.goto(DEMO_URL);
+    await expect(launcher.locator("body")).toHaveAttribute("data-theme", "frost");
+    await expect(launcher.locator("[data-home]")).toHaveAttribute("data-layout", "standard");
+    await expect(launcher.locator("#continue-section")).toBeHidden();
+  });
 });

@@ -313,6 +313,24 @@ The separate `aerotizen-inspect` Python command has been replaced by `aerotizen 
 for a local build without the badge. For a fork's published app, use
 `aerotizen install launcher --release-repo OWNER/REPO`.
 
+### Demo URL presets
+
+Use a query string in the Vite preview or the GitHub Pages demo to share a specific view.
+For example, open the [Halo and Cinema preset](https://helalaou.github.io/AeroTizen/?theme=halo&layout=cinema&coverArt=1&continueWatching=1&continueWatchingApps=all).
+
+| Parameter                 | Values                                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `theme`                   | `classic`, `glass`, `pop`, `frost`, `gloss`, `amethyst`, `mint`, `halo` or `retro`                                                |
+| `layout`                  | `standard` or `cinema`                                                                                                            |
+| `coverArt`                | `1` or `0` to show or hide cover art                                                                                              |
+| `continueWatching`        | `1` or `0` to turn Continue Watching on or off                                                                                    |
+| `continueWatchingHeading` | `1` or `0` to show or hide its heading                                                                                            |
+| `continueWatchingApps`    | `all`, an empty value for no apps, or a comma-separated list of `apple-tv`, `disney-plus`, `netflix`, `prime-video` and `stremio` |
+
+The three toggles also accept `true` and `false`. Unknown parameters and invalid values are ignored.
+Valid options take priority over saved preferences for that visit. Changes in Settings during a
+preset visit are temporary. Open the demo with no preset to return to your saved settings.
+
 ## Releases
 
 The CLI and TV launcher have independent versions, release PRs, and GitHub releases.
