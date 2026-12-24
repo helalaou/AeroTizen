@@ -1,4 +1,5 @@
 import type { ContinueWatchingProvider } from "../../contracts/continueWatching";
+
 import type { LauncherRuntime } from "./launcherRuntime";
 
 export const AIO_APP_ID = "io.github.viren070.aiostreams";
