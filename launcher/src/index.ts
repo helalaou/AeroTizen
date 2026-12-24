@@ -34,6 +34,7 @@ import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
 import { createLauncherInstallPlatform } from "./platform/tizen/createLauncherInstallPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
 import { createNetworkPlatform } from "./platform/tizen/createNetworkPlatform";
+import { AIO_APP_ID, createAioContinueWatchingProvider } from "./platform/tizen/createAioContinueWatchingProvider";
 import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSamsungContinueWatchingProvider";
 import { createStremioContinueWatchingProvider } from "./platform/tizen/createStremioContinueWatchingProvider";
 import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
@@ -199,7 +200,7 @@ const continueWatching =
     artwork: createCinemetaArtworkLookup({
       createRequest: () => new XMLHttpRequest(),
       excludedSourceIds: new Set(
-        appCatalog.apps.find(({ key }) => key === "youtube")?.variants.map(({ appId }) => appId),
+        [AIO_APP_ID, ...(appCatalog.apps.find(({ key }) => key === "youtube")?.variants.map(({ appId }) => appId) || [])],
       ),
       storage: {
         getItem: (key) => localStorage.getItem(key),
@@ -212,6 +213,7 @@ const continueWatching =
     now: () => Date.now(),
     platform: createContinueWatchingPlatform(window),
     providers: [
+      createAioContinueWatchingProvider(runtime, window),
       createStremioContinueWatchingProvider({
         catalog: appCatalog,
         runtime,

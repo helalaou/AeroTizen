@@ -97,7 +97,7 @@ export const createContinueWatchingService = ({
     providers.forEach((provider) => provider.cancel());
   };
   const isSelected = (source: ContinueSource) =>
-    !!source.storeId && settings.getSnapshot().continueWatchingApps.includes(source.id);
+    !!(source.storeId || source.localFeedId) && settings.getSnapshot().continueWatchingApps.includes(source.id);
   const updateMessage = () => {
     if (!apps.getSnapshot().ready) {
       messageKey = "continue.findingApps";
@@ -156,6 +156,7 @@ export const createContinueWatchingService = ({
       const values: unknown[] = !failed && Array.isArray(records) ? records : [];
       const count = checked ? values.length : normalizeContinueItems(source, values, now()).length;
       if (
+        !source.localFeedId &&
         !checked &&
         (failed ? warmup : !count) &&
         retry(attempt, warmup, () => read(candidate, token, attempt + 1, warmup))
@@ -217,6 +218,20 @@ export const createContinueWatchingService = ({
       read(candidate, token, 0, false);
     });
   };
+  const scheduleLocal = (token: number) => {
+    const local = [...candidates.values()].filter(
+      (candidate) => candidate.source.localFeedId && isSelected(candidate.source),
+    );
+    if (!local.length || disposed || token !== generation || platform.isHidden()) return;
+    later(() => {
+      if (disposed || token !== generation || platform.isHidden()) return;
+      local.forEach((candidate) => {
+        // Keep the last confirmed snapshot visible until read settles.
+        read(candidate, token, 0, false);
+      });
+      scheduleLocal(token);
+    }, 20000);
+  };
   const refresh = (choicesChanged = false) => {
     if (disposed) {
       return;
@@ -252,7 +267,7 @@ export const createContinueWatchingService = ({
     updateMessage();
     feeds.forEach((_, id) => {
       const candidate = candidates.get(id);
-      if (!candidate || !isSelected(candidate.source)) {
+      if (!candidate || !isSelected(candidate.source) || (candidate.source.localFeedId && platform.isHidden())) {
         feeds.delete(id);
       }
     });
@@ -271,6 +286,7 @@ export const createContinueWatchingService = ({
         read(candidate, token, 0, warmup);
       }
     });
+    scheduleLocal(token);
   };
   const checkClock = () => {
     const wall = now();
@@ -288,7 +304,8 @@ export const createContinueWatchingService = ({
   };
   const watchArtwork = (kind: "backdrop" | "poster", item: ContinueItem, show: (result: ContinueArtwork) => void) => {
     const watch = kind === "backdrop" ? artwork?.watch : artwork?.watchPoster;
-    if (disposed || !watch || !items.some((entry) => entry === item)) {
+    const localSource = !!candidates.get(item.sourceId)?.source.localFeedId;
+    if (disposed || (!watch && !localSource) || !items.some((entry) => entry === item)) {
       show({ status: "ready" });
       return () => {};
     }
@@ -300,7 +317,13 @@ export const createContinueWatchingService = ({
           ? getHomeLayout(preferences.homeLayout).backdropLookup
           : preferences.continueWatchingCoverArt;
       if (!disposed && active && enabled && !platform.isHidden()) {
-        return watch(active, show);
+        // Local providers already supplied validated public artwork. Respect
+        // the launcher setting without storing a third-party artwork history.
+        if (localSource) {
+          show({ status: "ready", url: kind === "poster" ? active.image : active.backdropImage });
+          return undefined;
+        }
+        if (watch) return watch(active, show);
       }
       show({ status: "ready" });
       return undefined;
@@ -346,7 +369,17 @@ export const createContinueWatchingService = ({
             refresh(true);
           }
         }),
-        platform.subscribeVisibility(() => (platform.isHidden() ? cancel() : refresh())),
+        platform.subscribeVisibility(() => {
+          if (!platform.isHidden()) {
+            refresh();
+            return;
+          }
+          cancel();
+          for (const source of sources) {
+            if (source.localFeedId) feeds.delete(source.id);
+          }
+          merge();
+        }),
       ];
       refresh();
     },
