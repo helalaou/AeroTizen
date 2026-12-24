@@ -380,6 +380,8 @@
   "wallpaper.gradientHint": "OK memilih warna. Atas/Bawah: pilih kontrol. Kiri/Kanan: sesuaikan. Tahan untuk menyesuaikan lebih cepat.",
   "appearance.performanceMode": "Mode performa",
   "appearance.performanceHint": "Menonaktifkan animasi latar belakang dan transisi antarmuka untuk navigasi yang lebih mulus.",
+  "appearance.automaticReturn": "Kembali ke {{appName}} secara otomatis",
+  "appearance.automaticReturnHint": "Matikan jika {{appName}} menutupi AirPlay atau browser. Tombol Home kemudian mungkin membuka {{samsung}} Home.",
   "common.cancel": "Batal",
   "weather.homeDisplay": "Cuaca Beranda",
   "weather.showLocationName": "Tampilkan nama lokasi",
