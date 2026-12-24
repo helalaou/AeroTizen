@@ -79,7 +79,6 @@
   width: 64px;
   height: 64px;
   flex: 0 0 64px;
-  margin-right: 18px;
   border: var(--header-gear-border) solid transparent;
   border-radius: 50%;
   display: flex;
@@ -89,6 +88,10 @@
   background: var(--header-icon-surface, transparent);
   box-shadow: var(--header-icon-shadow, none);
   outline: none;
+
+  & + :not([hidden]) {
+    -webkit-margin-start: 18px;
+  }
 
   &[data-focused="true"] {
     background: transparent;

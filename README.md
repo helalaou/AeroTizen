@@ -154,6 +154,7 @@ or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
   <tr>
     <td align="center"><a href="https://github.com/reyzzprjkt"><img src="https://github.com/reyzzprjkt.png?size=100" width="64" height="64" alt="reyzzprjkt"><br><sub>reyzzprjkt</sub></a></td>
     <td align="center"><a href="https://github.com/newgame812007-bit"><img src="https://github.com/newgame812007-bit.png?size=100" width="64" height="64" alt="newgame812007-bit"><br><sub>newgame812007-bit</sub></a></td>
+    <td align="center"><a href="https://github.com/Fikretsun"><img src="https://github.com/Fikretsun.png?size=100" width="64" height="64" alt="Fikretsun"><br><sub>Fikretsun</sub></a></td>
   </tr>
 </table>
 <!-- contributors:end -->
