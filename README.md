@@ -6,8 +6,10 @@
 </h1>
 
 <p align="center">
-  An open-source, ad-free take on the Samsung TV interface,<br />
-  with the tools to clean up the rest of your TV.
+  A modern, lightweight, open-source reimplementation of the Samsung Smart TV interface.<br />
+  It has an ad-free home screen, Continue Watching, HDMI input access, Bluetooth controls and
+  extensive customization, with themes, animated wallpapers, layouts and clocks. It also comes
+  with tools for debloating, ad blocking and system optimization. <b>No root required.</b>
 </p>
 
 <p align="center">
@@ -28,7 +30,7 @@
 
 ## What it does
 
-- **A new Home.** Your apps, HDMI inputs and Continue Watching on one screen, with no ads.
+- **A new Home.** Your apps and HDMI inputs on one screen, with no ads.
   On many TVs, the Home button and power-on can open it too.
 - **Made to be changed.** Pick a theme, a layout and a wallpaper, including animated ones and
   ones that follow the weather. Set the app size, the clock and what shows on Home.
@@ -39,9 +41,9 @@
   with a step-by-step guide, and block more of them with DNS lists.
 - **Many languages**, including right-to-left ones.
 
-Everything runs on the TV after setup, and root is optional. The `aerotizen` command-line tool
-installs it all from your computer. The live demo runs in your browser with sample apps, and
-the arrow keys, Enter and Escape work as the remote.
+Everything runs on the TV after setup. The `aerotizen` command-line tool installs it all from
+your computer. The live demo runs in your browser with sample apps, and the arrow keys, Enter
+and Escape work as the remote.
 
 | Cinema layout | Frost theme, Borealis wallpaper |
 | --- | --- |
@@ -56,9 +58,8 @@ _Browser previews with sample apps and programmes._
 The launcher requires a Samsung TV with **Tizen 5.0 or later**. Check the
 [TV compatibility table](docs/tv-compatibility.md) for your model's Home and startup results.
 
-This guide uses CLI 3.0.0 and launcher 2.7.0. You need a Samsung account and a
-computer on the same network as the TV. The CLI includes its dependencies.
-Developer Mode is sufficient for setup.
+You need a Samsung account and a computer on the same network as the TV. The CLI
+includes its dependencies. Developer Mode is sufficient for setup.
 
 1. **Download the CLI.** Open [GitHub Releases](https://github.com/helalaou/AeroTizen/releases).
    Select the latest stable release whose tag starts with `cli-v`. Extract the archive
