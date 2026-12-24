@@ -380,6 +380,8 @@
   "wallpaper.gradientHint": "OK wählt e Farb. Uf/Ab: Regler uuswähle. Links/Rächts: aapasse. Hebe für schnäller.",
   "appearance.performanceMode": "Powermodus",
   "appearance.performanceHint": "Schaltet Hintergrond-Animatione ond Übergäng ab, dass d Navigation flüssiger lauft.",
+  "appearance.automaticReturn": "Automatisch zrugg zu {{appName}}",
+  "appearance.automaticReturnHint": "Usschalte, wenn {{appName}} AirPlay oder de Browser verdeckt. D Home-Taschte öffnet denn villicht {{samsung}} Home.",
   "common.cancel": "Abbräche",
   "weather.homeDisplay": "s Wätter ufem Startbildschirm",
   "weather.showLocationName": "Ortsname aazeige",

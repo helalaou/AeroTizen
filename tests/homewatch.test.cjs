@@ -603,6 +603,25 @@ test("cancelling an older stock Home escape preserves the newer leave state", ()
   assert.deepEqual(h.messages, []);
 });
 
+test("handoffs carry the automatic return choice, and changing it tells the service at once", () => {
+  const h = harness();
+  const path = (index) => h.requests[index].url.replace("http://127.0.0.1:47790", "");
+  h.A.homewatch.setAutomaticReturn(true);
+  assert.equal(h.requests.length, 0, "the default needs no message");
+  h.A.homewatch.setAutomaticReturn(false);
+  h.A.homewatch.watch("AppA");
+  h.A.homewatch.request("/home");
+  h.A.homewatch.reportApps(["AppA"]);
+  h.A.homewatch.setAutomaticReturn(true);
+  assert.deepEqual([0, 1, 2, 3, 4].map(path), [
+    "/home?return=0",
+    "/watch?id=AppA&return=0",
+    "/home?return=0",
+    "/apps?ids=AppA",
+    "/home",
+  ]);
+});
+
 test("typed watcher remains idle after readiness and retains request deadlines", () => {
   const h = harness({ version: "10.0" });
   h.A.homewatch.start();

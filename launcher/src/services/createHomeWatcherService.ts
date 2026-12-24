@@ -1,6 +1,6 @@
 import type { AppFailure } from "../contracts/apps";
 import type { HomeWatcherPlatform, HomeWatcherReply, HomeWatcherService } from "../contracts/homeWatcher";
-import { HOME_WATCHER_PATHS as PATHS } from "../contracts/homeWatcher";
+import { AUTOMATIC_RETURN_OFF_QUERY, HOME_WATCHER_PATHS as PATHS } from "../contracts/homeWatcher";
 import type { AppCatalog } from "../shared/apps/appCatalog";
 
 const REQUEST_TIMEOUT_MS = 1_500;
@@ -61,6 +61,7 @@ export const createHomeWatcherService = ({
 }: Dependencies): HomeWatcherService => {
   let disposed = false;
   let leaving = false;
+  let automaticReturn = true;
   let starting: StartupAttempt | undefined;
   let inventory: string | null = null;
   let transition = 0;
@@ -287,6 +288,12 @@ export const createHomeWatcherService = ({
     poll();
   };
 
+  // Read when a request goes out, so a retried handoff carries the latest choice.
+  const withReturnMode = (path: string) =>
+    automaticReturn || !HANDOFF_PATH.test(path)
+      ? path
+      : path + (path.includes("?") ? "&" : "?") + AUTOMATIC_RETURN_OFF_QUERY;
+
   const tell = (
     path: string,
     done?: (value: HomeWatcherReply) => void,
@@ -319,7 +326,7 @@ export const createHomeWatcherService = ({
         },
       );
     request(
-      path,
+      withReturnMode(path),
       (value) => {
         if (superseded()) {
           return;
@@ -368,6 +375,13 @@ export const createHomeWatcherService = ({
         },
         failed,
       );
+    },
+    setAutomaticReturn(enabled) {
+      if (disposed || enabled === automaticReturn) {
+        return;
+      }
+      automaticReturn = enabled;
+      tell(PATHS.home);
     },
     reportApps(ids) {
       if (!disposed) {

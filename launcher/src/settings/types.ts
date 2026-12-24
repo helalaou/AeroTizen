@@ -72,6 +72,7 @@ export interface SettingsActions {
   openGradientPicker(): void;
   openStore(): void;
   saveInputName(port: string, value: string): void;
+  setAutomaticReturn(enabled: boolean): void;
   setBackground(background: string): void;
   // An empty name removes the device's local name.
   setBluetoothName(address: string, name: string): void;
