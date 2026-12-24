@@ -2,6 +2,7 @@ import { ArrowRight, CircleCheck } from "lucide-preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 import type { LauncherRuntime } from "../../platform/tizen/launcherRuntime";
+import { Wordmark } from "../../shared/components/Wordmark/Wordmark";
 import { Icon } from "../../shared/icons/Icon/Icon";
 import { focusControl } from "../../shared/navigation/focusControl";
 import type { FinishedUpdate } from "../../shared/storedLauncher";
@@ -29,20 +30,18 @@ export const UpdateNotice = ({ onDismiss, translate, update }: UpdateNoticeProps
         aria-labelledby={TITLE_ID}
         aria-describedby={VERSIONS_ID}
       >
-        <Icon icon={CircleCheck} class={styles.done} />
+        <Wordmark class={styles.wordmark} />
         <h2 id={TITLE_ID} class={styles.title}>
-          {translate("update.finished")}
+          <Icon icon={CircleCheck} class={styles.done} />
+          <span>{translate("update.finished")}</span>
         </h2>
-        <div id={VERSIONS_ID} class={styles.versions}>
-          <div class={styles.version}>
-            <span class={styles.label}>{translate("update.previousVersion")}</span>
-            <bdi class={styles.number}>{update.from}</bdi>
-          </div>
+        <p id={VERSIONS_ID} hidden>
+          {`${translate("update.previousVersion")}: ${update.from}. ${translate("update.newVersion")}: ${update.to}.`}
+        </p>
+        <div class={styles.versions} aria-hidden="true">
+          <bdi class={styles.version}>{update.from}</bdi>
           <Icon icon={ArrowRight} class={styles.arrow} mirrorInRtl />
-          <div class={styles.version}>
-            <span class={styles.label}>{translate("update.newVersion")}</span>
-            <bdi class={`${styles.number} ${styles.current}`}>{update.to}</bdi>
-          </div>
+          <bdi class={`${styles.version} ${styles.current}`}>{update.to}</bdi>
         </div>
         <button ref={button} type="button" class={styles.dismiss} onClick={onDismiss}>
           {translate("update.dismiss")}
