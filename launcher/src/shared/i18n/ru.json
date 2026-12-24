@@ -38,6 +38,7 @@
   "settings.language.auto": "Как у телевизора",
   "settings.language.note": "Только для {{appName}}.",
   "settings.about.title": "О {{appName}}",
+  "settings.about.heading": "О приложении",
   "settings.about.hint": "Версия лаунчера и обновления",
   "settings.about.installedVersion": "Версия: {{version}}",
   "settings.about.updateAvailable": "Доступно обновление",

@@ -38,6 +38,7 @@
   "settings.language.auto": "Theo ngôn ngữ của TV",
   "settings.language.note": "Chỉ áp dụng cho {{appName}}.",
   "settings.about.title": "Giới thiệu {{appName}}",
+  "settings.about.heading": "Giới thiệu",
   "settings.about.hint": "Phiên bản và bản cập nhật",
   "settings.about.installedVersion": "Phiên bản: {{version}}",
   "settings.about.updateAvailable": "Có bản cập nhật",

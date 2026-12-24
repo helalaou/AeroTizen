@@ -38,6 +38,7 @@
   "settings.language.auto": "Sprach vom Fernseh näh",
   "settings.language.note": "Göutet nor für {{appName}}.",
   "settings.about.title": "Über {{appName}}",
+  "settings.about.heading": "Info",
   "settings.about.hint": "Launcher-Version ond Updates",
   "settings.about.installedVersion": "Version: {{version}}",
   "settings.about.updateAvailable": "Es Update esch do",

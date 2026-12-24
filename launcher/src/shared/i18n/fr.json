@@ -38,6 +38,7 @@
   "settings.language.auto": "Langue du téléviseur",
   "settings.language.note": "S’applique uniquement à {{appName}}.",
   "settings.about.title": "À propos d’{{appName}}",
+  "settings.about.heading": "À propos",
   "settings.about.hint": "Version et mises à jour",
   "settings.about.installedVersion": "Version : {{version}}",
   "settings.about.updateAvailable": "Mise à jour disponible",

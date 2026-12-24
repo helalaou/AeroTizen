@@ -38,6 +38,7 @@
   "settings.language.auto": "לפי שפת הטלוויזיה",
   "settings.language.note": "חל על {{appName}} בלבד.",
   "settings.about.title": "אודות {{appName}}",
+  "settings.about.heading": "אודות",
   "settings.about.hint": "גרסה ועדכונים",
   "settings.about.installedVersion": "גרסה: {{version}}",
   "settings.about.updateAvailable": "יש עדכון זמין",

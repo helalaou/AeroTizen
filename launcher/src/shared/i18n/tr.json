@@ -38,6 +38,7 @@
   "settings.language.auto": "TV dilini kullan",
   "settings.language.note": "Yalnızca {{appName}} için geçerlidir.",
   "settings.about.title": "{{appName}} hakkında",
+  "settings.about.heading": "Hakkında",
   "settings.about.hint": "Başlatıcı sürümü ve güncellemeler",
   "settings.about.installedVersion": "Sürüm: {{version}}",
   "settings.about.updateAvailable": "Güncelleme var",

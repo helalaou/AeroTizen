@@ -38,6 +38,7 @@
   "settings.language.auto": "Usar el idioma del televisor",
   "settings.language.note": "Solo se aplica a {{appName}}.",
   "settings.about.title": "Acerca de {{appName}}",
+  "settings.about.heading": "Acerca de",
   "settings.about.hint": "Versión y actualizaciones",
   "settings.about.installedVersion": "Versión: {{version}}",
   "settings.about.updateAvailable": "Actualización disponible",

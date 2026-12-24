@@ -44,6 +44,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
   const { unread } = useStore(updates);
   const { t } = useTranslation();
   const active = categories.find((category) => category.id === state.category);
+  const headingKey = state.category === "about" ? "settings.about.heading" : active?.title;
   const expanded = state.expanded ? "true" : "false";
   return (
     <SettingsPanel class={styles.frame} data-settings-drawer="frame" data-expanded={expanded}>
@@ -89,9 +90,8 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
         <SettingsHeading
           class={styles.contentHead}
           kicker={paneKicker(state.category, t)}
-          title={active ? categoryTitle(active, t) : ""}
+          title={headingKey ? t(headingKey) : ""}
           data-settings-title
-          data-preserve-case={state.category === "about" ? "" : undefined}
         >
           <SettingsControl
             class={styles.close}
