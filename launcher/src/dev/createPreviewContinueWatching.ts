@@ -9,6 +9,7 @@ import type { LauncherRuntime } from "../platform/tizen/launcherRuntime";
 import { createCinemetaArtworkLookup } from "../services/continueWatching/createCinemetaArtworkLookup";
 import { createStore } from "../shared/state/createStore";
 
+import { previewAppIcons } from "./previewAppIcons";
 import { previewAppId } from "./previewApps";
 
 const CARD_ART_BASE_URL = "https://images.metahub.space/background/small/";
@@ -99,7 +100,10 @@ const programmes: readonly PreviewProgramme[] = [
 export const previewContinueSources = Object.freeze(
   [...new Set(programmes.map((programme) => programme.sourceName))]
     .sort((left, right) => left.localeCompare(right))
-    .map((name) => Object.freeze({ id: previewAppId(name), name, storeId: previewAppId(name), status: "" })),
+    .map((name) => {
+      const id = previewAppId(name);
+      return Object.freeze({ id, name, icon: previewAppIcons[id], storeId: id, status: "" });
+    }),
 );
 
 const items: readonly ContinueFeedItem[] = Object.freeze(

@@ -3,6 +3,7 @@ const { openCategory } = require("./drawer_helpers.cjs");
 const DEMO_URL = "http://127.0.0.1:8174/demo/";
 const HOME_APP_COUNT = 6;
 const CONTINUE_WATCHING_COUNT = 7;
+const CONTINUE_WATCHING_SOURCE_COUNT = 5;
 const INPUT_CARD_COUNT = 4;
 const GLASS_FOCUS_COLOUR = "rgb(237, 242, 255)";
 test.beforeEach(async ({ page }) => {
@@ -74,6 +75,13 @@ test("static demo loads its own sample data and assets from a project subpath", 
   await expect(launcher.locator("#toast")).toBeHidden();
   await launcher.locator("#escape").click();
   await expect(launcher.locator("#toast")).toHaveText("Would open Samsung Home");
+  await test.step("Continue Watching settings load the demo source icons", async () => {
+    await openCategory(launcher, "apps");
+    const sourceCards = launcher.locator('[data-settings-card="source"]');
+    await expect(sourceCards).toHaveCount(CONTINUE_WATCHING_SOURCE_COUNT);
+    await expect(sourceCards.locator("[data-app-artwork]:visible")).toHaveCount(CONTINUE_WATCHING_SOURCE_COUNT);
+    await page.keyboard.press("Escape");
+  });
   await openCategory(launcher, "sources");
   await launcher.getByRole("button", { name: "Find input" }).click();
   await expect(launcher.locator("#toast")).toHaveText("HDMI 5 added to Home.");
