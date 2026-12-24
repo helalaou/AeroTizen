@@ -25,4 +25,6 @@ export interface LauncherUpdateNotice extends Store<LauncherUpdateSnapshot> {
   acknowledge(): void;
   checkNow(): void;
   install(): void;
+  // Tells people with an older TV why it can't install updates itself.
+  readonly tizenVersion: string | null;
 }

@@ -141,6 +141,7 @@ export interface LauncherUpdates extends LauncherUpdateNotice {
 export const createLauncherUpdates = (
   installedVersion: string,
   installer: LauncherInstaller | null = null,
+  tizenVersion: string | null = null,
 ): LauncherUpdates => {
   const cached = readStored(CACHE_KEY);
   const storedAck = readStored(ACKNOWLEDGEMENT_KEY);
@@ -237,6 +238,7 @@ export const createLauncherUpdates = (
     }
   };
   return {
+    tizenVersion,
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
     acknowledge() {
