@@ -10,6 +10,7 @@ import id from "./id.json";
 import it from "./it.json";
 import ptBR from "./pt-BR.json";
 import ru from "./ru.json";
+import vi from "./vi.json";
 
 export type MessageKey = keyof typeof en;
 
@@ -25,6 +26,7 @@ const indonesian = { name: "Bahasa Indonesia", messages: id };
 const italian = { name: "Italiano", messages: it };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
 const russian = { name: "Русский", messages: ru };
+const vietnamese = { name: "Tiếng Việt", messages: vi };
 
 export const catalogues: Readonly<
   Record<string, { name: string; messages: Partial<Record<MessageKey, string>>; direction?: "rtl" }>
@@ -41,6 +43,7 @@ export const catalogues: Readonly<
   it: italian,
   "pt-BR": brazilianPortuguese,
   ru: russian,
+  vi: vietnamese,
 };
 export const fallbackLanguage = "en";
 
