@@ -3,7 +3,7 @@ import de from "./de.json";
 import deCH from "./de-CH.json";
 import en from "./en.json";
 import enGB from "./en-GB.json";
-import es from "./es.json";
+import esES from "./es-ES.json";
 import fr from "./fr.json";
 import gsw from "./gsw.json";
 import he from "./he.json";
@@ -21,7 +21,7 @@ const german = { name: "Deutsch", messages: de };
 const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: deCH };
 const english = { name: "English (US)", messages: en };
 const britishEnglish = { name: "English (UK)", messages: enGB };
-const spanish = { name: "Español", messages: es };
+const europeanSpanish = { name: "Español (España)", messages: esES };
 const french = { name: "Français", messages: fr };
 const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
@@ -40,7 +40,7 @@ export const catalogues: Readonly<
   "de-CH": swissStandardGerman,
   en: english,
   "en-GB": britishEnglish,
-  es: spanish,
+  "es-ES": europeanSpanish,
   fr: french,
   gsw: swissGerman,
   he: hebrew,

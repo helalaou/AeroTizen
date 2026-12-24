@@ -3,7 +3,7 @@ const { test } = require("node:test");
 
 const { loadTypeScript } = require("./helpers/load_typescript.cjs");
 const { FIXED_NAMES } = loadTypeScript("launcher/src/shared/fixedNames.ts");
-const { catalogues } = loadTypeScript("launcher/src/shared/i18n/catalogues.ts");
+const { catalogues, resolveLanguage } = loadTypeScript("launcher/src/shared/i18n/catalogues.ts");
 const { createTranslations } = loadTypeScript("launcher/src/shared/i18n/createTranslations.ts");
 const { messages: english } = catalogues.en;
 const placeholders = (text) => [...text.matchAll(/\{\{\s*([^}, ]+)/g)].map((match) => match[1]).sort();
@@ -72,4 +72,15 @@ test("fixed names work with caller values, language changes and the English fall
     translations.getSnapshot().t("settings.about.installedVersion", { version }),
     `AeroTizen version: ${version}`,
   );
+});
+
+test("Spanish for Spain uses a regional catalogue and Spain's terminology", () => {
+  assert.equal(resolveLanguage("auto", ["es-ES"]), "es-ES");
+  assert.equal(resolveLanguage("auto", ["es-MX", "en-GB"]), "en-GB");
+  assert.equal(resolveLanguage("es-ES", ["es-MX"]), "es-ES");
+
+  const { t } = createTranslations("es-ES").getSnapshot();
+  assert.equal(t("settings.bluetooth.kind.computer"), "Ordenador");
+  assert.equal(t("inputs.liveTv"), "TV en directo");
+  assert.equal(t("weather.title"), "El tiempo");
 });
