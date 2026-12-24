@@ -16,9 +16,10 @@ const missing = (error: unknown) =>
   error !== null && typeof error === "object" && "code" in error && error.code === FILE_NOT_FOUND;
 
 // Keep file and directory fsync before acknowledging a durable Home handoff.
+// `open` gives other files in the same folder: a TV may answer only the last of several requests for it.
 const openHomeStore = (
   host: DiagnosticsStorageHost | null,
-  ready: (store: HomePreference | null, failed: boolean) => void,
+  ready: (store: HomePreference | null, failed: boolean, open?: (filename: string) => HomePreference) => void,
   filename = ROUTING_FILENAME,
 ) => {
   if (!host?.filesystem?.resolve) {
@@ -35,63 +36,65 @@ const openHomeStore = (
             throw new Error("Private storage URI unavailable");
           }
           const folder = decodeURIComponent(uri.slice(FILE_URI_PREFIX.length)).replace(/\/$/, "");
-          const path = folder + "/" + filename;
-          const store: HomePreference = {
-            exists: () => {
-              try {
-                fs.statSync(path);
-                return true;
-              } catch (error) {
-                if (missing(error)) {
-                  return false;
-                }
-                throw error;
-              }
-            },
-            getValue: () => {
-              if (fs.statSync(path).size > MAX_ROUTING_BYTES) {
-                throw new Error("Home mode file too large");
-              }
-              return fs.readFileSync(path, "utf8");
-            },
-            setValue: (_key, value) => {
-              if (value.length > MAX_ROUTING_CHARACTERS) {
-                throw new Error("Home mode value too large");
-              }
-              const temporary = path + "." + Date.now() + "-" + Math.random().toString(16).slice(2);
-              let failure: unknown = null;
-              try {
-                const descriptor = fs.openSync(temporary, "wx", PRIVATE_FILE_MODE);
+          const open = (name: string): HomePreference => {
+            const path = folder + "/" + name;
+            return {
+              exists: () => {
                 try {
-                  fs.writeFileSync(descriptor, value, "utf8");
-                  fs.fsyncSync(descriptor);
-                } finally {
-                  fs.closeSync(descriptor);
+                  fs.statSync(path);
+                  return true;
+                } catch (error) {
+                  if (missing(error)) {
+                    return false;
+                  }
+                  throw error;
                 }
-                fs.renameSync(temporary, path);
-                const parent = fs.openSync(folder, "r");
+              },
+              getValue: () => {
+                if (fs.statSync(path).size > MAX_ROUTING_BYTES) {
+                  throw new Error("Home mode file too large");
+                }
+                return fs.readFileSync(path, "utf8");
+              },
+              setValue: (_key, value) => {
+                if (value.length > MAX_ROUTING_CHARACTERS) {
+                  throw new Error("Home mode value too large");
+                }
+                const temporary = path + "." + Date.now() + "-" + Math.random().toString(16).slice(2);
+                let failure: unknown = null;
                 try {
-                  fs.fsyncSync(parent);
-                } finally {
-                  fs.closeSync(parent);
-                }
-              } catch (error) {
-                failure = error;
-              }
-              try {
-                fs.unlinkSync(temporary);
-              } catch (error) {
-                if (!missing(error) && !failure) {
+                  const descriptor = fs.openSync(temporary, "wx", PRIVATE_FILE_MODE);
+                  try {
+                    fs.writeFileSync(descriptor, value, "utf8");
+                    fs.fsyncSync(descriptor);
+                  } finally {
+                    fs.closeSync(descriptor);
+                  }
+                  fs.renameSync(temporary, path);
+                  const parent = fs.openSync(folder, "r");
+                  try {
+                    fs.fsyncSync(parent);
+                  } finally {
+                    fs.closeSync(parent);
+                  }
+                } catch (error) {
                   failure = error;
                 }
-              }
-              if (failure) {
-                // Preserve the original Node filesystem error and its code.
-                throw failure as Error;
-              }
-            },
+                try {
+                  fs.unlinkSync(temporary);
+                } catch (error) {
+                  if (!missing(error) && !failure) {
+                    failure = error;
+                  }
+                }
+                if (failure) {
+                  // Preserve the original Node filesystem error and its code.
+                  throw failure as Error;
+                }
+              },
+            };
           };
-          ready(store, false);
+          ready(open(filename), false, open);
         } catch {
           ready(null, true);
         }

@@ -16,6 +16,7 @@ test(
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aerotizen-mode-test-"));
     try {
       let store;
+      let openFile;
       createStore(
         {
           filesystem: {
@@ -26,8 +27,9 @@ test(
             },
           },
         },
-        (value) => {
+        (value, failed, open) => {
           store = value;
+          openFile = open;
         },
       );
       const mode = createMode(store, () => {});
@@ -44,6 +46,9 @@ test(
       const files = fs.readdirSync(directory);
       assert.deepEqual(files, ["aerotizen-home-routing-v1.json"]);
       if (process.platform !== "win32") assert.equal(fs.statSync(path.join(directory, files[0])).mode & 0o777, 0o600);
+      openFile("other.json").setValue("", "other");
+      assert.equal(fs.readFileSync(path.join(directory, "other.json"), "utf8"), "other");
+      assert.equal(createMode(store, () => {}).read().mode, "hold");
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
