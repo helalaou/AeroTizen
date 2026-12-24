@@ -9,13 +9,14 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { ChoiceOption } from "../../components/ChoiceOption/ChoiceOption";
 import { ControlGroup } from "../../components/ControlGroup/ControlGroup";
-import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsHint } from "../../components/SettingsHint/SettingsHint";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 
 import styles from "./AboutSettings.module.css";
 
 const updateCommand = "aerotizen update launcher";
+// The first version whose browser can unpack an update.
+const MINIMUM_TIZEN_VERSION = "6.5";
 const projectUrl = "github.com/helalaou/AeroTizen";
 const FEATURES = [
   { id: "apps", icon: LayoutGrid },
@@ -31,7 +32,7 @@ const CHECK_MESSAGES: Readonly<Record<LauncherUpdateCheck, MessageKey | null>> =
   failed: "settings.about.checkFailed",
 };
 const INSTALL_MESSAGES: Readonly<Record<LauncherInstallStatus, MessageKey | null>> = {
-  unsupported: null,
+  unsupported: "settings.about.cannotInstall",
   ready: null,
   installing: "settings.about.installing",
   needsComputer: "settings.about.needsComputer",
@@ -45,7 +46,10 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
   const { t } = useTranslation();
   const { check, install, installedVersion, latestVersion, releaseNotes, unread } = useStore(updates);
   const checkMessage = CHECK_MESSAGES[check];
-  const installMessage = INSTALL_MESSAGES[install];
+  const { tizenVersion } = updates;
+  const isOlderTv =
+    install === "unsupported" && tizenVersion !== null && parseFloat(tizenVersion) < parseFloat(MINIMUM_TIZEN_VERSION);
+  const installMessage = isOlderTv ? "settings.about.needsNewerTizen" : INSTALL_MESSAGES[install];
   const state = useStore(drawer);
   useEffect(() => {
     // Reopening Settings can collapse the drawer before this effect runs.
@@ -55,16 +59,12 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
   }, [active, drawer, state, unread, updates]);
   return (
     <>
-      <SettingsField
-        title={t("settings.about.installedVersion", { version: installedVersion })}
-        detailsHidden={!checkMessage}
-        details={
-          <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
-            {checkMessage && t(checkMessage)}
-          </SettingsHint>
-        }
-      >
-        <ControlGroup id="about-update-actions">
+      <header class={styles.header}>
+        <div>
+          <Wordmark class={styles.wordmark} />
+          <p class={styles.version}>{t("settings.about.installedVersion", { version: installedVersion })}</p>
+        </div>
+        <div class={styles.check} data-settings-field-controls>
           <ChoiceOption
             id="about:check-updates"
             fill
@@ -78,8 +78,11 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
               {t("settings.about.checkForUpdates")}
             </span>
           </ChoiceOption>
-        </ControlGroup>
-      </SettingsField>
+          <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
+            {checkMessage && t(checkMessage)}
+          </SettingsHint>
+        </div>
+      </header>
       {latestVersion && (
         <div class={styles.update} data-launcher-update>
           <h4 class={styles.updateTitle}>{t("settings.about.updateVersion", { version: latestVersion })}</h4>
@@ -115,7 +118,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           )}
           {installMessage && (
             <SettingsHint class={styles.installStatus} role="status" data-update-install={install}>
-              {t(installMessage)}
+              {t(installMessage, { required: MINIMUM_TIZEN_VERSION, version: tizenVersion ?? "" })}
             </SettingsHint>
           )}
           {!TV_INSTALL_STATUSES.includes(install) && (
@@ -127,8 +130,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
         </div>
       )}
       <div class={styles.info}>
-        <Wordmark class={styles.wordmark} />
-        <p class={styles.paragraph + " " + styles.lead}>{t("settings.about.tagline")}</p>
+        <p class={styles.lead}>{t("settings.about.tagline")}</p>
         <ul class={styles.features} data-about-features>
           {FEATURES.map(({ id, icon }) => (
             <li key={id} class={styles.feature}>
@@ -149,7 +151,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           <dt class={styles.term}>{t("settings.about.feedbackLabel")}</dt>
           <dd class={styles.definition}>{t("settings.about.feedbackValue")}</dd>
         </dl>
-        <p class={styles.paragraph + " " + styles.community}>{t("settings.about.community")}</p>
+        <p class={styles.community}>{t("settings.about.community")}</p>
       </div>
     </>
   );

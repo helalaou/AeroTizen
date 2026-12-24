@@ -1,44 +1,56 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0 8px;
+}
+
 .wordmark {
   display: block;
   width: 260px;
   height: auto;
-  margin: 4px 0 16px;
   color: var(--settings-text);
 }
 
+.version {
+  margin: 12px 0 0;
+  color: var(--settings-subtitle);
+  font-size: 20px;
+}
+
+.check {
+  flex: none;
+  max-width: 50%;
+
+  .actionLabel {
+    white-space: nowrap;
+  }
+}
+
 .info {
-  padding-top: 12px;
+  padding-top: 16px;
   font-size: 22px;
   line-height: 1.4;
 }
 
-.paragraph {
-  margin: 0 0 12px;
-}
-
 .lead {
+  margin: 0;
   font-size: 24px;
-  font-weight: 500;
 }
 
 .features {
-  margin: 12px 0 0;
-  padding: 0 0 0 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 14px 32px;
+  margin: 24px 0 0;
+  padding: 0;
   font-size: 21px;
   list-style: none;
-
-  [dir="rtl"] & {
-    padding: 0 28px 0 0;
-  }
 }
 
 .feature {
   display: flex;
   align-items: flex-start;
-
-  & + & {
-    margin-top: 12px;
-  }
 }
 
 .featureIcon {
@@ -77,15 +89,18 @@
   display: grid;
   grid-template-columns: max-content 1fr;
   grid-gap: 8px 32px;
-  margin: 14px 0;
-  padding: 14px 0;
+  margin: 28px 0 0;
+  padding: 24px 0 0;
   border-top: 1px solid var(--settings-divider);
-  border-bottom: 1px solid var(--settings-divider);
 }
 
 .term,
 .community {
   color: var(--settings-subtitle);
+}
+
+.community {
+  margin: 20px 0 0;
 }
 
 .definition {
@@ -123,6 +138,11 @@
 .list {
   margin: 0;
   padding-left: 24px;
+
+  [dir="rtl"] & {
+    padding-right: 24px;
+    padding-left: 0;
+  }
 }
 
 .listItem {
@@ -146,7 +166,7 @@
 }
 
 .checkStatus {
-  --settings-hint-margin: 0;
+  --settings-hint-margin: 8px 0 0;
 
   text-align: end;
 }
