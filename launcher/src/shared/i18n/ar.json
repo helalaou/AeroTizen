@@ -59,7 +59,7 @@
   "update.previousVersion": "الإصدار السابق",
   "update.newVersion": "الإصدار الجديد",
   "update.dismiss": "حسنًا",
-  "settings.about.tagline": "يقدّم {{appName}} شاشة رئيسية بلا إعلانات لتلفزيونات {{samsung}}.",
+  "settings.about.tagline": "{{appName}} إعادة بناء عصرية وخفيفة وبلا إعلانات لواجهة تلفزيونات {{samsung}}، مع أدوات لإزالة التطبيقات غير الضرورية وتحسين أداء تلفزيونك.",
   "settings.about.feature.apps": "اختر التطبيقات على الشاشة الرئيسية ورتّبها.",
   "settings.about.feature.continue": "متابعة المشاهدة للتطبيقات المدعومة.",
   "settings.about.feature.inputs": "أسماء وأيقونات لمداخل {{hdmi}}.",
