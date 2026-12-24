@@ -244,3 +244,8 @@ body[data-theme="retro"] [data-settings-drawer] {
 body[data-theme="retro"] [data-app-store-part="subtitle"] {
   --muted: #c9b59c;
 }
+
+/* Jost has no Vietnamese letters, so whole words use one font that does. */
+body[data-theme="retro"]:lang(vi) {
+  --font-ui: "Manrope", SamsungOne, Arial, sans-serif;
+}
