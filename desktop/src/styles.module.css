@@ -13,14 +13,12 @@
   padding-inline: 12px;
 }
 .wordmark {
-  font-family: var(--mantine-font-family-headings);
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  display: block;
+  width: auto;
+  height: 30px;
 }
 .mobileHeaderContent .wordmark {
-  font-size: 24px;
+  height: 22px;
 }
 .headerControl {
   min-width: 44px;
