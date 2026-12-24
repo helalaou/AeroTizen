@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.9.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.8.0...launcher-v3.9.0) (2026-12-24)
+
+
+### Features
+
+* **launcher:** add a setting to turn off automatic return ([#479](https://github.com/helalaou/AeroTizen/issues/479)) ([cf5aafb](https://github.com/helalaou/AeroTizen/commit/cf5aafb9a0a25bee062891f97db7c2aee66f7a5f))
+* **launcher:** add Hebrew and tidy right-to-left text ([#488](https://github.com/helalaou/AeroTizen/issues/488)) ([22beb6c](https://github.com/helalaou/AeroTizen/commit/22beb6c51805c10b05cf205fe16556b38d6acf5b))
+* **launcher:** add Indonesian translation ([#501](https://github.com/helalaou/AeroTizen/issues/501)) ([4df5534](https://github.com/helalaou/AeroTizen/commit/4df55344665c7330c5639b703ed2018b98b6f2d5)), closes [#496](https://github.com/helalaou/AeroTizen/issues/496)
+* **launcher:** add Vietnamese translation ([#509](https://github.com/helalaou/AeroTizen/issues/509)) ([ebdb0ff](https://github.com/helalaou/AeroTizen/commit/ebdb0ff34300e66df501787341e74d886731e9bf))
+
+
+### Bug Fixes
+
+* **launcher:** audit all wallpapers for right-to-left languages ([#498](https://github.com/helalaou/AeroTizen/issues/498)) ([5ee8e44](https://github.com/helalaou/AeroTizen/commit/5ee8e44bcbd871871233716ad08b41870f72a6de))
+* **launcher:** clarify Indonesian pairing and app size labels ([#503](https://github.com/helalaou/AeroTizen/issues/503)) ([701a4d3](https://github.com/helalaou/AeroTizen/commit/701a4d3e77a22a0ce0990f9ee0b11559f4634900))
+* **launcher:** let the service open its storage on Tizen 5.5 ([#484](https://github.com/helalaou/AeroTizen/issues/484)) ([0ced292](https://github.com/helalaou/AeroTizen/commit/0ced2929a8b50677fc48fb2ba416dab3535fe430))
+* **launcher:** mark the current page tab with a dot ([#506](https://github.com/helalaou/AeroTizen/issues/506)) ([59fe17a](https://github.com/helalaou/AeroTizen/commit/59fe17a76f50c909cd45e325f70c9eaac9316b0f)), closes [#504](https://github.com/helalaou/AeroTizen/issues/504)
+* **launcher:** show Vietnamese letters in the theme fonts ([#511](https://github.com/helalaou/AeroTizen/issues/511)) ([deab7c1](https://github.com/helalaou/AeroTizen/commit/deab7c148f423e9190f8b3550b359814f990cfb6))
+* **launcher:** support sideloaded native apps such as AIOStreams ([#487](https://github.com/helalaou/AeroTizen/issues/487)) ([18eaed4](https://github.com/helalaou/AeroTizen/commit/18eaed44227268f0b57eccf6e906b82ef9beecd8))
+* **launcher:** tidy weather spacing and Bluetooth in right-to-left languages ([#499](https://github.com/helalaou/AeroTizen/issues/499)) ([a2871bd](https://github.com/helalaou/AeroTizen/commit/a2871bd3f83cf67a1c40a339c4b78842de312714))
+* **launcher:** translate the Pop theme name in Vietnamese ([#514](https://github.com/helalaou/AeroTizen/issues/514)) ([34a99c1](https://github.com/helalaou/AeroTizen/commit/34a99c1c80ee4f398aadb553e5c7709b7ef362fd))
+
 ## [3.8.0](https://github.com/helalaou/AeroTizen/compare/launcher-v3.7.0...launcher-v3.8.0) (2026-12-23)
 
 
