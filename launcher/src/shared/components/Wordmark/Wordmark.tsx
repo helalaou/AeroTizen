@@ -3,7 +3,13 @@
 // currentColor so themes control the ink.
 import { FIXED_NAMES } from "../../fixedNames";
 export const Wordmark = ({ class: className }: { class?: string }) => (
-  <svg class={className} viewBox="-0.5 -106.7 613.6 114.1" role="img" aria-label={FIXED_NAMES.appName} focusable="false">
+  <svg
+    class={className}
+    viewBox="-0.5 -106.7 613.6 114.1"
+    role="img"
+    aria-label={FIXED_NAMES.appName}
+    focusable="false"
+  >
     <title>{FIXED_NAMES.appName}</title>
     <path
       fill="currentColor"
