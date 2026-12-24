@@ -294,7 +294,7 @@ test integration. See [style rules](docs/styles.md) for the cascade and CSS chec
   The browser previews also convert legacy WebKit margins to standard logical margins.
 - For TV development, run `npm run build:dev`, then `aerotizen install ./dist/launcher-dev`.
   The app name and orange icon badge show the first eight characters of the content
-  build ID, for example `AeroTizen Dev 12AB34CD`. The build prints the app name.
+  build ID, for example `aerotizen Dev 12AB34CD`. The build prints the app name.
   It keeps the package ID, so installing it replaces a copy with that same ID.
 - Run `aerotizen inspect launcher` to inspect the TV build.
   This restarts the launcher in debug mode and exposes Chrome DevTools at

@@ -13,6 +13,10 @@
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
 
+  &[data-preserve-case] {
+    text-transform: none;
+  }
+
   &[data-variant="section"] {
     font-size: 24px;
     text-transform: none;

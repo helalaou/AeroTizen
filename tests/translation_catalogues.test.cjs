@@ -48,6 +48,7 @@ test("all catalogues use shared fixed names and render without unresolved placeh
 test("fixed names work with caller values, language changes and the English fallback", () => {
   const translations = createTranslations("en");
   const version = "9.9.9 <test>";
+  assert.equal(translations.getSnapshot().t("settings.about.title"), "About aerotizen");
   assert.equal(translations.getSnapshot().t("settings.about.installedVersion", { version }), `Version: ${version}`);
   assert.equal(translations.getSnapshot().t("handoff.watcherHttp", { status: 503 }), "HomeWatcher HTTP 503");
   assert.equal(translations.getSnapshot().t("network.signalUnavailable"), "Wi-Fi (signal unavailable)");

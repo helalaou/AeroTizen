@@ -17,7 +17,7 @@ import styles from "./AboutSettings.module.css";
 const updateCommand = "aerotizen update launcher";
 // The first version whose browser can unpack an update.
 const MINIMUM_TIZEN_VERSION = "6.5";
-const projectUrl = "github.com/helalaou/AeroTizen";
+const projectUrl = "github.com/helalaou/aerotizen";
 const FEATURES = [
   { id: "apps", icon: LayoutGrid },
   { id: "continue", icon: History },

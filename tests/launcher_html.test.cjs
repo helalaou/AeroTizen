@@ -20,7 +20,7 @@ test("the production HTML shell contains no untranslated launcher copy", () => {
   const dom = new JSDOM(readFileSync(path.join(__dirname, "../launcher/index.html"), "utf8"));
   try {
     const doc = dom.window.document;
-    assert.equal(doc.title, "AeroTizen");
+    assert.equal(doc.title, "aerotizen");
     assert.equal(doc.body.textContent.trim(), "");
     for (const element of doc.querySelectorAll(TEXT_ATTRIBUTES.map((name) => "[" + name + "]").join(","))) {
       for (const name of TEXT_ATTRIBUTES) {

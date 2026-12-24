@@ -65,7 +65,7 @@ test("selecting an HDMI input opens the Samsung viewer", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   const hdmiTile = page.getByRole("button", { name: "HDMI 2", exact: true });
   await hdmiTile.click();
   await expect.poll(() => page.evaluate(() => window.hdmiCalls)).toEqual(["HDMI 2", "org.tizen.tv-viewer"]);
@@ -126,7 +126,7 @@ async function mockInput(page, { sourceType = "HDMI" } = {}) {
     { sourceType },
   );
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   if (sourceType === "HDMI") await expect(page.locator("[data-input-card]")).toHaveAttribute("data-status", "active");
 }
 const exitKey = "ESC";

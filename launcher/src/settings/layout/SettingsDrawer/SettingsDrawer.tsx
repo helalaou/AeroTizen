@@ -91,6 +91,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
           kicker={paneKicker(state.category, t)}
           title={active ? categoryTitle(active, t) : ""}
           data-settings-title
+          data-preserve-case={state.category === "about" ? "" : undefined}
         >
           <SettingsControl
             class={styles.close}

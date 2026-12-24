@@ -25,7 +25,7 @@ test("compiled preferences load, update through Settings, and retain an empty Ho
     );
   });
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(page.locator("#grid > [data-id]")).toHaveCount(1);
   await expect(page.locator("#grid")).toHaveAttribute("data-columns", "5");
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("aerotizen.settings.v1")));

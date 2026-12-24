@@ -37,7 +37,7 @@ test("static demo loads its own sample data and assets from a project subpath", 
     if (new URL(request.url()).port === "47790") bridgeRequests.push(request.url());
   });
   await page.goto(DEMO_URL);
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(launcher.locator("#grid > [data-id]")).toHaveCount(HOME_APP_COUNT);
   await expect(launcher.locator("#continue-items > [data-key]")).toHaveCount(CONTINUE_WATCHING_COUNT);
   await expect(launcher.locator("#inputs [data-input-card]")).toHaveCount(INPUT_CARD_COUNT);
