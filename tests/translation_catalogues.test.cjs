@@ -67,7 +67,7 @@ test("fixed names work with caller values, language changes and the English fall
   assert.equal(translations.getSnapshot().t("network.ethernet"), "إيثرنت");
   assert.equal(translations.getSnapshot().t("settings.bluetooth.title"), "بلوتوث");
 
-  translations.setLanguage("es");
+  translations.setLanguage("und");
   assert.equal(
     translations.getSnapshot().t("settings.about.installedVersion", { version }),
     `AeroTizen version: ${version}`,
