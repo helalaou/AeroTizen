@@ -59,7 +59,7 @@
   "update.previousVersion": "הגרסה הקודמת",
   "update.newVersion": "הגרסה החדשה",
   "update.dismiss": "אישור",
-  "settings.about.tagline": "{{appName}} הוא חלופה בקוד פתוח וללא פרסומות לממשק של טלוויזיות {{samsung}}. הוא מרכז את האפליקציות, הסדרות והכניסות במקום אחד, מאפשר לשנות את המראה של הכול וכולל כלים לניקוי הטלוויזיה.",
+  "settings.about.tagline": "{{appName}} הוא מימוש מחדש, מודרני, קליל וללא פרסומות, של ממשק הטלוויזיות של {{samsung}}, עם כלים להסרת אפליקציות מיותרות ולייעול הטלוויזיה.",
   "settings.about.feature.apps": "בחירה וסידור של האפליקציות במסך הבית.",
   "settings.about.feature.continue": "המשך צפייה באפליקציות נתמכות.",
   "settings.about.feature.inputs": "שמות וסמלים לכניסות ה-{{hdmi}}.",

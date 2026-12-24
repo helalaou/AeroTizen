@@ -189,10 +189,12 @@ export const useSettingsNavigation = (
             scroll.scrollTop -= TEXT_SCROLL_STEP_PX;
             return;
           }
+          const scrollTop = scroll?.scrollTop ?? 0;
           flushSync(() => {
             navigation.move(direction);
             if (code === K.DOWN && scroll && navigation.current() === current) {
-              scroll.scrollTop += TEXT_SCROLL_STEP_PX;
+              // Moving refocuses the last control, which scrolls it back into view first.
+              scroll.scrollTop = scrollTop + TEXT_SCROLL_STEP_PX;
             }
             // An incomplete row can start inside the field's first column.
             if (code === out && navigation.current() === current) {

@@ -59,7 +59,7 @@
   "update.previousVersion": "Önceki sürüm",
   "update.newVersion": "Yeni sürüm",
   "update.dismiss": "Tamam",
-  "settings.about.tagline": "{{appName}}, {{samsung}} TV arayüzüne açık kaynaklı ve reklamsız bir alternatiftir. Uygulamalarınızı, dizilerinizi ve girişlerinizi bir araya getirir, görünümü değiştirmenizi sağlar ve TV'nizi temizlemek için araçlar sunar.",
+  "settings.about.tagline": "{{appName}}, {{samsung}} TV arayüzünün modern, hafif ve reklamsız bir yeniden uygulamasıdır. Gereksiz uygulamaları kaldırmak ve TV'nizi iyileştirmek için araçlar da sunar.",
   "settings.about.feature.apps": "Ana ekrandaki uygulamaları seçin ve sıralayın.",
   "settings.about.feature.continue": "Desteklenen uygulamalar için İzlemeye Devam Et.",
   "settings.about.feature.inputs": "{{hdmi}} girişleriniz için adlar ve simgeler.",

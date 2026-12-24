@@ -59,7 +59,7 @@
   "update.previousVersion": "Versi sebelumnya",
   "update.newVersion": "Versi baru",
   "update.dismiss": "OK",
-  "settings.about.tagline": "{{appName}} adalah alternatif antarmuka TV {{samsung}} yang bersumber terbuka dan bebas iklan. Aplikasi, tontonan, dan input ada di satu tempat, tampilannya bisa diubah sesuka Anda, dan tersedia alat untuk membersihkan TV.",
+  "settings.about.tagline": "{{appName}} adalah versi baru antarmuka TV {{samsung}} yang modern, ringan, dan bebas iklan, dengan alat untuk menghapus aplikasi tak perlu dan mengoptimalkan TV Anda.",
   "settings.about.feature.apps": "Pilih dan atur aplikasi di Beranda.",
   "settings.about.feature.continue": "Lanjut Menonton untuk aplikasi yang didukung.",
   "settings.about.feature.inputs": "Nama dan ikon untuk input {{hdmi}} Anda.",

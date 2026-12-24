@@ -59,7 +59,7 @@
   "update.previousVersion": "Versão anterior",
   "update.newVersion": "Nova versão",
   "update.dismiss": "OK",
-  "settings.about.tagline": "O {{appName}} é uma alternativa de código aberto e sem anúncios à interface das TVs {{samsung}}. Ele reúne seus apps, séries e entradas, deixa você mudar o visual de tudo e traz ferramentas para limpar a TV.",
+  "settings.about.tagline": "O {{appName}} é uma reimplementação moderna, leve e sem anúncios da interface das TVs {{samsung}}, com ferramentas para remover apps desnecessários e otimizar a TV.",
   "settings.about.feature.apps": "Escolha e organize os apps da tela inicial.",
   "settings.about.feature.continue": "Continuar assistindo para apps compatíveis.",
   "settings.about.feature.inputs": "Nomes e ícones para suas entradas {{hdmi}}.",
