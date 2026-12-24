@@ -164,6 +164,22 @@
     color: var(--fg);
   }
 
+  /* The focus plate moves to the tab about to open, so the current page
+     keeps its own marker: a dot under its label, in the label colour so
+     it works in every theme. Themes with an underline under the focused
+     tab (Amethyst) drop the dot onto the same line via the variable. */
+  &[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: var(--header-tab-dot-bottom, 7px);
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
   &[data-focused="true"] {
     text-shadow: var(--header-tab-focus-shadow, none);
   }
