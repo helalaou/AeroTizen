@@ -8,7 +8,7 @@ const INPUT_CARD_COUNT = 4;
 const GLASS_FOCUS_COLOUR = "rgb(237, 242, 255)";
 const SETTINGS_KEY = "aerotizen.settings.v1";
 test.beforeEach(async ({ page }) => {
-  await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
+  await page.route("https://api.github.com/repos/helalaou/aerotizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
   );
   // Keep automatic weather independent of the live geolocation service.
@@ -37,7 +37,7 @@ test("static demo loads its own sample data and assets from a project subpath", 
     if (new URL(request.url()).port === "47790") bridgeRequests.push(request.url());
   });
   await page.goto(DEMO_URL);
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(launcher.locator("#grid > [data-id]")).toHaveCount(HOME_APP_COUNT);
   await expect(launcher.locator("#continue-items > [data-key]")).toHaveCount(CONTINUE_WATCHING_COUNT);
   await expect(launcher.locator("#inputs [data-input-card]")).toHaveCount(INPUT_CARD_COUNT);

@@ -68,7 +68,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       .toBeLessThan(2);
   };
 
-  await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
+  await page.route("https://api.github.com/repos/helalaou/aerotizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
   );
   await page.route(METAHUB + "/**", (route) =>

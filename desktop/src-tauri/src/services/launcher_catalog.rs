@@ -11,8 +11,8 @@ use std::time::Duration;
 pub(super) mod download;
 mod notes;
 
-const REPOSITORY: &str = "helalaou/AeroTizen";
-const RELEASES_URL: &str = "https://api.github.com/repos/helalaou/AeroTizen/releases";
+const REPOSITORY: &str = "helalaou/aerotizen";
+const RELEASES_URL: &str = "https://api.github.com/repos/helalaou/aerotizen/releases";
 const RELEASE_TAG_PREFIX: &str = "launcher-v";
 const VERSION_COMPONENTS: usize = 3;
 const MAX_VERSION_CHARACTERS: usize = 256;

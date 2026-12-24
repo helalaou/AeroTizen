@@ -116,7 +116,7 @@ fn preflight(status: &Value, original: &Value) -> AppResult<bool> {
         ));
     }
     status["launcher"]["installed"].as_bool().ok_or_else(|| {
-        error("Could not confirm whether AeroTizen is installed. No write was attempted.")
+        error("Could not confirm whether aerotizen is installed. No write was attempted.")
     })
 }
 fn service(watcher: &Value) -> AppResult<()> {
@@ -228,7 +228,7 @@ pub(super) async fn change(
         if action != Action::Apply {
             return Err(AppError::new(
                 "home_service_unavailable",
-                "Open AeroTizen on the TV, then retry Restore. Its control service is unavailable.",
+                "Open aerotizen on the TV, then retry Restore. Its control service is unavailable.",
             ));
         }
         device.start_launcher().await?;
@@ -236,7 +236,7 @@ pub(super) async fn change(
         let timeout_error = || {
             AppError::new(
             "home_service_unavailable",
-            "AeroTizen's Home control service did not become ready. No Home settings were changed.",
+            "aerotizen's Home control service did not become ready. No Home settings were changed.",
         )
         };
         loop {

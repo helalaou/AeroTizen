@@ -4,7 +4,7 @@ import { isNewerVersion, isVersion } from "../../shared/versions";
 
 import { readPackage } from "./readPackage";
 
-const RELEASES = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v";
+const RELEASES = "https://github.com/helalaou/aerotizen/releases/download/launcher-v";
 const MANIFEST = "launcher-release.json";
 const SIGNATURE = MANIFEST + ".sig";
 const MANIFEST_SCHEMA = 1;

@@ -1,4 +1,4 @@
-// AeroTizen wordmark: Nunito ExtraBold outlines (SIL OFL; Nunito already ships
+// aerotizen wordmark: Nunito ExtraBold outlines (SIL OFL; Nunito already ships
 // with the launcher) with a violet tittle over the "i". Letters inherit
 // currentColor so themes control the ink.
 import { FIXED_NAMES } from "../../fixedNames";

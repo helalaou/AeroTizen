@@ -1,6 +1,6 @@
 import type { BluetoothDevice, BluetoothDeviceKind } from "../../contracts/bluetooth";
 
-// Longest local name AeroTizen keeps for a device.
+// Longest local name aerotizen keeps for a device.
 export const BLUETOOTH_NAME_MAX_LENGTH = 32;
 
 // Bluetooth Core Specification, Assigned Numbers: Class of Device.

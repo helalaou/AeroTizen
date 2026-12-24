@@ -5,6 +5,6 @@ import { Wordmark } from "./Wordmark";
 
 test("wordmark announces the product name and inherits theme ink", () => {
   const { container } = render(<Wordmark />);
-  expect(screen.getByRole("img", { name: "AeroTizen" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "aerotizen" })).toBeTruthy();
   expect(container.querySelector('path[fill="currentColor"]')).toBeTruthy();
 });

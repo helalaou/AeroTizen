@@ -22,7 +22,7 @@ test("shows recent desktop activity and downloads it as a log file", async ({ pa
   const download = await downloadReady;
   expect(download.suggestedFilename()).toMatch(/^aerotizen-desktop-.*\.log$/);
   const text = await readFile(await download.path(), "utf8");
-  expect(text).toContain("AeroTizen desktop logs (simulator)");
+  expect(text).toContain("aerotizen desktop logs (simulator)");
   expect(text).toContain("Connect to TV");
   expect(text).toContain("Search for TVs\tCompleted");
   expect(text).not.toMatch(/Lounge TV|192\.0\.2\.20/);

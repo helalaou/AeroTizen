@@ -56,7 +56,7 @@ pub async fn discover() -> AppResult<Vec<TvCandidate>> {
 fn discovery_error(_error: impl std::error::Error) -> AppError {
     AppError::new(
         "discovery_failed",
-        "TV search could not access the local network. Allow network access for AeroTizen Desktop in system settings, then retry or enter the TV IP address.",
+        "TV search could not access the local network. Allow network access for aerotizen Desktop in system settings, then retry or enter the TV IP address.",
     )
 }
 

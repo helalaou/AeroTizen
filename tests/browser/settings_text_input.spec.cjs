@@ -9,7 +9,7 @@ const openSettings = async (page, theme) => {
     }
   }, theme);
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready && AeroTizen.inputs.getSnapshot().sources.length);
   await page.locator("#gear").click();
 };

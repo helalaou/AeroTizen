@@ -106,11 +106,11 @@ def test_busy_device_does_not_stop_the_app(monkeypatch, inspector):
     events, _ = inspector
 
     def busy(*args, **kwargs):
-        raise DeviceSessionError("Another AeroTizen session owns this TV")
+        raise DeviceSessionError("Another aerotizen session owns this TV")
 
     monkeypatch.setattr(inspect_app, "DeviceSession", busy)
     monkeypatch.setattr("sys.argv", ["aerotizen", "--tv", "tv", "inspect", "launcher"])
-    with pytest.raises(SystemExit, match="Another AeroTizen"):
+    with pytest.raises(SystemExit, match="Another aerotizen"):
         cli.main()
     assert events == []
 

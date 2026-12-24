@@ -4,29 +4,29 @@ Both Home options run on the TV after setup and work without root.
 
 | Option                         | What happens when you press Home                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| **Watcher (default)**          | The background service detects a return to Samsung Home and reopens AeroTizen.                                  |
-| **Native Home (experimental)** | The TV routes Home directly to AeroTizen and the watcher stops. Startup support depends on the TV and firmware. |
+| **Watcher (default)**          | The background service detects a return to Samsung Home and reopens aerotizen.                                  |
+| **Native Home (experimental)** | The TV routes Home directly to aerotizen and the watcher stops. Startup support depends on the TV and firmware. |
 
 ## Watcher limits
 
 - Return works from Samsung Home and Netflix on tested TVs. YouTube, Prime Video,
   Stremio, Spotify and HbbTV apps can leave the TV on Samsung Home because they
-  do not report visibility. Use **Back** or open AeroTizen from the Samsung app row.
+  do not report visibility. Use **Back** or open aerotizen from the Samsung app row.
 - The watcher pauses in Live TV and YouTube. On the tested Frame, Native Home
   returned from both.
 - The watcher waits while Art Mode is active or if the TV does not report its Art
   Mode or power state. Watcher cold boot is unverified on the tested 2024 Frame.
 - Some Tizen 10 TVs stop the watcher in the background and start it again. It then picks up
-  where it left off instead of opening AeroTizen over your app. Home may show Samsung Home
+  where it left off instead of opening aerotizen over your app. Home may show Samsung Home
   for a few seconds if you press it while the watcher is restarting.
 
 ### Turn off automatic return
 
-If AeroTizen covers AirPlay, a browser or another screen, turn off **Settings →
-Appearance → Return to AeroTizen automatically**. AeroTizen still opens when the TV turns
+If aerotizen covers AirPlay, a browser or another screen, turn off **Settings →
+Appearance → Return to aerotizen automatically**. aerotizen still opens when the TV turns
 on, but the watcher no longer brings it back over other screens. The Home button then opens
-Samsung Home, unless your TV already sends it to AeroTizen. The service forgets this choice
-if the TV restarts it, until AeroTizen is opened again.
+Samsung Home, unless your TV already sends it to aerotizen. The service forgets this choice
+if the TV restarts it, until aerotizen is opened again.
 
 ## Native Home setup
 
@@ -51,14 +51,14 @@ If a firewall filters traffic between your computer and TV, allow these connecti
 
 ### Before first launch
 
-Before you open AeroTizen, save the original Home and startup settings:
+Before you open aerotizen, save the original Home and startup settings:
 
 ```sh
 aerotizen --tv TV_IP home status
 aerotizen --tv TV_IP home backup
 ```
 
-Keep any existing valid original backup. On some TVs, opening AeroTizen changes
+Keep any existing valid original backup. On some TVs, opening aerotizen changes
 only `db/appfw/booting_appid_backup` to `DclHome001.Home`. Apply accepts that
 specific difference from the saved original. A new backup requires original values.
 See [backup behaviour](home-read-only.md#backup-behavior).
@@ -70,7 +70,7 @@ keep the original file and report if the current settings differ.
 ### Apply Native Home
 
 Preview the change, then apply it. If the installed launcher's control service is
-unavailable, `home apply --yes` opens AeroTizen once and waits for its service:
+unavailable, `home apply --yes` opens aerotizen once and waits for its service:
 
 ```sh
 aerotizen home apply
@@ -87,7 +87,7 @@ stops before Home changes and reports how to retry manually. Progress goes to
 stderr so `--json` output remains valid JSON.
 
 Automatic startup is limited to `home apply --yes`. Preview, status, and backup
-remain passive. For restore with an installed launcher, open AeroTizen first if
+remain passive. For restore with an installed launcher, open aerotizen first if
 its control service is unavailable.
 
 CLI 3.0.0 sets both Home bindings and tries to assign both startup app IDs. When
@@ -95,20 +95,20 @@ both IDs match, it enables Smart Hub autostart. If startup setup fails, it keeps
 the Home bindings only if it can verify the original startup settings. Check the
 result in the CLI.
 
-For the old `--boot` workflow, see the [CLI 2.6.0 instructions](https://github.com/helalaou/AeroTizen/blob/cli-v2.6.0/README.md#choose-how-home-works).
+For the old `--boot` workflow, see the [CLI 2.6.0 instructions](https://github.com/helalaou/aerotizen/blob/cli-v2.6.0/README.md#choose-how-home-works).
 
 ### Verify on the TV
 
 Disconnect TV or One Connect power for 60 seconds, then restart. Check which app
 opens. Press Home from YouTube, Prime Video and Samsung Home. On the tested Frame,
-AeroTizen took about 30 seconds to appear with native startup enabled. Home from
-Art Mode opened Samsung's Art page first. A second Home press opened AeroTizen.
-Samsung Home remains available in AeroTizen Settings.
+aerotizen took about 30 seconds to appear with native startup enabled. Home from
+Art Mode opened Samsung's Art page first. A second Home press opened aerotizen.
+Samsung Home remains available in aerotizen Settings.
 
 ## Restore and transfer to another PC
 
-Restore before uninstalling AeroTizen. The CLI uses your saved Home and startup
-settings and re-enables the watcher if AeroTizen is installed:
+Restore before uninstalling aerotizen. The CLI uses your saved Home and startup
+settings and re-enables the watcher if aerotizen is installed:
 
 ```sh
 aerotizen home restore                                  # offline preview
@@ -145,7 +145,7 @@ aerotizen --tv TV_IP home restore --backup /path/to/copied-folder/original-home.
 
 Receipts are read and written beside the selected baseline, including on the new
 PC. That folder must be writable. The original device and firmware checks remain
-in force. Restore re-enables the watcher if AeroTizen remains installed; no watcher
+in force. Restore re-enables the watcher if aerotizen remains installed; no watcher
 is needed after uninstall. Restart the TV fully so Art reloads its original target.
 Keep the PC backup after uninstall; it is independent of app storage on the TV.
 
@@ -192,7 +192,7 @@ Codes distinguish `timeout`, `connection_error`, `http_error`, `invalid_response
 start the service, retry a write or change Home settings.
 
 `watcher.reachable: false` means a service response was not confirmed. It does not establish
-that AeroTizen was removed. A service returning an HTTP error or malformed response is
+that aerotizen was removed. A service returning an HTTP error or malformed response is
 reported as reachable with an error. Installation is still checked separately, and native
 changes still require the compatible control protocol. Do not bypass these guards.
 

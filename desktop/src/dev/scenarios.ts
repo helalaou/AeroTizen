@@ -46,8 +46,8 @@ export const OPERATIONS = {
   checkDiagnostics: "Run TV diagnostics",
   launcherCatalog: "Fetch launcher releases",
   installLauncher: "Install launcher",
-  reviewLauncherRemoval: "Check Home and startup before removing AeroTizen",
-  removeLauncher: "Remove AeroTizen",
+  reviewLauncherRemoval: "Check Home and startup before removing aerotizen",
+  removeLauncher: "Remove aerotizen",
   listApps: "Load apps",
   removeApps: "Remove apps",
   chooseLocalApp: "Choose local app",
@@ -177,7 +177,7 @@ export function createTv(preset: TvPreset, index: number, identity = createIdent
     root,
     apps: [
       ...(installed
-        ? [{ id: "DclHome001", name: "AeroTizen", apps: ["AeroTizen"], protected: true, revision: "a".repeat(64) }]
+        ? [{ id: "DclHome001", name: "aerotizen", apps: ["aerotizen"], protected: true, revision: "a".repeat(64) }]
         : []),
       { id: "Stremio001", name: "Stremio", apps: ["Stremio"], protected: false, revision: "b".repeat(64) },
       { id: "BBCSounds1", name: "BBC Sounds", apps: ["BBC Sounds"], protected: false, revision: "c".repeat(64) },
@@ -270,6 +270,6 @@ export function createScenario(empty = false): SimulatorState {
 export function sampleReleases(): LauncherRelease[] {
   return [SIMULATOR_LAUNCHER_VERSION, "3.3.2", "3.3.0"].map((version) => ({
     version,
-    sections: [{ heading: "Simulator release", changes: [`Sample release notes for AeroTizen ${version}.`] }],
+    sections: [{ heading: "Simulator release", changes: [`Sample release notes for aerotizen ${version}.`] }],
   }));
 }

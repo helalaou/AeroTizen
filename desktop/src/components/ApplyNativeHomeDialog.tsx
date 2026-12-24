@@ -33,7 +33,7 @@ export function ApplyNativeHomeDialog({ tvName, hasBackup, onApply, onClose, onV
     <Modal
       opened
       centered
-      title="Use AeroTizen for Home and startup?"
+      title="Use aerotizen for Home and startup?"
       onClose={onClose}
       withCloseButton={!applying}
       closeOnClickOutside={!applying}
@@ -42,12 +42,12 @@ export function ApplyNativeHomeDialog({ tvName, hasBackup, onApply, onClose, onV
     >
       <Stack gap="md" aria-busy={applying}>
         <Text size="sm">
-          Set AeroTizen as the Home app and configure it to open at startup on <strong>{tvName}</strong>.
+          Set aerotizen as the Home app and configure it to open at startup on <strong>{tvName}</strong>.
         </Text>
         <Text size="sm">
           {hasBackup
             ? "Your existing original backup will be kept."
-            : "Your original Home and startup settings will be backed up before AeroTizen opens."}
+            : "Your original Home and startup settings will be backed up before aerotizen opens."}
         </Text>
         {error && (
           <Alert color="red" role="alert">

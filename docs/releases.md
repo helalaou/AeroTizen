@@ -1,6 +1,6 @@
 # Release process
 
-AeroTizen has two release streams in one repository:
+aerotizen has two release streams in one repository:
 
 | Component            | Tag               | Version files                                 | Release notes           |
 | -------------------- | ----------------- | --------------------------------------------- | ----------------------- |
@@ -37,7 +37,7 @@ workflow files differ from the default branch, the optional token can also need
 **Workflows** write permission.
 
 The workflow runs in the repository where it is enabled. Test releases in a fork stay
-in that fork. The CLI defaults to `helalaou/AeroTizen`; use `--release-repo OWNER/REPO`
+in that fork. The CLI defaults to `helalaou/aerotizen`; use `--release-repo OWNER/REPO`
 to select a fork explicitly. It never selects a repository from local Git remotes.
 
 ### Squash merges and branch protection
@@ -121,7 +121,7 @@ need a CLI or launcher release.
 The manifest key for the CLI is `cli`; existing `cli-vX.Y.Z` tags and version history
 continue to identify the same component. Its workflow outputs use the `cli--` prefix.
 The root `pyproject.toml` forwards build hooks to `cli/`, so both
-`pip install git+https://github.com/helalaou/AeroTizen` and `pip install -e '.[dev]'`
+`pip install git+https://github.com/helalaou/aerotizen` and `pip install -e '.[dev]'`
 keep working. `pip install ./cli` builds the same package directly. Package metadata
 and dependencies are defined in `cli/pyproject.toml`.
 
@@ -210,7 +210,7 @@ is unavailable.
 A yellow dot on the Settings icon and the About row marks an unread update.
 Open **About** to clear the dots. The update details stay visible. The dots
 return once a newer launcher is installed and a further update is available.
-**What’s new** shows a short list from the release notes. AeroTizen saves the list
+**What’s new** shows a short list from the release notes. aerotizen saves the list
 with the update check so you can read it offline.
 Install updates from your computer with `aerotizen update launcher`, or with
 **Update now** on TVs that support it.

@@ -199,7 +199,7 @@ namespace AeroTizen.Home
         }
         private static void RequireAbsent(IPlatform platform)
         {
-            if (platform.LauncherInstalled()) throw new Exception("AeroTizen is installed; watcher coordination is required.");
+            if (platform.LauncherInstalled()) throw new Exception("aerotizen is installed; watcher coordination is required.");
         }
         private static void WriteStrings(IPlatform platform, Snapshot desired, string[] keys, ControlTrace trace, bool requireAbsent = false)
         {
@@ -349,7 +349,7 @@ namespace AeroTizen.Home
             if (request.Action == "restore")
             {
                 bool installed = platform.LauncherInstalled();
-                if (installed == request.LauncherAbsent) throw new Exception("AeroTizen installation changed; query status and retry.");
+                if (installed == request.LauncherAbsent) throw new Exception("aerotizen installation changed; query status and retry.");
                 if (!installed) return RestoreAbsent(platform, request, before, trace);
             }
             var watcher = trace.Run("watcher_preflight", () => {
@@ -365,7 +365,7 @@ namespace AeroTizen.Home
                         throw new Exception("Home has changed since the baseline; apply refused.");
                 });
                 trace.Run("launcher_eligibility", () => {
-                    if (!platform.LauncherEligible()) throw new Exception("Installed AeroTizen is not eligible for native Home.");
+                    if (!platform.LauncherEligible()) throw new Exception("Installed aerotizen is not eligible for native Home.");
                 });
             }
             else

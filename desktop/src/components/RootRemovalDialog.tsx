@@ -52,7 +52,7 @@ export function RootRemovalDialog({ profile, status, remove, simulateRestart, on
         {!complete && !prepared && (
           <>
             <Alert color="red" title="Remove root access from this TV?">
-              Remote button remaps and Stremio titles in Continue Watching will stop working. AeroTizen will stay
+              Remote button remaps and Stremio titles in Continue Watching will stop working. aerotizen will stay
               installed.
             </Alert>
             <Checkbox

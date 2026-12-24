@@ -1,6 +1,6 @@
-# Translate AeroTizen
+# Translate aerotizen
 
-Want AeroTizen in your language, or found a sentence that sounds off? We'd love your help!
+Want aerotizen in your language, or found a sentence that sounds off? We'd love your help!
 You don't need to know how to code.
 
 ## The one thing we ask
@@ -17,7 +17,7 @@ How you get there is up to you:
 
 ## Add a language
 
-1. Check the [open translation issues](https://github.com/helalaou/AeroTizen/issues?q=is%3Aissue%20state%3Aopen%20translators)
+1. Check the [open translation issues](https://github.com/helalaou/aerotizen/issues?q=is%3Aissue%20state%3Aopen%20translators)
    and leave a comment on yours, so two people don't do the same work. If there isn't one
    for your language, feel free to open it.
 2. Copy the [English file](../launcher/src/shared/i18n/en.json) and name the copy after your
@@ -36,7 +36,7 @@ How you get there is up to you:
    ```
 
 4. Keep anything in double curly brackets, like `{{time}}` or `{{appName}}`, exactly as it
-   is. AeroTizen fills those in. You can move them to where they fit in your sentence.
+   is. aerotizen fills those in. You can move them to where they fit in your sentence.
 5. Read it all once more as if you were using the TV. Short texts are best, since most of
    them are buttons and settings.
 6. Open a pull request and tell us which native speaker checked it.
@@ -53,4 +53,4 @@ Even fixing one word helps. Edit the file for your language in
 [`launcher/src/shared/i18n/`](../launcher/src/shared/i18n/) and open a pull request, or open
 an issue with the text you'd change.
 
-Thank you for helping more people use AeroTizen in their own language!
+Thank you for helping more people use aerotizen in their own language!
