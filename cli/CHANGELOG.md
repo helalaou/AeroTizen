@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.4.0](https://github.com/helalaou/aerotizen/compare/cli-v3.3.0...cli-v3.4.0) (2026-12-24)
+
+
+### Features
+
+* **launcher:** add a setting to turn off automatic return ([#479](https://github.com/helalaou/aerotizen/issues/479)) ([cf5aafb](https://github.com/helalaou/aerotizen/commit/cf5aafb9a0a25bee062891f97db7c2aee66f7a5f))
+* use lowercase aerotizen branding and add the Settings wordmark ([#547](https://github.com/helalaou/aerotizen/issues/547)) ([7da86c7](https://github.com/helalaou/aerotizen/commit/7da86c7e61836cdcb89f3078354e5dae4a34e3fc))
+
+
+### Bug Fixes
+
+* **launcher:** keep the watcher running on Tizen 10 ([#477](https://github.com/helalaou/aerotizen/issues/477)) ([5d4fe24](https://github.com/helalaou/aerotizen/commit/5d4fe241aad55b326c95762019f785e9692e23ac))
+
 ## [3.3.0](https://github.com/helalaou/aerotizen/compare/cli-v3.2.3...cli-v3.3.0) (2026-12-22)
 
 
