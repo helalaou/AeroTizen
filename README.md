@@ -1,21 +1,49 @@
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg" />
     <img src="docs/assets/wordmark.svg" alt="AeroTizen" width="320" />
   </picture>
 </h1>
 
-[![CI](https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml/badge.svg)](https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  A modern, lightweight, open-source reimplementation of the Samsung Smart TV interface.<br />
+  It has an ad-free home screen, Continue Watching, HDMI input access, Bluetooth controls and
+  extensive customization, with themes, animated wallpapers, layouts and clocks. It also comes
+  with tools for debloating, ad blocking and system optimization. <b>No root required.</b>
+</p>
 
-AeroTizen is a home screen for Samsung TVs. It puts your favourite apps and HDMI
-inputs in one place. The `aerotizen` command-line tool installs it from your computer.
+<p align="center">
+  <a href="https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml"><img src="https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/helalaou/AeroTizen/releases"><img src="https://img.shields.io/github/v/release/helalaou/AeroTizen?filter=launcher-v*&amp;label=release" alt="Latest launcher version" /></a>
+  <a href="https://github.com/helalaou/AeroTizen/graphs/contributors"><img src="https://img.shields.io/github/contributors/helalaou/AeroTizen" alt="Number of contributors" /></a>
+  <a href="https://github.com/helalaou/AeroTizen/stargazers"><img src="https://img.shields.io/github/stars/helalaou/AeroTizen?style=flat" alt="Number of stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+</p>
 
-[Try the live demo](https://helalaou.github.io/AeroTizen/) in your browser. Use the
-arrow keys, Enter and Escape as the remote. The demo uses sample apps, inputs and
-programmes; it cannot control a TV.
+<p align="center">
+  <a href="https://helalaou.github.io/AeroTizen/"><b>Try the live demo</b></a> ·
+  <a href="#quick-start">Install it</a> ·
+  <a href="docs/tv-compatibility.md">Check your TV</a>
+</p>
 
 ![AeroTizen Home in the Retro theme with favourite apps and Continue Watching](docs/screenshots/home.png)
+
+## What it does
+
+- **A new Home.** Your apps and HDMI inputs on one screen, with no ads.
+  On many TVs, the Home button and power-on can open it too.
+- **Made to be changed.** Pick a theme, a layout and a wallpaper, including animated ones and
+  ones that follow the weather. Set the app size, the clock and what shows on Home.
+- **Continue Watching.** Shows from the apps you choose, in one row.
+- **TV settings close at hand.** Pair, rename and remove Bluetooth devices, name your
+  inputs, and see your TV's model, memory and storage.
+- **A cleaner TV.** Remove preinstalled apps where the TV allows it, turn off ads and tracking
+  with a step-by-step guide, and block more of them with DNS lists.
+- **Many languages**, including right-to-left ones.
+
+Everything runs on the TV after setup. The `aerotizen` command-line tool installs it all from
+your computer. The live demo runs in your browser with sample apps, and the arrow keys, Enter
+and Escape work as the remote.
 
 | Cinema layout | Frost theme, Borealis wallpaper |
 | --- | --- |
@@ -30,9 +58,8 @@ _Browser previews with sample apps and programmes._
 The launcher requires a Samsung TV with **Tizen 5.0 or later**. Check the
 [TV compatibility table](docs/tv-compatibility.md) for your model's Home and startup results.
 
-This guide uses CLI 3.0.0 and launcher 2.7.0. You need a Samsung account and a
-computer on the same network as the TV. The CLI includes its dependencies.
-Developer Mode is sufficient for setup.
+You need a Samsung account and a computer on the same network as the TV. The CLI
+includes its dependencies. Developer Mode is sufficient for setup.
 
 1. **Download the CLI.** Open [GitHub Releases](https://github.com/helalaou/AeroTizen/releases).
    Select the latest stable release whose tag starts with `cli-v`. Extract the archive
