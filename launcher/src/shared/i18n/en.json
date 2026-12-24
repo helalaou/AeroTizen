@@ -59,7 +59,7 @@
   "update.previousVersion": "Previous version",
   "update.newVersion": "New version",
   "update.dismiss": "OK",
-  "settings.about.tagline": "{{appName}} is an ad-free home screen for {{samsung}} TVs.",
+  "settings.about.tagline": "{{appName}} is an open-source, ad-free take on the {{samsung}} TV interface. It brings your apps, shows and inputs together, lets you change how everything looks, and comes with tools to clean up your TV.",
   "settings.about.feature.apps": "Pick and arrange the apps on Home.",
   "settings.about.feature.continue": "Continue Watching for supported apps.",
   "settings.about.feature.inputs": "Names and icons for your {{hdmi}} inputs.",

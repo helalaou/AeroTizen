@@ -59,7 +59,7 @@
   "update.previousVersion": "Versione precedente",
   "update.newVersion": "Nuova versione",
   "update.dismiss": "OK",
-  "settings.about.tagline": "{{appName}} è una schermata Home senza pubblicità per le TV {{samsung}}.",
+  "settings.about.tagline": "{{appName}} è un’alternativa open source e senza pubblicità all’interfaccia delle TV {{samsung}}. Riunisce app, serie e ingressi, ti fa cambiare l’aspetto di tutto e include strumenti per ripulire la TV.",
   "settings.about.feature.apps": "Scegli e ordina le app della Home.",
   "settings.about.feature.continue": "Continua a guardare per le app supportate.",
   "settings.about.feature.inputs": "Nomi e icone per i tuoi ingressi {{hdmi}}.",
