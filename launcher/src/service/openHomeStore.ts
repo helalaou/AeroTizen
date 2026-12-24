@@ -15,6 +15,22 @@ const FILE_NOT_FOUND = "ENOENT";
 const missing = (error: unknown) =>
   error !== null && typeof error === "object" && "code" in error && error.code === FILE_NOT_FOUND;
 
+const ensureObjectValues = () => {
+  if (typeof Object.values !== "function") {
+    Object.defineProperty(Object, "values", {
+      configurable: true,
+      writable: true,
+      value: (target: unknown) => {
+        if (target === null || target === undefined) {
+          throw new TypeError("Cannot convert undefined or null to object");
+        }
+        const object = Object(target) as Record<string, unknown>;
+        return Object.keys(object).map((key) => object[key]);
+      },
+    });
+  }
+};
+
 // Keep file and directory fsync before acknowledging a durable Home handoff.
 const openHomeStore = (
   host: DiagnosticsStorageHost | null,
@@ -26,6 +42,7 @@ const openHomeStore = (
     return;
   }
   try {
+    ensureObjectValues();
     host.filesystem.resolve(
       PRIVATE_DIRECTORY,
       (directory) => {

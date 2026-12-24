@@ -30,6 +30,22 @@ interface DiagnosticsStorageOptions {
   readonly fs: DiagnosticsFilesystem;
 }
 
+const ensureObjectValues = () => {
+  if (typeof Object.values !== "function") {
+    Object.defineProperty(Object, "values", {
+      configurable: true,
+      writable: true,
+      value: (target: unknown) => {
+        if (target === null || target === undefined) {
+          throw new TypeError("Cannot convert undefined or null to object");
+        }
+        const object = Object(target) as Record<string, unknown>;
+        return Object.keys(object).map((key) => object[key]);
+      },
+    });
+  }
+};
+
 export const openDiagnosticsStore = (
   host: DiagnosticsStorageHost | null,
   ready: (storage: DiagnosticStorage | null) => void,
@@ -41,6 +57,7 @@ export const openDiagnosticsStore = (
   }
   const { fs, byteLength } = options;
   try {
+    ensureObjectValues();
     host.filesystem.resolve(
       PRIVATE_DIRECTORY,
       (directory) => {

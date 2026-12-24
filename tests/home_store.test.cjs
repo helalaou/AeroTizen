@@ -201,3 +201,48 @@ test("private storage directory-sync failure blocks handoff on any host", () => 
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("private storage polyfills Object.values for older Node runtimes", () => {
+  const context = vm.createContext({
+    module: { exports: {} },
+    exports: {},
+    require(name) {
+      assert.equal(name, "fs");
+      return {
+        statSync() {
+          const error = new Error("ENOENT");
+          error.code = "ENOENT";
+          throw error;
+        },
+      };
+    },
+  });
+  context.exports = context.module.exports;
+  vm.runInContext("delete Object.values;", context);
+  vm.runInContext(serviceSource("home-store", "launcher/src/service/openHomeStore.ts"), context);
+  const factory = context.module.exports.default || context.module.exports;
+  const directory = vm.runInContext(
+    "({ toURI: () => Object.values({ uri: 'file:///private/storage' })[0] })",
+    context,
+  );
+  let store;
+  let failed;
+  factory(
+    {
+      filesystem: {
+        resolve(name, done) {
+          done(directory);
+        },
+      },
+    },
+    (value, error) => {
+      store = value;
+      failed = error;
+    },
+  );
+  assert.equal(failed, false);
+  assert.equal(createMode(store, () => {}, failed).read().mode, "watcher");
+  assert.equal(createMode(store, () => {}, failed).read().persistent, true);
+  assert.equal(vm.runInContext("typeof Object.values", context), "function");
+  assert.equal(vm.runInContext("JSON.stringify(Object.values({ a: 1, b: 2 }))", context), "[1,2]");
+});

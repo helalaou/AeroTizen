@@ -1,7 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { loadTypeScript } = require("./helpers/load_typescript.cjs");
+const vm = require("node:vm");
+const { compileTypeScript, loadTypeScript } = require("./helpers/load_typescript.cjs");
 
 const { createDiagnosticsPrivacy } = loadTypeScript("launcher/src/diagnostics/createDiagnosticsPrivacy.ts");
 const { createDiagnosticsContext } = loadTypeScript("launcher/src/diagnostics/service/createDiagnosticsContext.ts");
@@ -320,3 +321,34 @@ for (const { name, scenario, expected } of [
 ]) {
   test(`service log storage: ${name}`, () => assert.deepEqual(storageTrace(scenario), expected));
 }
+
+test("service log storage polyfills Object.values for older Node runtimes", () => {
+  const context = vm.createContext({
+    module: { exports: {} },
+    exports: {},
+  });
+  context.exports = context.module.exports;
+  vm.runInContext("delete Object.values;", context);
+  vm.runInContext(compileTypeScript("launcher/src/diagnostics/service/openDiagnosticsStore.ts"), context);
+  const directory = vm.runInContext(
+    "({ toURI: () => Object.values({ uri: 'file:///virtual/private' })[0] })",
+    context,
+  );
+  let storage = null;
+  context.module.exports.openDiagnosticsStore(
+    {
+      filesystem: {
+        resolve(_name, done) {
+          done(directory);
+        },
+      },
+    },
+    (value) => {
+      storage = value;
+    },
+    { fs: {}, byteLength: (value) => Buffer.byteLength(value, "utf8") },
+  );
+  assert.ok(storage);
+  assert.equal(vm.runInContext("typeof Object.values", context), "function");
+  assert.equal(vm.runInContext("JSON.stringify(Object.values({ a: 1, b: 2 }))", context), "[1,2]");
+});
