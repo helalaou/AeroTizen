@@ -1,3 +1,11 @@
+.wordmark {
+  display: block;
+  width: 260px;
+  height: auto;
+  margin: 4px 0 16px;
+  color: var(--settings-text);
+}
+
 .info {
   padding-top: 12px;
   font-size: 22px;

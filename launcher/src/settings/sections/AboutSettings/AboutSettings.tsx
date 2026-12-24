@@ -2,6 +2,7 @@ import { Cable, Download, History, Languages, LayoutGrid, RefreshCw, Sparkles } 
 import { useEffect } from "preact/hooks";
 
 import type { LauncherInstallStatus, LauncherUpdateCheck } from "../../../contracts/updates";
+import { Wordmark } from "../../../shared/components/Wordmark/Wordmark";
 import { useStore } from "../../../shared/hooks/useStore";
 import type { MessageKey } from "../../../shared/i18n/catalogues";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -126,6 +127,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
         </div>
       )}
       <div class={styles.info}>
+        <Wordmark class={styles.wordmark} />
         <p class={styles.paragraph + " " + styles.lead}>{t("settings.about.tagline")}</p>
         <ul class={styles.features} data-about-features>
           {FEATURES.map(({ id, icon }) => (
