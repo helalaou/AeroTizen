@@ -24,7 +24,7 @@ export interface SettingsValues {
   aeroClockStyle: "vertical" | "horizontal" | "minimal" | "bold";
   automaticReturn: boolean;
   background: string;
-  // Names shown in AeroTizen for paired Bluetooth devices, keyed by MAC address.
+  // Names shown in aerotizen for paired Bluetooth devices, keyed by MAC address.
   bluetoothNames: Record<string, string>;
   clockLayout: "classic" | "custom";
   clockPosition: "start" | "end";

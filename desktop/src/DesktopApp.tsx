@@ -11,7 +11,7 @@ export function DesktopApp({ nativeService }: { nativeService?: DesktopService }
       <AppShell.Main>
         <Container size="sm" py="xl">
           <Stack gap="sm">
-            <Title>AeroTizen Desktop</Title>
+            <Title>aerotizen Desktop</Title>
             <Text>Open the desktop app to connect to your TV.</Text>
           </Stack>
         </Container>

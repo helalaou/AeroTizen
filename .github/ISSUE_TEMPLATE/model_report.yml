@@ -1,5 +1,5 @@
 name: Tested on my TV
-description: Report how AeroTizen behaves on your model (the most useful contribution)
+description: Report how aerotizen behaves on your model (the most useful contribution)
 labels: [model-report]
 body:
   - type: input
@@ -12,7 +12,7 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Firmware, Tizen and AeroTizen versions
+      label: Firmware, Tizen and aerotizen versions
       description: Include the firmware build, Tizen version, CLI and launcher versions, and any build changes.
   - type: textarea
     id: status
@@ -23,7 +23,7 @@ body:
     id: launcher-opens
     attributes:
       label: Launcher opens
-      description: Check that AeroTizen installs and opens from Samsung Apps.
+      description: Check that aerotizen installs and opens from Samsung Apps.
       options: [Not tested, Works, Failed]
       default: 0
   - type: dropdown
@@ -44,14 +44,14 @@ body:
     id: standby-startup
     attributes:
       label: Startup from standby
-      description: Use the remote to turn the TV off and on with power connected. Check if AeroTizen opens automatically.
+      description: Use the remote to turn the TV off and on with power connected. Check if aerotizen opens automatically.
       options: [Not tested, Works, Failed]
       default: 0
   - type: dropdown
     id: cold-boot
     attributes:
       label: Cold boot
-      description: Unplug the TV or One Connect box for 60 seconds. Reconnect power, start the TV and check if AeroTizen opens automatically.
+      description: Unplug the TV or One Connect box for 60 seconds. Reconnect power, start the TV and check if aerotizen opens automatically.
       options: [Not tested, Works, Failed]
       default: 0
   - type: checkboxes

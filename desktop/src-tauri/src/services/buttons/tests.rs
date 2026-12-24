@@ -51,7 +51,7 @@ async fn app_names_remain_optional_but_identity_errors_are_not_hidden() {
     let ButtonMappings::Ready { buttons, .. } = launcher else {
         panic!()
     };
-    assert_eq!(buttons[0].app_name.as_deref(), Some("AeroTizen"));
+    assert_eq!(buttons[0].app_name.as_deref(), Some("aerotizen"));
     let mut mixed = mappings("test.Player");
     if let ButtonMappings::Ready { buttons, .. } = &mut mixed {
         buttons.push(TvButtonMapping {

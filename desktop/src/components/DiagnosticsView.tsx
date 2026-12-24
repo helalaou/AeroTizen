@@ -45,7 +45,7 @@ function certificates(profile: SavedTv): Result {
     detail:
       profile.launcher_version === null
         ? "Start an install to set up signing certificates."
-        : "Use this TV’s original signing profile to update AeroTizen.",
+        : "Use this TV’s original signing profile to update aerotizen.",
   };
 }
 
@@ -275,7 +275,7 @@ export function DiagnosticsView({
               ["TV model", profile.model],
               ["Tizen version", tizen],
               ["Firmware build", firmware],
-              ["AeroTizen version", launcher],
+              ["aerotizen version", launcher],
               ...platformRows(profile),
             ].map(([name, value]) => (
               <div key={name}>

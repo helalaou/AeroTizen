@@ -3,6 +3,6 @@
 <plist version="1.0">
   <dict>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>AeroTizen finds Samsung TVs on your network and connects to the TV you select.</string>
+    <string>aerotizen finds Samsung TVs on your network and connects to the TV you select.</string>
   </dict>
 </plist>

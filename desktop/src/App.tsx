@@ -478,7 +478,7 @@ export function App({ service: adapter, simulator = false }: AppProps) {
         />
       )}
       {logsOpened && <LogsView log={log} simulator={simulator} onClose={() => setLogsOpened(false)} />}
-      <Modal opened={about} onClose={() => setAbout(false)} title="About AeroTizen" centered>
+      <Modal opened={about} onClose={() => setAbout(false)} title="About aerotizen" centered>
         <Stack gap="sm">
           <Text>Manage your Samsung TVs from your computer.</Text>
           <Group justify="space-between">
@@ -492,8 +492,8 @@ export function App({ service: adapter, simulator = false }: AppProps) {
               rel="noopener noreferrer"
               variant="default"
               size="lg"
-              aria-label="AeroTizen on GitHub"
-              title="AeroTizen on GitHub"
+              aria-label="aerotizen on GitHub"
+              title="aerotizen on GitHub"
               onClick={(event) => {
                 if (!isTauri()) return;
                 event.preventDefault();

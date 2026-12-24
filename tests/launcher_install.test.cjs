@@ -10,7 +10,7 @@ const { createLauncherInstaller } = loadTypeScript("launcher/src/services/launch
 const { createSignatureCheck } = loadTypeScript("launcher/src/platform/tizen/createSignatureCheck.ts");
 const { createUpdateStorage } = loadTypeScript("launcher/src/platform/tizen/createUpdateStorage.ts");
 
-const RELEASE = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v3.9.0/";
+const RELEASE = "https://github.com/helalaou/aerotizen/releases/download/launcher-v3.9.0/";
 const MANIFEST = RELEASE + "launcher-release.json";
 const SIGNATURE = MANIFEST + ".sig";
 const PACKAGE = RELEASE + "aerotizen-launcher-3.9.0.wgt";

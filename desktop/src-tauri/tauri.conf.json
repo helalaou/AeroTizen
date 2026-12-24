@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "AeroTizen Desktop",
+  "productName": "aerotizen Desktop",
   "version": "../package.json",
   "identifier": "org.aerotizen.desktop",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "AeroTizen",
+        "title": "aerotizen",
         "width": 980,
         "height": 730,
         "minWidth": 560,

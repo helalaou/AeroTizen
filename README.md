@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg" />
-    <img src="docs/assets/wordmark.svg" alt="AeroTizen" width="320" />
+    <img src="docs/assets/wordmark.svg" alt="aerotizen" width="320" />
   </picture>
 </h1>
 
@@ -13,20 +13,20 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml"><img src="https://github.com/helalaou/AeroTizen/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/helalaou/AeroTizen/releases"><img src="https://img.shields.io/github/v/release/helalaou/AeroTizen?filter=launcher-v*&amp;label=release" alt="Latest launcher version" /></a>
-  <a href="https://github.com/helalaou/AeroTizen/graphs/contributors"><img src="https://img.shields.io/github/contributors/helalaou/AeroTizen" alt="Number of contributors" /></a>
-  <a href="https://github.com/helalaou/AeroTizen/stargazers"><img src="https://img.shields.io/github/stars/helalaou/AeroTizen?style=flat" alt="Number of stars" /></a>
+  <a href="https://github.com/helalaou/aerotizen/actions/workflows/ci.yml"><img src="https://github.com/helalaou/aerotizen/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/helalaou/aerotizen/releases"><img src="https://img.shields.io/github/v/release/helalaou/aerotizen?filter=launcher-v*&amp;label=release" alt="Latest launcher version" /></a>
+  <a href="https://github.com/helalaou/aerotizen/graphs/contributors"><img src="https://img.shields.io/github/contributors/helalaou/aerotizen" alt="Number of contributors" /></a>
+  <a href="https://github.com/helalaou/aerotizen/stargazers"><img src="https://img.shields.io/github/stars/helalaou/aerotizen?style=flat" alt="Number of stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://helalaou.github.io/AeroTizen/"><b>Try the live demo</b></a> ·
+  <a href="https://helalaou.github.io/aerotizen/"><b>Try the live demo</b></a> ·
   <a href="#quick-start">Install it</a> ·
   <a href="docs/tv-compatibility.md">Check your TV</a>
 </p>
 
-![AeroTizen Home in the Retro theme with favourite apps and Continue Watching](docs/screenshots/home.png)
+![aerotizen Home in the Retro theme with favourite apps and Continue Watching](docs/screenshots/home.png)
 
 ## What it does
 
@@ -61,7 +61,7 @@ The launcher requires a Samsung TV with **Tizen 5.0 or later**. Check the
 You need a Samsung account and a computer on the same network as the TV. The CLI
 includes its dependencies. Developer Mode is sufficient for setup.
 
-1. **Download the CLI.** Open [GitHub Releases](https://github.com/helalaou/AeroTizen/releases).
+1. **Download the CLI.** Open [GitHub Releases](https://github.com/helalaou/aerotizen/releases).
    Select the latest stable release whose tag starts with `cli-v`. Extract the archive
    for macOS (Apple silicon or Intel), Windows x64, or Linux x64. Open a terminal in
    the extracted folder.
@@ -100,8 +100,8 @@ includes its dependencies. Developer Mode is sufficient for setup.
 
    The CLI downloads, verifies, signs, and installs the latest stable launcher.
 
-5. **Open AeroTizen from Apps on your TV.** To use Native Home, start with the
-   [backup step below](#set-up-native-home) before you open AeroTizen. The gear
+5. **Open aerotizen from Apps on your TV.** To use Native Home, start with the
+   [backup step below](#set-up-native-home) before you open aerotizen. The gear
    icon opens Settings.
 
 To test before publication, [install a local build from `main`](docs/manage-installation.md#test-a-local-build).
@@ -109,11 +109,11 @@ To test before publication, [install a local build from `main`](docs/manage-inst
 ## Choose how Home works
 
 - **Native Home** is preferred on compatible TVs. The TV sends Home presses directly
-  to AeroTizen. Setup also tries to open AeroTizen at power-on. Native Home is experimental
+  to aerotizen. Setup also tries to open aerotizen at power-on. Native Home is experimental
   and requires the steps below.
 - **The watcher** is active by default. Use it if your TV does not support Native Home.
-  It reopens AeroTizen when it detects a return to Samsung Home. Some apps, including
-  YouTube and Prime Video, can leave you on Samsung Home. Use **Back** or open AeroTizen
+  It reopens aerotizen when it detects a return to Samsung Home. Some apps, including
+  YouTube and Prime Video, can leave you on Samsung Home. Use **Back** or open aerotizen
   from the Samsung app row.
 
 Both options run on the TV after setup and work without root.
@@ -125,37 +125,37 @@ Both options run on the TV after setup and work without root.
 Check the [TV reports](docs/tv-compatibility.md). Replace `TV_IP` with your TV's
 address. In PowerShell, use `.\aerotizen.exe` in place of `./aerotizen`.
 
-1. **Before opening AeroTizen**, run `./aerotizen --tv TV_IP home backup` to save the
+1. **Before opening aerotizen**, run `./aerotizen --tv TV_IP home backup` to save the
    original Home and startup settings. Keep the whole backup folder. If the backup
    fails, use the watcher.
-2. Open AeroTizen on the TV. Preview the change with `./aerotizen home apply`, then
+2. Open aerotizen on the TV. Preview the change with `./aerotizen home apply`, then
    run `./aerotizen --tv TV_IP home apply --yes`. The CLI reports whether it set up
    Home and automatic startup.
 3. Disconnect power from the TV or One Connect box for 60 seconds. Reconnect power,
    check which app opens, then test the Home button from an app.
 
 See the [Home guide](docs/home-pc-flow.md) for compatibility checks, watcher limits,
-and how to restore the original settings before uninstalling AeroTizen.
+and how to restore the original settings before uninstalling aerotizen.
 
 ## Guides
 
 - [TV compatibility and limits](docs/tv-compatibility.md)
 - [Use the launcher and Continue Watching](docs/launcher.md)
-- [Update or remove AeroTizen](docs/manage-installation.md)
+- [Update or remove aerotizen](docs/manage-installation.md)
 - [Set up with an AI assistant](docs/ai-setup.md)
 - [Troubleshoot and export logs](docs/diagnostics.md)
 - [Reduce ads and tracking in Samsung settings](docs/settings.md) and [DNS blocklists](dns/)
-- [Apps that pair well with AeroTizen](docs/companion-apps.md): TizenTube, Moonlight and ad-blocking DNS
+- [Apps that pair well with aerotizen](docs/companion-apps.md): TizenTube, Moonlight and ad-blocking DNS
 - [Optional root setup and recovery](docs/root-cli.md)
 - [Remap or disable remote app buttons](docs/root-cli.md#change-app-buttons-on-the-remote)
-- [Translate AeroTizen into your language](docs/translations.md)
+- [Translate aerotizen into your language](docs/translations.md)
 
 ## Contributing
 
-[Report what works on your TV](https://github.com/helalaou/AeroTizen/issues/new?template=model_report.yml)
+[Report what works on your TV](https://github.com/helalaou/aerotizen/issues/new?template=model_report.yml)
 or see [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing.
 
-AeroTizen is built in the open by people who own these TVs and want them to work better.
+aerotizen is built in the open by people who own these TVs and want them to work better.
 Issues, reviews and decisions stay public, so anyone can follow along or join in.
 
 If you contribute regularly and your work holds up well, we may invite you to become a

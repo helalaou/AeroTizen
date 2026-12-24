@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "aerotizen"
 dynamic = ["version"]
 description = "Debloat a Samsung Tizen TV, block ads, and install a clean, fast home screen, from your computer."
-readme = { text = "AeroTizen CLI: debloat Samsung Tizen TVs, install and update the AeroTizen launcher, and inspect apps. See https://github.com/helalaou/AeroTizen for installation and usage.", content-type = "text/markdown" }
+readme = { text = "aerotizen CLI: debloat Samsung Tizen TVs, install and update the aerotizen launcher, and inspect apps. See https://github.com/helalaou/aerotizen for installation and usage.", content-type = "text/markdown" }
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Hamza El Alaoui" }]

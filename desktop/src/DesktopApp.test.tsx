@@ -26,12 +26,12 @@ describe("Desktop app", () => {
     const actions = within(screen.getByRole("navigation", { name: "Desktop actions" }));
     expect(actions.getByRole("button", { name: "Sign in to Samsung" })).toBeEnabled();
     expect(actions.getByRole("button", { name: "Logs" })).toBeVisible();
-    await user.click(actions.getByRole("button", { name: "About AeroTizen" }));
-    const about = within(screen.getByRole("dialog", { name: "About AeroTizen" }));
+    await user.click(actions.getByRole("button", { name: "About aerotizen" }));
+    const about = within(screen.getByRole("dialog", { name: "About aerotizen" }));
     expect(about.getByText(`Version ${version}`)).toBeVisible();
-    expect(about.getByRole("link", { name: "AeroTizen on GitHub" })).toHaveAttribute(
+    expect(about.getByRole("link", { name: "aerotizen on GitHub" })).toHaveAttribute(
       "href",
-      "https://github.com/helalaou/AeroTizen",
+      "https://github.com/helalaou/aerotizen",
     );
   });
 

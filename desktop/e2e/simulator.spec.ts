@@ -33,7 +33,7 @@ test("creates a custom TV, handles a failed request and keeps the scenario after
   const controls = page.getByRole("dialog", { name: "TV simulator" });
   await test.step("Create a rooted TV through the development controls", async () => {
     await page.goto("/?simulator=1");
-    await expect(page).toHaveTitle("AeroTizen Desktop");
+    await expect(page).toHaveTitle("aerotizen Desktop");
     await expect(page.getByRole("heading", { name: "Your TVs" })).toBeVisible();
     await page.getByRole("button", { name: "TV simulator" }).click();
     await controls.getByRole("button", { name: "Start empty" }).click();

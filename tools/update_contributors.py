@@ -92,7 +92,7 @@ def update(text, logins):
 
 
 def main():
-    repo = sys.argv[1] if len(sys.argv) > 1 else "helalaou/AeroTizen"
+    repo = sys.argv[1] if len(sys.argv) > 1 else "helalaou/aerotizen"
     text = README.read_text()
     new = update(text, contributors(repo))
     if new != text:

@@ -8,7 +8,7 @@ import type {
 import { createStore } from "../shared/state/createStore";
 import { isNewerVersion, isVersion } from "../shared/versions";
 
-const RELEASES = "https://api.github.com/repos/helalaou/AeroTizen/releases?per_page=100";
+const RELEASES = "https://api.github.com/repos/helalaou/aerotizen/releases?per_page=100";
 const CACHE_KEY = "aerotizen.launcherUpdate.check";
 const ACKNOWLEDGEMENT_KEY = "aerotizen.launcherUpdate.acknowledgement";
 // A few requests a day stay far below GitHub's anonymous limit of 60 an hour per address.

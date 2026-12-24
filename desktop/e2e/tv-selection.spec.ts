@@ -26,18 +26,18 @@ test("reconnects from the saved TV menu and refreshes from the sidebar", async (
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen Desktop");
+  await expect(page).toHaveTitle("aerotizen Desktop");
   await expect(page.getByRole("heading", { name: "Your TVs" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Search for TVs" })).toBeEnabled();
   await expect(page.getByRole("navigation", { name: "TV actions" })).toHaveCount(0);
-  await test.step("Places the AeroTizen wordmark in the responsive app shell", async () => {
+  await test.step("Places the aerotizen wordmark in the responsive app shell", async () => {
     const header = page.getByRole("banner");
     if (isMobile) {
-      await expect(header.getByRole("img", { name: "AeroTizen" })).toBeVisible();
+      await expect(header.getByRole("img", { name: "aerotizen" })).toBeVisible();
       await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeVisible();
     } else {
       await expect(header).toBeHidden();
-      await expect(page.getByRole("complementary").getByRole("img", { name: "AeroTizen" })).toBeVisible();
+      await expect(page.getByRole("complementary").getByRole("img", { name: "aerotizen" })).toBeVisible();
     }
   });
   await page.screenshot({ path: join(tmpdir(), `aerotizen-selection-${testInfo.project.name}.png`) });
@@ -97,7 +97,7 @@ test("hides the empty saved list in a short window and restores it when TVs are 
 });
 
 test("shows root access and opens a pre-filled GitHub draft without private fields", async ({ page, context }) => {
-  await context.route("https://github.com/helalaou/AeroTizen/issues/new?*", (route) =>
+  await context.route("https://github.com/helalaou/aerotizen/issues/new?*", (route) =>
     route.fulfill({ body: "GitHub draft navigation intercepted by test" }),
   );
   await page.goto("/");

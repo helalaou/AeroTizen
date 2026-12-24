@@ -54,7 +54,7 @@ where
                     .iter()
                     .find(|app| &app.id == id)
                     .map(|app| app.name.clone())
-                    .or_else(|| (id == LAUNCHER_APP_ID).then(|| "AeroTizen".into()))
+                    .or_else(|| (id == LAUNCHER_APP_ID).then(|| "aerotizen".into()))
             });
         }
     }

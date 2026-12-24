@@ -117,7 +117,7 @@ def test_launcher_is_unsigned_deterministic_and_has_verified_manifest(launcher, 
 
 def test_built_launcher_passes_download_verification(launcher, tmp_path, monkeypatch):
     package = build.build_launcher(launcher, tmp_path / "assets", "launcher-v2.3.0")
-    base = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v2.3.0/"
+    base = "https://github.com/helalaou/aerotizen/releases/download/launcher-v2.3.0/"
     metadata = {
         "tag_name": "launcher-v2.3.0",
         "assets": [

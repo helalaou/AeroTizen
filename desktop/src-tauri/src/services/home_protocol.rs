@@ -27,7 +27,7 @@ pub(super) fn failed(message: &str) -> AppError {
 pub(super) fn compatibility_error_code(message: &str) -> Option<&'static str> {
     for (prefix, code) in [
         (
-            "Installed AeroTizen is not eligible for native Home.",
+            "Installed aerotizen is not eligible for native Home.",
             "home_eligibility_rejected",
         ),
         (
@@ -39,7 +39,11 @@ pub(super) fn compatibility_error_code(message: &str) -> Option<&'static str> {
             "home_entrypoint_unavailable",
         ),
     ] {
-        if message.starts_with(prefix) || message == code {
+        if message
+            .get(..prefix.len())
+            .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+            || message == code
+        {
             return Some(code);
         }
     }

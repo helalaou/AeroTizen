@@ -10,8 +10,8 @@ prompt into your assistant. To include Stremio, change the last line to
 See [Stremio requirements](launcher.md#stremio) and [root setup and upgrades](root-cli.md).
 
 ```text
-Help me set up AeroTizen on my Samsung TV.
-Repository: https://github.com/helalaou/AeroTizen
+Help me set up aerotizen on my Samsung TV.
+Repository: https://github.com/helalaou/aerotizen
 
 1. Read Quick Start in the README. Check the TV compatibility guide and tell me
    if a reported limit affects my model.
