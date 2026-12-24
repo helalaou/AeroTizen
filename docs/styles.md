@@ -31,7 +31,9 @@ a variable with its own value as the fallback, for example
 `border-radius: var(--home-card-radius, 10px)`, so Classic and Glass leave them
 unset:
 
-- type: `--font-ui`, `--app-label-weight`, `--header-tab-weight`,
+- type: `--font-ui`, `--font-ui-descent` (room kept under the last line of a
+  clamped title, for fonts whose letters reach below a tight line height),
+  `--app-label-weight`, `--header-tab-weight`,
   `--home-section-heading-weight`, `--home-section-heading-tracking`,
   `--continue-title-weight`, `--clock-date-weight`, `--clock-time-weight`,
   `--settings-title-transform`, `--settings-title-tracking`,
@@ -57,6 +59,7 @@ unset:
   `--header-status-divider`;
 - Settings: `--choice-selected-text`, `--settings-category-icon`,
   `--settings-scroll-ring-room`, `--settings-card-unselected-opacity`;
+- focus caption: `--caption-progress-track`;
 - spacing and toast: `--home-row-clearance`, `--toast-text`, `--toast-shadow`.
 
 The three `--input-connected-*` text variables are declared in each theme file,
@@ -144,7 +147,8 @@ keeps images rounded when moving cards expose their overflow.
 app and Continue Watching rows.
 
 `ContinueWatchingRow` owns its track spacing. `ContinueWatchingCard` owns focus,
-artwork, titles and progress, below the artwork in Standard and over it in Cinema.
+artwork, titles and progress, below the artwork in Standard, over it in Cinema, and alone with the
+picture when a layout sizes the card itself.
 `ContinueWatchingSourceBadge` serves the card corner. Episode titles combine a local display
 modifier with the shared `truncate` utility; other titles keep their two-line clamp.
 Tests use `#continue-items > [data-key]`, `data-focused` and `data-continue-part`

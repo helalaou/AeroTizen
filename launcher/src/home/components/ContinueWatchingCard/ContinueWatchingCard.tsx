@@ -13,7 +13,7 @@ import { HomeControl } from "../HomeControl/HomeControl";
 import styles from "./ContinueWatchingCard.module.css";
 import { observeArtworkVisibility } from "./observeArtworkVisibility";
 
-export type ContinueCardDetails = "below" | "overlay";
+export type ContinueCardDetails = "below" | "overlay" | "bare";
 
 interface Props {
   coverArt?: boolean;
@@ -104,6 +104,7 @@ export const ContinueWatchingCard = memo(
             />
           )}
           {details === "below" && <ContinueWatchingSourceBadge env={env} item={item} />}
+          {details === "bare" && <ContinueProgress progress={progress} />}
           {details === "overlay" && (
             <div
               class={styles.overlay}

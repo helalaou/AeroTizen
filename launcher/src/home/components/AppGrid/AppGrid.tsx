@@ -1,7 +1,7 @@
 import type { InstalledApp } from "../../../contracts/launcher";
 import type { SettingsSnapshot } from "../../../contracts/preferences";
 import { getAppGridColumns } from "../../../shared/apps/appCardSizes";
-import { usesHomeAppRail } from "../../../shared/homeLayout";
+import { homeAppGridLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import type { HomeEnvironment, Page } from "../../types";
 import { AppCard } from "../AppCard";
@@ -45,6 +45,7 @@ export const AppGrid = ({
         "data-page": page,
         "data-expanded": settings.clockLayout === "custom" ? "true" : "false",
         "data-scroll": scroll ? "true" : "false",
+        "data-layout": page === "home" ? homeAppGridLayout(settings) : "grid",
       }}
       trackRef={page === "home" ? env.appItems : undefined}
       viewportRef={page === "home" ? env.appViewport : undefined}

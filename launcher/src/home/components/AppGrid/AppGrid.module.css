@@ -75,6 +75,36 @@
     }
   }
 
+  &[data-layout="diptych"] {
+    --app-column-gap: 24px;
+
+    margin: 0;
+  }
+
+  &[data-layout="diptych"][data-columns="3"] {
+    --app-card-size: 400px;
+  }
+
+  &[data-layout="diptych"][data-columns="4"] {
+    --app-card-size: 368px;
+  }
+
+  &[data-layout="diptych"][data-columns="5"] {
+    --app-card-size: 332px;
+  }
+
+  &[data-layout="diptych"][data-columns="6"] {
+    --app-card-size: 265px;
+  }
+
+  &[data-layout="diptych"][data-columns="7"] {
+    --app-card-size: 225px;
+  }
+
+  &[data-layout="diptych"][data-columns="8"] {
+    --app-card-size: 184px;
+  }
+
   &[data-page="apps"] {
     /* Fill each row inside the TV safe margins, independently of Home and its clock. */
     --app-card-size: calc(

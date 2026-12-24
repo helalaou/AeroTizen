@@ -1,5 +1,6 @@
 body[data-theme="amethyst"] {
   --font-ui: "Manrope", "Changa", SamsungOne, Arial, sans-serif;
+  --font-ui-descent: 0.15em;
   --clock-time-weight: 500;
 
   --bg: #0c0616;

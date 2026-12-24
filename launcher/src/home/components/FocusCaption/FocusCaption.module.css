@@ -1,0 +1,71 @@
+.caption {
+  min-width: 0;
+  color: var(--home-section-heading-text);
+  text-shadow: var(--home-section-heading-shadow);
+
+  &[data-size="large"] {
+    & .kicker {
+      font-size: 20px;
+      letter-spacing: 3px;
+    }
+
+    & .title {
+      -webkit-line-clamp: 2;
+      margin-top: 14px;
+      font-size: 104px;
+      letter-spacing: -2px;
+      line-height: 1.06;
+    }
+
+    & .meta {
+      margin-top: 18px;
+      font-size: 28px;
+    }
+  }
+}
+
+.kicker {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: 12px;
+  margin-bottom: calc(-1 * var(--font-ui-descent, 0.07em));
+  padding-bottom: var(--font-ui-descent, 0.07em);
+  overflow: hidden;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.08;
+
+  [dir="rtl"] & {
+    text-align: right;
+  }
+}
+
+.meta {
+  margin-top: 14px;
+  font-size: 24px;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+
+.progress {
+  width: 380px;
+  height: 5px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--caption-progress-track, var(--continue-progress-track));
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--focus);
+}

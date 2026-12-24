@@ -58,6 +58,19 @@
       justify-content: flex-end;
     }
   }
+
+  &[data-clock-in-page="true"] {
+    --header-height: 112px;
+    --header-min-height: 0px;
+    --header-padding-top: 0px;
+    --header-padding-bottom: 0px;
+    --header-align: center;
+    --header-shortcuts-offset: 0px;
+
+    & > [data-header-status] {
+      visibility: hidden;
+    }
+  }
 }
 
 .shortcuts {

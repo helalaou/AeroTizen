@@ -17,14 +17,18 @@ const INPUT_ICONS = { tv: Tv, game: Gamepad2, pc: Monitor, box: RectangleEllipsi
   LucideIcon
 >;
 
+export type InputCardVariant = "pill" | "inline";
+
 export const InputCard = ({
   env,
   source,
   compact,
+  variant,
 }: {
   env: HomeEnvironment;
   source: InputSource;
   compact: boolean;
+  variant?: InputCardVariant;
 }) => {
   const { t } = useTranslation();
   const port = env.runtime.inputs.portName(source);
@@ -43,6 +47,7 @@ export const InputCard = ({
         "data-status": status,
         "data-disconnected": disconnected ? "true" : "false",
         "data-compact": compact ? "true" : "false",
+        ...(variant ? { "data-variant": variant } : {}),
       }}
       title={label}
     >
