@@ -196,6 +196,21 @@ const previewStyles: Plugin = {
   },
 };
 
+const appPresentationEntry = path.join(source, "src/shared/apps/appPresentation");
+const previewAppPresentationEntry = path.join(source, "src/dev/previewAppPresentation.ts");
+const previewAppPresentation: Plugin = {
+  name: "aerotizen-preview-app-presentation",
+  enforce: "pre",
+  resolveId(id, importer) {
+    if (!importer || importer === previewAppPresentationEntry || !id.endsWith("/appPresentation")) {
+      return;
+    }
+    if (path.resolve(path.dirname(importer), id) === appPresentationEntry) {
+      return previewAppPresentationEntry;
+    }
+  },
+};
+
 export default defineConfig(({ command, mode }) => {
   const output = path.join(root, "dist", outputNames[mode] ?? "launcher");
   const preview = command === "serve" || mode === "demo";
@@ -214,6 +229,7 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       preview && previewStyles,
+      preview && previewAppPresentation,
       preact({
         devToolsEnabled: false,
         // The legacy runtime loads as classic scripts and cannot accept Prefresh imports.
