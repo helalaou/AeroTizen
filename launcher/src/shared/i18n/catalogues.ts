@@ -5,9 +5,12 @@ import en from "./en.json";
 import enGB from "./en-GB.json";
 import fr from "./fr.json";
 import gsw from "./gsw.json";
+import he from "./he.json";
+import id from "./id.json";
 import it from "./it.json";
 import ptBR from "./pt-BR.json";
 import ru from "./ru.json";
+import vi from "./vi.json";
 
 export type MessageKey = keyof typeof en;
 
@@ -18,9 +21,12 @@ const english = { name: "English (US)", messages: en };
 const britishEnglish = { name: "English (UK)", messages: enGB };
 const french = { name: "Français", messages: fr };
 const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
+const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
+const indonesian = { name: "Bahasa Indonesia", messages: id };
 const italian = { name: "Italiano", messages: it };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
 const russian = { name: "Русский", messages: ru };
+const vietnamese = { name: "Tiếng Việt", messages: vi };
 
 export const catalogues: Readonly<
   Record<string, { name: string; messages: Partial<Record<MessageKey, string>>; direction?: "rtl" }>
@@ -32,9 +38,12 @@ export const catalogues: Readonly<
   "en-GB": britishEnglish,
   fr: french,
   gsw: swissGerman,
+  he: hebrew,
+  id: indonesian,
   it: italian,
   "pt-BR": brazilianPortuguese,
   ru: russian,
+  vi: vietnamese,
 };
 export const fallbackLanguage = "en";
 
@@ -52,7 +61,9 @@ export const resolveLanguage = (preference: unknown, systemLanguages: readonly s
       if (britishSpellingRegions.includes(tag)) {
         return "en-GB";
       }
-      const match = supported.find((language) => language.toLowerCase() === tag);
+      // Older systems still report Hebrew under its former code, "iw".
+      const current = tag === "iw" ? "he" : tag;
+      const match = supported.find((language) => language.toLowerCase() === current);
       if (match) {
         return match;
       }

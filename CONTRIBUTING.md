@@ -187,7 +187,7 @@ TypeScript derives valid translation keys from the English catalogue. ESLint
 checks legacy keys and UI literals, and the Node suite checks catalogue parity
 and placeholders. The Node suite also checks the production HTML shell for
 untranslated copy. Browser smoke tests check language selection, offline fallback
-and representative Arabic layout. Add translation edge cases to the fast tests.
+and representative right-to-left layout. Add translation edge cases to the fast tests.
 
 ## Project layout
 
