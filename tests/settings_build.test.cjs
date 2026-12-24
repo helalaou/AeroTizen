@@ -109,7 +109,7 @@ test("packaged styles are flat and meet the Chromium 63 CSS rules", async () => 
 test("compilation preserves runtime scripts, CSS, service and app identity", () => {
   assert.deepEqual(
     readdirSync(path.join(output, "js")).sort(),
-    ["build-info.js", "launcher-ui.js", "launcher-ui.css", "launcher-diagnostics.js"].sort(),
+    ["build-info.js", "launcher-ui.js", "launcher-ui.css", "launcher-diagnostics.js", "launcher-handover.js"].sort(),
   );
   for (const file of readdirSync(path.join(root, "launcher/css"))) {
     assert.equal(read(output, `css/${file}`), read(path.join(root, "launcher"), `css/${file}`));
@@ -333,6 +333,11 @@ test("shipped UI and service share a content build identity without local paths"
     read(output, "index.html").indexOf("js/build-info.js") <
       read(output, "index.html").indexOf("js/launcher-diagnostics.js"),
   );
+});
+
+test("the TV bundle checks updates with the committed release key", () => {
+  const [, key] = read(root, "tools/launcher-release-public-key.pem").split("\n");
+  assert.ok(read(output, "js/launcher-ui.js").includes(key));
 });
 
 test("TV bundle includes only the selected Lucide icons", () => {

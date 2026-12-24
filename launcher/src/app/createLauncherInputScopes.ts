@@ -1,4 +1,5 @@
 import type { HomeBridge, RemoteKeyHandler, SettingsBridge } from "../contracts/launcher";
+import type { InputScope } from "../contracts/remoteInput";
 import { createInputScope } from "../shared/input/createInputScope";
 
 interface KeyTargets {
@@ -6,10 +7,11 @@ interface KeyTargets {
   home: Pick<HomeBridge, "inputScope">;
   inputs: RemoteKeyHandler;
   settings: Pick<SettingsBridge, "inputScope">;
+  updateNotice: { inputScope: InputScope };
 }
 
 // Existing screen controllers remain adapters while their controls adopt scoped actions.
-export const createLauncherInputScopes = ({ fireplace, home, inputs, settings }: KeyTargets) => {
+export const createLauncherInputScopes = ({ fireplace, home, inputs, settings, updateNotice }: KeyTargets) => {
   const overlay = (handler: RemoteKeyHandler) =>
     createInputScope({
       isActive: handler.isActive,
@@ -21,5 +23,5 @@ export const createLauncherInputScopes = ({ fireplace, home, inputs, settings }:
         return "native";
       },
     });
-  return [overlay(fireplace), overlay(inputs), settings.inputScope, home.inputScope];
+  return [updateNotice.inputScope, overlay(fireplace), overlay(inputs), settings.inputScope, home.inputScope];
 };

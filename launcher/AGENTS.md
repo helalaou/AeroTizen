@@ -42,6 +42,10 @@ compiled frontend code and browser APIs, with an ES2018 syntax ceiling. Keep gen
 background service modules and build metadata ES5-compatible. Preserve current saved settings and service interfaces. Keep
 broader global-service migrations separate from unrelated changes.
 
+A launcher updated from the TV runs with the Watcher and permissions last installed from a
+computer. When a change needs newer ones, raise `min_installed_version` in `release.json`;
+see [Updates installed on the TV](../docs/releases.md#updates-installed-on-the-tv).
+
 Do not add settings migrations for old storage keys, fields or values. Use defaults
 for missing or invalid saved values; users can reapply their settings.
 
