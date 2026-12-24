@@ -46,6 +46,12 @@ test("new settings follow local UK, US, and German date and time conventions", (
   }
 });
 
+test("Vietnamese short dates use a numeric month and long dates keep it in words", () => {
+  const { A } = runtime({ locale: "vi-VN" });
+  assert.match(A.clock.formatDate(sample, "short"), / 21\/10$/);
+  assert.match(A.clock.formatDate(sample, "long"), /21 tháng 10$/);
+});
+
 test("numeric dates follow TV changes while the selected time format stays saved", () => {
   let datePattern = "d/m/y",
     timePattern = "h:m:s";
