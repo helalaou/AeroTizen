@@ -137,6 +137,7 @@ function harness(options = {}) {
         server.port = port;
         server.host = host;
         if (options.portInUse) server.emit("error", Object.assign(new Error("in use"), { code: "EADDRINUSE" }));
+        else if (options.listensLate) timer(() => server.emit("listening"), 0, 0);
         else server.emit("listening");
       };
       server.close = () => {
@@ -643,7 +644,7 @@ function restartWhileWatching(second = {}, before = {}) {
 }
 
 test("a service the TV restarts does not cover the open app, and Home still returns", () => {
-  for (const options of [{}, { boot: null, uptime: 4000 }]) {
+  for (const options of [{}, { boot: null, uptime: 4000 }, { listensLate: true }]) {
     const { h } = restartWhileWatching(options);
     h.api.onStart();
     h.advance(60000);

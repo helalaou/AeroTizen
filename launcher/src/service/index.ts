@@ -1399,6 +1399,7 @@ export const onStart = () => {
   });
   server.on("listening", function () {
     ownsPort = true;
+    readSession();
     updateMode();
   });
   server.on("error", function (e?: { code?: string } | null) {
