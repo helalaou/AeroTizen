@@ -56,6 +56,15 @@ test(`${theme} held Back leaves the text field, then search, then the Settings p
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-settings-drawer="frame"]')).toHaveAttribute("data-expanded", "false");
   await expect(page.locator("#editor")).toBeVisible();
+  await test.step("keeping Back held closes Settings from inside a text field", async () => {
+    await openCategory(page, "weather");
+    await page.locator('[data-key="weather:change"]').click();
+    await expect(input).toBeFocused();
+    await page.keyboard.down("Escape");
+    await expect(page.locator("#editor")).toBeHidden();
+    await page.keyboard.up("Escape");
+    await expect(page.locator("#gear")).toBeVisible();
+  });
 });
 test(`${theme} input-name drafts survive external updates, finish with Done and save on Settings close`, async ({
   page,
