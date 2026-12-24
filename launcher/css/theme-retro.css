@@ -51,6 +51,7 @@ body[data-theme="retro"] {
     0 0 0 4px var(--home-card-focus-gap), 4px 4px 0 3px var(--focus), 7px 7px 0 3px var(--theme-tomato),
     10px 10px 0 3px var(--theme-blue);
   --continue-focus-progress: var(--theme-tomato);
+  --continue-progress-thickness: 9px;
 
   --input-dock-surface: #1b1512;
   --input-dock-border: rgba(255, 236, 208, 0.2);
