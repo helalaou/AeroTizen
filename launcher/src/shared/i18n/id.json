@@ -39,7 +39,7 @@
   "settings.language.note": "Hanya berlaku untuk {{appName}}.",
   "settings.about.title": "Tentang {{appName}}",
   "settings.about.hint": "Versi launcher dan pembaruan",
-  "settings.about.installedVersion": "Versi {{appName}}: {{version}}",
+  "settings.about.installedVersion": "Versi: {{version}}",
   "settings.about.updateAvailable": "Pembaruan tersedia",
   "settings.about.updateVersion": "Pembaruan tersedia: {{version}}",
   "settings.about.homeNotice": "Pengaturan · Pembaruan tersedia",

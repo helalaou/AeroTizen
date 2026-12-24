@@ -39,7 +39,7 @@
   "settings.language.note": "Gilt nur für {{appName}}.",
   "settings.about.title": "Über {{appName}}",
   "settings.about.hint": "Launcher-Version und Updates",
-  "settings.about.installedVersion": "{{appName}}-Version: {{version}}",
+  "settings.about.installedVersion": "Version: {{version}}",
   "settings.about.updateAvailable": "Update verfügbar",
   "settings.about.updateVersion": "Update verfügbar: {{version}}",
   "settings.about.homeNotice": "Einstellungen · Update verfügbar",

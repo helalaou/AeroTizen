@@ -39,7 +39,7 @@
   "settings.language.note": "Göutet nor für {{appName}}.",
   "settings.about.title": "Über {{appName}}",
   "settings.about.hint": "Launcher-Version ond Updates",
-  "settings.about.installedVersion": "{{appName}}-Version: {{version}}",
+  "settings.about.installedVersion": "Version: {{version}}",
   "settings.about.updateAvailable": "Es Update esch do",
   "settings.about.updateVersion": "Es Update esch do: {{version}}",
   "settings.about.homeNotice": "Iistellige · Es Update esch do",

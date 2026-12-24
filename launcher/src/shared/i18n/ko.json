@@ -39,7 +39,7 @@
   "settings.language.note": "{{appName}}에만 적용됩니다.",
   "settings.about.title": "{{appName}} 정보",
   "settings.about.hint": "런처 버전 및 업데이트",
-  "settings.about.installedVersion": "{{appName}} 버전: {{version}}",
+  "settings.about.installedVersion": "버전: {{version}}",
   "settings.about.updateAvailable": "업데이트 가능",
   "settings.about.updateVersion": "업데이트 가능: {{version}}",
   "settings.about.homeNotice": "설정 · 업데이트 가능",

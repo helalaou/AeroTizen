@@ -39,7 +39,7 @@
   "settings.language.note": "ينطبق على {{appName}} فقط.",
   "settings.about.title": "حول {{appName}}",
   "settings.about.hint": "الإصدار والتحديثات",
-  "settings.about.installedVersion": "إصدار {{appName}}: {{version}}",
+  "settings.about.installedVersion": "الإصدار: {{version}}",
   "settings.about.updateAvailable": "يتوفر تحديث",
   "settings.about.updateVersion": "يتوفر تحديث: {{version}}",
   "settings.about.homeNotice": "الإعدادات · يتوفر تحديث",

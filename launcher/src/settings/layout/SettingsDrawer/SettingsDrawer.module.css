@@ -70,11 +70,12 @@
 }
 
 .sidebarTitle {
-  font-size: 31px;
+  color: var(--settings-subtitle);
+  font-size: 22px;
   font-weight: 500;
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
-  margin: 7px 0 14px;
+  margin: 11px 0 20px;
 }
 
 .menu {

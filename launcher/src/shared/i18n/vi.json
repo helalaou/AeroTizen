@@ -39,7 +39,7 @@
   "settings.language.note": "Chỉ áp dụng cho {{appName}}.",
   "settings.about.title": "Giới thiệu {{appName}}",
   "settings.about.hint": "Phiên bản và bản cập nhật",
-  "settings.about.installedVersion": "Phiên bản {{appName}}: {{version}}",
+  "settings.about.installedVersion": "Phiên bản: {{version}}",
   "settings.about.updateAvailable": "Có bản cập nhật",
   "settings.about.updateVersion": "Có bản cập nhật: {{version}}",
   "settings.about.homeNotice": "Cài đặt · Có bản cập nhật",

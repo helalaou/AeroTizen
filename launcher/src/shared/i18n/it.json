@@ -39,7 +39,7 @@
   "settings.language.note": "Si applica solo a {{appName}}.",
   "settings.about.title": "Informazioni su {{appName}}",
   "settings.about.hint": "Versione e aggiornamenti",
-  "settings.about.installedVersion": "Versione {{appName}}: {{version}}",
+  "settings.about.installedVersion": "Versione: {{version}}",
   "settings.about.updateAvailable": "Aggiornamento disponibile",
   "settings.about.updateVersion": "Aggiornamento disponibile: {{version}}",
   "settings.about.homeNotice": "Impostazioni · Aggiornamento disponibile",

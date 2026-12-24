@@ -39,7 +39,7 @@
   "settings.language.note": "חל על {{appName}} בלבד.",
   "settings.about.title": "אודות {{appName}}",
   "settings.about.hint": "גרסה ועדכונים",
-  "settings.about.installedVersion": "גרסת {{appName}}: {{version}}",
+  "settings.about.installedVersion": "גרסה: {{version}}",
   "settings.about.updateAvailable": "יש עדכון זמין",
   "settings.about.updateVersion": "יש עדכון זמין: {{version}}",
   "settings.about.homeNotice": "הגדרות · יש עדכון זמין",

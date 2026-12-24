@@ -39,7 +39,7 @@
   "settings.language.note": "Yalnızca {{appName}} için geçerlidir.",
   "settings.about.title": "{{appName}} hakkında",
   "settings.about.hint": "Başlatıcı sürümü ve güncellemeler",
-  "settings.about.installedVersion": "{{appName}} sürümü: {{version}}",
+  "settings.about.installedVersion": "Sürüm: {{version}}",
   "settings.about.updateAvailable": "Güncelleme var",
   "settings.about.updateVersion": "Güncelleme var: {{version}}",
   "settings.about.homeNotice": "Ayarlar · Güncelleme var",
