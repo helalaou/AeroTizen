@@ -29,21 +29,24 @@ const previewDeviceInfo: DeviceInfo = Object.freeze({
   ipv6Address: "2001:db8::24",
   macAddress: "02:00:00:00:00:24",
 });
-const inventory = Object.freeze(
-  previewApps.map((app) =>
-    Object.freeze({
-      id: app.id,
-      name: app.name,
-      iconPath: app.icon,
-      packageId: PREVIEW_PACKAGE_ID,
-    }),
-  ),
-);
-
 export const createPreviewPlatforms = (
   enabled: () => boolean,
-  options: { missingHdmiPort?: number; notifyInput?(source: InputSource): void } = {},
+  options: {
+    appIcons?: Readonly<Record<string, string | undefined>>;
+    missingHdmiPort?: number;
+    notifyInput?(source: InputSource): void;
+  } = {},
 ): PlatformOverrides => {
+  const inventory = Object.freeze(
+    previewApps.map((app) =>
+      Object.freeze({
+        id: app.id,
+        name: app.name,
+        iconPath: options.appIcons?.[app.id] ?? app.icon,
+        packageId: PREVIEW_PACKAGE_ID,
+      }),
+    ),
+  );
   let learned = false;
   const port = options.missingHdmiPort;
   const ipControl = port
