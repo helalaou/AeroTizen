@@ -165,6 +165,10 @@ screens or app composition; ESLint enforces this dependency rule.
 
 ## Launcher translations
 
+New to translating AeroTizen? Start with the [translation guide](docs/translations.md).
+Every translation needs a check by at least one native speaker. AI drafts are fine as long
+as a native speaker reads them through. The rest of this section covers the technical details.
+
 The [English catalogue](launcher/src/shared/i18n/en.json) defines the keys for
 launcher text, including accessibility labels, placeholders, status, and error
 messages. To add a language, copy the file and translate the values. Keep the keys
