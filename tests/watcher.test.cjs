@@ -40,6 +40,7 @@ function harness(options = {}) {
   let artValue = "unknown";
   const stored = options.stored || new Map();
   let heldStorage;
+  let storageRequests = 0;
   const preference = options.noPreference
     ? null
     : {
@@ -188,17 +189,18 @@ function harness(options = {}) {
         };
       if (name === "./home-mode") return createHomeMode;
       if (name === "./home-store")
-        return (tz, ready, filename) => {
-          if (filename) {
-            ready(options.session ? sessionPreference(options.session) : null, false);
-            return;
-          }
+        return (tz, ready) => {
+          const request = ++storageRequests;
           heldStorage = () => {
             // Samsung's toURI() on Tizen 5.5 calls Object.values, and storage fails to open without it.
             const opens = vm.runInContext('!!Object.values && Object.values({ a: "b" })[0] === "b"', context);
-            ready(opens ? preference : null, !opens || !!options.storageReadFailed);
+            ready(opens ? preference : null, !opens || !!options.storageReadFailed, () =>
+              sessionPreference(options.session || {}),
+            );
           };
-          if (!options.holdStorage) heldStorage();
+          if (options.answersLastStorageRequest) {
+            timer(() => request === storageRequests && heldStorage(), 0, 0);
+          } else if (!options.holdStorage) heldStorage();
         };
       if (name === "url") return url;
       throw new Error("Unexpected require: " + name);
@@ -670,6 +672,28 @@ test("turning the TV on ignores the session saved before it", () => {
     assert.equal(h.launches.length, 1);
     assert.deepEqual([...h.state().apps], []);
   }
+});
+
+test("a second instance started with the TV does not make the first one see a restart", () => {
+  const { session } = restartWhileWatching();
+  const boot = { capability: "http-error", session, boot: "boot-2" };
+  const second = harness({ ...boot, portInUse: true });
+  second.api.onStart();
+  second.advance(1000);
+  const first = harness(boot);
+  first.statuses.set(SELF, { running: false, visible: false });
+  first.api.onStart();
+  first.advance(16000);
+  assert.equal(first.launches.length, 1);
+});
+
+test("Home returns on a TV that answers only the last storage request", () => {
+  const { h } = restartWhileWatching({ answersLastStorageRequest: true });
+  h.api.onStart();
+  h.advance(5000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
 });
 
 test("a restarted service leaves Samsung Home alone after it was chosen in the launcher", () => {
