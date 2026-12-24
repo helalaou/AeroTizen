@@ -13,6 +13,17 @@ const createHomeMode = serviceFactory("home-mode", "launcher/src/service/createH
 const source = serviceSource("index", "launcher/src/service/index.ts");
 const SELF = "DclHome001.Home";
 
+function sessionPreference(session) {
+  return {
+    exists: () => session.text !== undefined,
+    getValue: () => session.text,
+    setValue(key, value) {
+      session.text = value;
+      session.writes = (session.writes || 0) + 1;
+    },
+  };
+}
+
 function harness(options = {}) {
   let clock = 1000000;
   let serial = 0;
@@ -143,6 +154,16 @@ function harness(options = {}) {
     performance: undefined,
     require(name) {
       if (name === "./protocol") return loadTypeScript("launcher/src/service/protocol.ts");
+      if (name === "./watchSession") return loadTypeScript("launcher/src/service/watchSession.ts");
+      if (name === "fs")
+        return {
+          readFileSync(path) {
+            assert.equal(path, "/proc/sys/kernel/random/boot_id");
+            if (options.boot === null) throw new Error("denied");
+            return (options.boot || "boot-1") + "\n";
+          },
+        };
+      if (name === "os") return { uptime: () => options.uptime || 0 };
       if (name === "http") return http;
       if (name === "./diagnostics")
         return {
@@ -167,7 +188,11 @@ function harness(options = {}) {
         };
       if (name === "./home-mode") return createHomeMode;
       if (name === "./home-store")
-        return (tz, ready) => {
+        return (tz, ready, filename) => {
+          if (filename) {
+            ready(options.session ? sessionPreference(options.session) : null, false);
+            return;
+          }
           heldStorage = () => {
             // Samsung's toURI() on Tizen 5.5 calls Object.values, and storage fails to open without it.
             const opens = vm.runInContext('!!Object.values && Object.values({ a: "b" })[0] === "b"', context);
@@ -595,6 +620,131 @@ test("non-Frame TVs return from a watched app without the Frame debounce", () =>
   h.statuses.set("AppA", { running: true, visible: false });
   h.advance(1800);
   assert.equal(h.launches.length, 2);
+});
+
+// The TV ends the service while an app is open, then starts a new instance of it.
+function restartWhileWatching(second = {}, before = {}) {
+  const session = {};
+  const first = harness({ capability: false, session, ...before });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/apps?ids=AppA,AppB");
+  first.control("/watch?id=AppA");
+  first.statuses.set(SELF, { running: true, visible: false });
+  first.statuses.set("AppA", { running: true, visible: true });
+  first.advance(5000);
+  first.api.onExit();
+  const h = harness({ capability: false, session, ...before, ...second });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  return { h, session };
+}
+
+test("a service the TV restarts does not cover the open app, and Home still returns", () => {
+  for (const options of [{}, { boot: null, uptime: 4000 }]) {
+    const { h } = restartWhileWatching(options);
+    h.api.onStart();
+    h.advance(60000);
+    assert.equal(h.launches.length, 0);
+    assert.equal(h.state().watched, "AppA");
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(5000);
+    assert.equal(h.launches.length, 1);
+  }
+});
+
+test("Home pressed while the service was down still returns", () => {
+  const { h } = restartWhileWatching();
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.api.onStart();
+  h.advance(10000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("turning the TV on ignores the session saved before it", () => {
+  for (const options of [{ boot: "boot-2" }, { boot: null, uptime: 40 }]) {
+    const { h } = restartWhileWatching(options);
+    h.statuses.set("AppA", { running: false, visible: false });
+    h.api.onStart();
+    h.advance(4000);
+    assert.equal(h.launches.length, 1);
+    assert.deepEqual([...h.state().apps], []);
+  }
+});
+
+test("a restarted service leaves Samsung Home alone after it was chosen in the launcher", () => {
+  const session = {};
+  const first = harness({ capability: false, session });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/leave");
+  first.api.onExit();
+  const h = harness({ capability: false, session });
+  h.api.onStart();
+  h.advance(60000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a launcher that spoke first overrides the saved session", () => {
+  const { h } = restartWhileWatching({ holdStorage: true });
+  h.api.onStart();
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.control("/home");
+  h.releaseStorage();
+  h.advance(20000);
+  assert.equal(h.state().watched, null);
+  assert.deepEqual([...h.state().apps], ["AppA", "AppB"]);
+  assert.equal(h.launches.length, 0);
+});
+
+test("the session is written only when it changes, and bad data is ignored", () => {
+  const { h, session } = restartWhileWatching();
+  h.api.onStart();
+  const writes = session.writes;
+  h.advance(60000);
+  assert.equal(session.writes, writes);
+  for (const text of ["{", "null", "[]", '{"boot":"boot-1","apps":[1],"leaving":false,"seen":true,"watched":null}']) {
+    const next = harness({ capability: false, session: { text } });
+    next.api.onStart();
+    next.advance(4000);
+    assert.equal(next.launches.length, 1);
+  }
+});
+
+test("a restarted service still leaves other screens alone while automatic return is off", () => {
+  const session = {};
+  const first = harness({ capability: false, session });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/apps?ids=AppA");
+  first.control("/watch?id=AppA&return=0");
+  first.statuses.set("AppA", { running: true, visible: true });
+  first.advance(5000);
+  first.api.onExit();
+  const h = harness({ capability: false, session });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.api.onStart();
+  h.advance(5000);
+  assert.equal(h.state().automaticReturn, false);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(60000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a service restarted in standby still opens AeroTizen once the TV is on", () => {
+  const session = {};
+  const before = sleepWithReturnOff({ session });
+  before.api.onExit();
+  const h = harness({ capability: false, session });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.api.onStart();
+  h.advance(20000);
+  assert.equal(h.launches.length, 1);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, 1, "later screens are not covered");
 });
 
 test("with automatic return off, AeroTizen opens at startup but never covers another screen", () => {

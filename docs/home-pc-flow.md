@@ -16,6 +16,9 @@ Both Home options run on the TV after setup and work without root.
   returned from both.
 - The watcher waits while Art Mode is active or if the TV does not report its Art
   Mode or power state. Watcher cold boot is unverified on the tested 2024 Frame.
+- Some Tizen 10 TVs stop the watcher in the background and start it again. It then picks up
+  where it left off instead of opening AeroTizen over your app. Home may show Samsung Home
+  for a few seconds if you press it while the watcher is restarting.
 
 ### Turn off automatic return
 
