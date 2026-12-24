@@ -15,6 +15,7 @@ const REQUIRED_METHODS = ["deleteDirectory", "listDirectory", "openFile", "pathE
 interface InstallHost {
   readonly crypto?: { subtle?: Pick<SubtleCrypto, "digest" | "importKey" | "verify"> };
   readonly DecompressionStream?: new (format: "gzip") => ReadableWritablePair<Uint8Array, BufferSource>;
+  readonly document: Pick<Document, "addEventListener" | "hidden" | "removeEventListener">;
   readonly localStorage: Storage;
   readonly location: Pick<Location, "href" | "replace">;
   readonly Response: typeof Response;
@@ -43,6 +44,18 @@ const download = (host: InstallHost, url: string) =>
     request.send();
   });
 
+// A page that loads in the background tells the Watcher that the launcher is back, and it could then cover the open app.
+const openWhenVisible = ({ document, location }: InstallHost, page: string) => {
+  const open = () => {
+    if (!document.hidden) {
+      document.removeEventListener("visibilitychange", open);
+      location.replace(page);
+    }
+  };
+  document.addEventListener("visibilitychange", open);
+  open();
+};
+
 // Returns null on TVs that can't unpack or store an update, so Settings shows the computer command instead.
 export const createLauncherInstallPlatform = (
   host: InstallHost,
@@ -60,7 +73,7 @@ export const createLauncherInstallPlatform = (
     download: (url) => download(host, url),
     files: createUpdateStorage(filesystem),
     installedAt: () => readInstallTime(host.tizen),
-    openPage: (page) => host.location.replace(page),
+    openPage: (page) => openWhenVisible(host, page),
     page: host.location.href.split(/[?#]/)[0],
     readStored: () => readStoredLauncher(createRecordStorage(host)),
     saveStored: (launcher) => saveStoredLauncher(createRecordStorage(host), launcher),

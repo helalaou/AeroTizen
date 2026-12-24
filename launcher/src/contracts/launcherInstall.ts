@@ -18,6 +18,7 @@ export interface LauncherInstallPlatform {
   download(url: string): Promise<ArrayBuffer>;
   readonly files: UpdateStorage;
   installedAt(): number;
+  // Waits until the launcher is on screen.
   openPage(page: string): void;
   readonly page: string;
   readStored(): StoredLauncher | null;

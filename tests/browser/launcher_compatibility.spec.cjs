@@ -133,3 +133,45 @@ test("the first start after an update from the TV shows both versions once", asy
   await expect(page.locator("#grid")).toBeVisible();
   await expect(notice).toBeHidden();
 });
+
+test("the packaged launcher refuses an update without a valid signature", async ({ page }) => {
+  const release = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v99.0.0/";
+  const manifest = { schema_version: 1, version: "99.0.0", min_installed_version: "3.8.0", sha256: "0".repeat(64) };
+  const downloads = [];
+  await page.route("https://**/*", (route) => route.fulfill({ json: [] }));
+  await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  await page.route(release + "*", (route) => {
+    const name = route.request().url().slice(release.length);
+    downloads.push(name);
+    return route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: name.endsWith(".sig") ? Buffer.alloc(64, 1) : JSON.stringify(manifest),
+    });
+  });
+  await page.addInitScript(() => {
+    const missing = () => {
+      throw new Error("NotFoundError");
+    };
+    window.tizen = {
+      application: { getAppInfo: () => ({ installDate: new Date(1) }) },
+      filesystem: {
+        deleteDirectory: missing,
+        listDirectory: missing,
+        openFile: missing,
+        pathExists: () => false,
+        toURI: missing,
+      },
+    };
+    localStorage.setItem(
+      "aerotizen.launcherUpdate.check",
+      JSON.stringify({ latest: "99.0.0", notes: [], attemptedAt: Date.now() }),
+    );
+  });
+
+  await page.goto("/");
+  await page.locator("#gear").click();
+  await page.locator('[data-key="section:about"]').click();
+  await page.locator('[data-key="about:install-update"]').click();
+  await expect(page.locator('[data-update-install="failed"]')).toBeVisible();
+  expect(downloads.sort()).toEqual(["launcher-release.json", "launcher-release.json.sig"]);
+});

@@ -335,6 +335,11 @@ test("shipped UI and service share a content build identity without local paths"
   );
 });
 
+test("the TV bundle checks updates with the committed release key", () => {
+  const [, key] = read(root, "tools/launcher-release-public-key.pem").split("\n");
+  assert.ok(read(output, "js/launcher-ui.js").includes(key));
+});
+
 test("TV bundle includes only the selected Lucide icons", () => {
   const audit = JSON.parse(read(path.join(root, "dist"), "launcher-icons.json"));
   assert.equal(audit.package, "lucide-preact");

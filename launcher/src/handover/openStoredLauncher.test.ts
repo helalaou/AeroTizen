@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { StoredLauncher } from "../shared/storedLauncher";
-import { readStoredLauncher, saveStoredLauncher } from "../shared/storedLauncher";
+import { readFinishedUpdate, readStoredLauncher, saveStoredLauncher } from "../shared/storedLauncher";
 
 import type { HandoverHost } from "./openStoredLauncher";
 import { openStoredLauncher } from "./openStoredLauncher";
@@ -124,3 +124,9 @@ test.each([null, "{bad json", JSON.stringify({ ...STORED, version: "../3.9.0" })
     expect(startInstalled().replace).not.toHaveBeenCalled();
   },
 );
+
+test("only the new version says that the update is complete", () => {
+  saveStoredLauncher(localStorage, { ...STORED, updatedFrom: "3.8.0" });
+  expect(readFinishedUpdate(localStorage, STORED_PAGE)).toEqual({ from: "3.8.0", to: "3.9.0" });
+  expect(readFinishedUpdate(localStorage, INSTALLED_PAGE)).toBeNull();
+});
