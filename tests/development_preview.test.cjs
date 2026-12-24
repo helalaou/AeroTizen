@@ -4,8 +4,75 @@ const { loadTypeScript } = require("./helpers/load_typescript.cjs");
 const { createAppsPlatform } = loadTypeScript("launcher/src/platform/tizen/createAppsPlatform.ts");
 const { createInputsPlatform } = loadTypeScript("launcher/src/platform/tizen/createInputsPlatform.ts");
 const { createAppsService } = loadTypeScript("launcher/src/services/createAppsService.ts");
+const { createSettingsService } = loadTypeScript("launcher/src/services/createSettingsService.ts");
 const { createPreviewPlatforms } = loadTypeScript("launcher/src/dev/createPreviewPlatforms.ts");
 const { describeApp: describePreviewApp } = loadTypeScript("launcher/src/dev/previewAppPresentation.ts");
+const { readPreviewSettings, withPreviewSettings } = loadTypeScript("launcher/src/dev/previewSettings.ts");
+
+const SOURCES = [
+  { id: "demo6", name: "Disney+" },
+  { id: "demo1", name: "Netflix" },
+  { id: "demo3", name: "Prime Video" },
+];
+
+test("demo presets parse supported options and resolve source names to demo IDs", () => {
+  const query =
+    "?theme=halo&layout=cinema&coverArt=1&continueWatching=true&continueWatchingHeading=0" +
+    "&continueWatchingApps=prime-video,disney-plus,prime-video,unknown";
+  assert.deepEqual(readPreviewSettings(query, SOURCES), {
+    theme: "halo",
+    homeLayout: "cinema",
+    continueWatching: true,
+    continueWatchingApps: ["demo6", "demo3"],
+    continueWatchingCoverArt: true,
+    showContinueWatchingHeading: false,
+  });
+  assert.deepEqual(readPreviewSettings("?continueWatching=false&continueWatchingApps=", SOURCES), {
+    continueWatching: false,
+    continueWatchingApps: [],
+  });
+  assert.deepEqual(readPreviewSettings("?continueWatchingApps=all", SOURCES), {
+    continueWatchingApps: ["demo6", "demo1", "demo3"],
+  });
+});
+
+test("invalid demo options leave saved settings in effect", () => {
+  const query = "?theme=unknown&layout=other&coverArt=on&continueWatchingApps=unknown&showWeather=0";
+  assert.deepEqual(readPreviewSettings(query, SOURCES), {});
+  const options = Object.freeze({});
+  assert.equal(withPreviewSettings(options, readPreviewSettings(query, SOURCES)), options);
+});
+
+test("demo preset edits use visit storage and preserve the saved settings", () => {
+  const original = JSON.stringify({ theme: "frost", homeLayout: "standard", showWeather: false });
+  let saved = original;
+  const options = {
+    storageKey: "settings",
+    storage: {
+      getItem: () => saved,
+      setItem: (_key, value) => {
+        saved = value;
+      },
+    },
+    locale: { timeFormat: () => "24", tempUnit: () => "C" },
+    speedRange: { MIN: 0, MAX: 2 },
+  };
+  const preset = readPreviewSettings("?theme=halo&layout=cinema", SOURCES);
+  const visit = createSettingsService(withPreviewSettings(options, preset));
+  visit.load();
+  assert.equal(visit.getSnapshot().theme, "halo");
+  assert.equal(visit.getSnapshot().homeLayout, "cinema");
+  assert.equal(visit.getSnapshot().showWeather, false);
+  visit.update({ theme: "retro", showWeather: true });
+  visit.load();
+  assert.equal(visit.getSnapshot().theme, "retro");
+  assert.equal(visit.getSnapshot().showWeather, true);
+  assert.equal(saved, original);
+  const normal = createSettingsService(options);
+  normal.load();
+  assert.equal(normal.getSnapshot().theme, "frost");
+  assert.equal(normal.getSnapshot().showWeather, false);
+});
 
 test("missing native APIs do not manufacture app or input inventory", () => {
   const host = { AeroTizen: { tizen: null, config: {} }, document: { hidden: false } };
