@@ -14,11 +14,11 @@ const COMMAND = "aerotizen update launcher";
 const environment = vi.hoisted((): { current: unknown } => ({ current: {} }));
 vi.mock("../../hooks/useSettingsEnvironment", () => ({ useSettingsEnvironment: () => environment.current }));
 
-const setup = (installer: LauncherInstaller | null) => {
+const setup = (installer: LauncherInstaller | null, tizenVersion: string | null = null) => {
   environment.current = {
     drawer: createStore<SettingsDrawerState>({ category: "about", expanded: true }),
     navigation: createNavigation(() => undefined),
-    updates: createLauncherUpdates("3.8.0", installer),
+    updates: createLauncherUpdates("3.8.0", installer, tizenVersion),
   };
   renderWithEnglish(<AboutSettings active />);
 };
@@ -43,7 +43,20 @@ beforeEach(() => {
 test("a TV that can't install updates shows the computer command", () => {
   setup(null);
   expect(updateButton()).toBeNull();
+  expect(screen.getByText("This TV can’t install updates by itself.")).toBeTruthy();
   expect(screen.getByText(COMMAND)).toBeTruthy();
+});
+
+test("an older TV says which Tizen version it needs", () => {
+  setup(null, "5.5");
+  expect(screen.getByText("Updating from the TV needs Tizen 6.5 or newer. This TV has Tizen 5.5.")).toBeTruthy();
+  expect(screen.getByText(COMMAND)).toBeTruthy();
+});
+
+test("a newer TV that can't install updates doesn't blame its Tizen version", () => {
+  setup(null, "10.0");
+  expect(screen.queryByText(/needs Tizen/)).toBeNull();
+  expect(screen.getByText("This TV can’t install updates by itself.")).toBeTruthy();
 });
 
 test("Update now installs the latest version once and stays busy until the launcher restarts", async () => {

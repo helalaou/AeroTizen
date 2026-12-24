@@ -54,6 +54,8 @@
   "settings.about.installing": "מתבצע עדכון… {{appName}} יופעל מחדש בסיום.",
   "settings.about.installFailed": "לא ניתן היה להתקין את העדכון, ודבר לא השתנה בטלוויזיה. בדקו את החיבור לאינטרנט ונסו שוב, או עדכנו מהמחשב.",
   "settings.about.updateReverted": "הגרסה החדשה לא הופעלה כראוי, ולכן {{appName}} חזר לגרסה קודמת שפועלת. אפשר לנסות שוב או לעדכן מהמחשב.",
+  "settings.about.needsNewerTizen": "כדי לעדכן מהטלוויזיה נדרשת גרסת Tizen {{required}} ומעלה. בטלוויזיה הזו מותקנת Tizen {{version}}.",
+  "settings.about.cannotInstall": "הטלוויזיה הזו לא יכולה להתקין עדכונים בעצמה.",
   "settings.about.needsComputer": "העדכון הזה כולל שינויים שהטלוויזיה לא יכולה להתקין בעצמה. עדכנו מהמחשב.",
   "update.finished": "העדכון הושלם",
   "update.previousVersion": "הגרסה הקודמת",
