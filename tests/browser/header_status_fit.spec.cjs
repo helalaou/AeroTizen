@@ -44,12 +44,14 @@ const headerFit = (page) =>
   page.evaluate(
     ([parts, temperature]) => {
       const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const gap = (first, second) => Math.round(Math.max(first.left - second.right, second.left - first.right));
       const tabs = box("[data-header-tabs]");
+      const [gear, samsungHome, network] = ["#gear", "#samsung-home-shortcut", "#network"].map(box);
       const [reading, date] = [box(temperature), box("#date")];
-      const gaps = parts.map((part) => Math.round(Math.max(tabs.left - box(part).right, box(part).left - tabs.right)));
       return {
-        nearestPart: Math.min(...gaps),
-        readingToDate: Math.round(Math.max(date.left - reading.right, reading.left - date.right)),
+        nearestPart: Math.min(...parts.map((part) => gap(tabs, box(part)))),
+        readingToDate: gap(reading, date),
+        shortcutGaps: [gap(gear, samsungHome), gap(samsungHome, network)],
       };
     },
     [STATUS_PARTS, TEMPERATURE],
@@ -66,9 +68,16 @@ for (const [theme, language] of [
     await expect(page.locator("#date")).toBeVisible();
     await expect(page.locator("#time")).toBeVisible();
     const fit = await headerFit(page);
-    expect(fit.nearestPart).toBeGreaterThan(0);
-    expect(fit.readingToDate).toBeGreaterThan(0);
-    await expect(page.locator("[data-header-tabs]")).toBeInViewport();
+    await test.step("long status text stays clear of the tabs", async () => {
+      expect(fit.nearestPart).toBeGreaterThan(0);
+      expect(fit.readingToDate).toBeGreaterThan(0);
+      await expect(page.locator("[data-header-tabs]")).toBeInViewport();
+    });
+    await test.step("the shortcut icons have equal gaps", () => {
+      const [firstGap, secondGap] = fit.shortcutGaps;
+      expect(firstGap).toBeGreaterThan(0);
+      expect(secondGap).toBe(firstGap);
+    });
   });
 }
 

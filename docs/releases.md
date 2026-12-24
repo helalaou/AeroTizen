@@ -148,6 +148,7 @@ Launcher releases contain:
 - `aerotizen-launcher-X.Y.Z.wgt`: deterministic, unsigned runtime files, including the watcher.
 - `launcher-release.json`: schema version, launcher version, minimum CLI version, minimum
   installed launcher version, app and package IDs, package filename, and SHA-256 digest.
+- `launcher-release.json.sig`: signature of the manifest when release signing is configured.
 - `SHA256SUMS`: checksums for the widget and manifest.
 
 The CLI reads all release-list pages and chooses the highest stable `launcher-vX.Y.Z`
@@ -164,6 +165,19 @@ completion reply and states that the installed version is unverified.
 Downloaded and signed temporary files are removed after the command. For offline
 installation, download the WGT first and pass its local path. The explicit local path
 uses the existing local signing route rather than release-manifest validation.
+
+### Launcher manifest signing
+
+To enable signing, add the ECDSA P-256 public key in SPKI PEM format at
+`tools/launcher-release-public-key.pem`. Set the matching PEM private key as the
+`LAUNCHER_RELEASE_SIGNING_KEY` GitHub Actions secret before merging the public key.
+With both keys absent, the workflow publishes the existing unsigned assets. With
+one key missing or the keys mismatched, it stops before publishing.
+
+The release workflow signs the exact bytes of `launcher-release.json` with
+ECDSA P-256 and SHA-256. The `.sig` asset contains the 64 raw signature bytes in
+IEEE P1363 format (`r || s`), as expected by Web Crypto. The launcher can bundle the
+committed public key and use it to check the signature before it trusts the manifest.
 
 ### Launcher updates
 

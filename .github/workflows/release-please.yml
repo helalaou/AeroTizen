@@ -82,6 +82,7 @@ jobs:
     uses: ./.github/workflows/build-release.yml
     secrets:
       RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+      LAUNCHER_RELEASE_SIGNING_KEY: ${{ secrets.LAUNCHER_RELEASE_SIGNING_KEY }}
     with:
       component: launcher
       tag: ${{ needs.release-please.outputs.launcher_tag }}
