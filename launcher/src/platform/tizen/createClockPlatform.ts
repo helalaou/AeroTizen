@@ -10,6 +10,9 @@ interface ClockHost {
   };
 }
 
+// English in either spelling, such as en or en-GB.
+const ENGLISH = /^en(?:-|$)/i;
+
 const systemPattern = (read: () => unknown) => {
   try {
     const pattern = read();
@@ -29,8 +32,8 @@ export const createClockPlatform = (host: ClockHost, numerals: () => SettingsVal
     const { language, languages } = host.navigator;
     const system = languages ? [...languages] : [language].filter(Boolean);
     const chosen = host.document.documentElement.lang;
-    // English keeps the TV's regional formats. Other selections lead the locale list.
-    if (!chosen || chosen === "en") {
+    // English, in either spelling, keeps the TV's regional formats. Other selections lead the locale list.
+    if (!chosen || ENGLISH.test(chosen)) {
       return system;
     }
     return [/^ar\b/.test(chosen) ? chosen + "-u-nu-" + numerals() : chosen, ...system];

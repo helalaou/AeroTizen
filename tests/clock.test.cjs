@@ -6,7 +6,7 @@ const { loadTypeScript } = require("./helpers/load_typescript.cjs");
 const { installSettings } = require("./helpers/settings.cjs");
 const { launcherConfig } = loadTypeScript("launcher/src/launcherConfig.ts");
 
-function runtime({ locale = "en-GB", time, intl = Intl, saved = {}, now } = {}) {
+function runtime({ locale = "en-GB", language = "", time, intl = Intl, saved = {}, now } = {}) {
   const storage = new Map([["aerotizen.settings.v1", JSON.stringify(saved)]]);
   const A = { config: launcherConfig };
   const timers = [];
@@ -14,6 +14,7 @@ function runtime({ locale = "en-GB", time, intl = Intl, saved = {}, now } = {}) 
     window: {
       AeroTizen: A,
       navigator: { languages: [locale], language: locale },
+      document: { documentElement: { lang: language } },
       Intl: intl,
       tizen: time ? { time } : undefined,
     },
@@ -407,4 +408,17 @@ test("clock publication does not query view hosts and starts one shared timer", 
   unsubscribe();
   A.clock.tick();
   assert.equal(updates, 3);
+});
+
+test("English in either spelling keeps the TV's regional date formats", () => {
+  for (const [locale, date] of [
+    ["en-AU", "Wed, 21 Oct"],
+    ["en-IN", "Wed, 21 Oct"],
+    ["en-US", "Wed, Oct 21"],
+  ]) {
+    for (const language of ["en", "en-GB"]) {
+      const { A } = runtime({ locale, language });
+      assert.equal(A.clock.formatDate(sample, "short"), date, `${language} on an ${locale} TV`);
+    }
+  }
 });
