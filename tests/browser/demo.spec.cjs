@@ -2,8 +2,8 @@ const { test, expect } = require("@playwright/test");
 const { openCategory } = require("./drawer_helpers.cjs");
 const DEMO_URL = "http://127.0.0.1:8174/demo/";
 const HOME_APP_COUNT = 6;
-const CONTINUE_WATCHING_COUNT = 7;
-const CONTINUE_WATCHING_SOURCE_COUNT = 5;
+const CONTINUE_WATCHING_COUNT = 9;
+const CONTINUE_WATCHING_SOURCE_COUNT = 6;
 const INPUT_CARD_COUNT = 4;
 const GLASS_FOCUS_COLOUR = "rgb(237, 242, 255)";
 const SETTINGS_KEY = "aerotizen.settings.v1";
@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   for (const service of ["https://ipapi.co/json/", "https://get.geojs.io/v1/ip/geo.json", "https://ipwho.is/"]) {
     await page.route(service, (route) => route.fulfill({ json: {} }));
   }
-  await page.route("https://images.metahub.space/**", (route) =>
+  await page.route(/^https:\/\/(images\.metahub\.space|i\.ytimg\.com)\//, (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>',
@@ -112,15 +112,21 @@ test("a Pages demo preset reaches the launcher and preserves saved preferences",
   await test.step("open the preset from the Pages URL", async () => {
     await page.goto(
       DEMO_URL +
-        "?theme=halo&layout=cinema&coverArt=1&continueWatching=1&continueWatchingHeading=0&continueWatchingApps=netflix",
+        "?theme=halo&layout=cinema&coverArt=1&continueWatching=1&continueWatchingHeading=0&continueWatchingApps=netflix,youtube",
     );
     await expect(launcher.locator("body")).toHaveAttribute("data-theme", "halo");
     await expect(launcher.locator("[data-home]")).toHaveAttribute("data-layout", "cinema");
     const row = launcher.locator("#continue-items");
     await expect(row).toHaveAttribute("data-cover-art", "true");
     const programmes = row.locator("[data-key]");
-    await expect(programmes).toHaveCount(1);
+    await expect(programmes).toHaveCount(3);
     await expect(programmes.first()).toHaveAccessibleName(/Stranger Things.*Netflix/);
+    const youtubeVideos = row.getByRole("button", { name: /YouTube$/ });
+    await expect(youtubeVideos).toHaveCount(2);
+    await expect(youtubeVideos.first().locator('[data-continue-part="image"]')).toHaveAttribute(
+      "src",
+      "https://i.ytimg.com/vi/AFdQxkoKGJA/maxresdefault.jpg",
+    );
   });
 
   await test.step("edit Settings for the visit and return to the saved preferences", async () => {
