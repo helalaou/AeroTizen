@@ -63,7 +63,7 @@ test("an update that needs a computer turns the button off and shows the command
   await pressUpdate();
   expect(installer.install).toHaveBeenCalledTimes(1);
   expect(updateButton()!.getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByText("This update can’t be installed from the TV.")).toBeTruthy();
+  expect(screen.getByText(/Please update from your computer/)).toBeTruthy();
   expect(screen.getByText(COMMAND)).toBeTruthy();
 });
 
@@ -71,12 +71,12 @@ test("a failed update can be tried again", async () => {
   const installer = createInstaller(Promise.reject(new Error("offline")));
   setup(installer);
   await pressUpdate();
-  expect(screen.getByText("Couldn’t install the update. Try again later.")).toBeTruthy();
+  expect(screen.getByText(/couldn’t be installed/)).toBeTruthy();
   await pressUpdate();
   expect(installer.install).toHaveBeenCalledTimes(2);
 });
 
 test("About says when the available update didn't start on this TV", () => {
   setup(createInstaller(Promise.resolve("restarting"), "3.9.0"));
-  expect(screen.getByText("The update didn’t start, so the installed version is back.")).toBeTruthy();
+  expect(screen.getByText(/went back to an earlier version/)).toBeTruthy();
 });
