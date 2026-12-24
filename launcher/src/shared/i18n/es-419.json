@@ -61,7 +61,7 @@
   "update.previousVersion": "Versión anterior",
   "update.newVersion": "Nueva versión",
   "update.dismiss": "Aceptar",
-  "settings.about.tagline": "{{appName}} es una pantalla de inicio sin anuncios para televisores {{samsung}}.",
+  "settings.about.tagline": "{{appName}} es una reimplementación moderna, ligera y sin anuncios de la interfaz de los TV {{samsung}}, con herramientas para quitar apps innecesarias y optimizar el televisor.",
   "settings.about.feature.apps": "Elige y ordena las apps de Inicio.",
   "settings.about.feature.continue": "Seguir viendo en apps compatibles.",
   "settings.about.feature.inputs": "Nombres e iconos para tus entradas {{hdmi}}.",

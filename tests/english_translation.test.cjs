@@ -28,7 +28,8 @@ test("British English has its own catalogue and covers Commonwealth regions", ()
   assert.equal(translations.getSnapshot().t("common.settings"), "Settings");
 });
 
-const usSpelling = /\b(colou?rs?|favou?rites?|gray|grey|programs?|programmes?|recogni[sz]ed|customi[sz]ation)\b/gi;
+const usSpelling =
+  /\b(colou?rs?|favou?rites?|gray|grey|programs?|programmes?|recogni[sz]ed|customi[sz]ation|optimi[sz]e)\b/gi;
 const british = {
   color: "colour",
   favorite: "favourite",
@@ -36,6 +37,7 @@ const british = {
   program: "programme",
   recognized: "recognised",
   customization: "customisation",
+  optimize: "optimise",
 };
 
 const spellings = (text) => (text.match(usSpelling) || []).map((word) => word.toLowerCase().replace(/s$/, ""));

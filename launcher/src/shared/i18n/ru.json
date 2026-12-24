@@ -61,7 +61,7 @@
   "update.previousVersion": "Предыдущая версия",
   "update.newVersion": "Новая версия",
   "update.dismiss": "ОК",
-  "settings.about.tagline": "{{appName}} — главный экран без рекламы для телевизоров {{samsung}}.",
+  "settings.about.tagline": "{{appName}} — современный, лёгкий интерфейс без рекламы для телевизоров {{samsung}} с инструментами для удаления лишних приложений и оптимизации телевизора.",
   "settings.about.feature.apps": "Выбирайте и расставляйте приложения на главном экране.",
   "settings.about.feature.continue": "«Продолжить просмотр» для поддерживаемых приложений.",
   "settings.about.feature.inputs": "Названия и значки для входов {{hdmi}}.",
