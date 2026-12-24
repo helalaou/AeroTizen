@@ -117,6 +117,12 @@ export const SCENES: readonly BackgroundScene[] = [
     anim: "stage",
     base: "radial-gradient(4.2% 7.4% at 58.3% 12%, rgba(120,160,255,.32) 0%, rgba(120,160,255,.36) 80%, rgba(120,160,255,0) 100%), radial-gradient(2.7% 4.8% at 64.5% 17.2%, rgba(169,147,255,.3) 0%, rgba(169,147,255,.34) 80%, rgba(169,147,255,0) 100%), radial-gradient(3.6% 6.5% at 72.8% 26.7%, rgba(240,140,242,.28) 0%, rgba(240,140,242,.32) 80%, rgba(240,140,242,0) 100%), radial-gradient(3.6% 6.5% at 92.9% 21.5%, rgba(233,90,224,.34) 0%, rgba(233,90,224,.38) 80%, rgba(233,90,224,0) 100%), radial-gradient(3.2% 5.7% at 69.3% 42.1%, rgba(160,130,255,.24) 0%, rgba(160,130,255,.28) 80%, rgba(160,130,255,0) 100%), radial-gradient(2.8% 5% at 40% 40.9%, rgba(92,140,255,.2) 0%, rgba(92,140,255,.24) 80%, rgba(92,140,255,0) 100%), radial-gradient(11% 22% at 60% 0%, rgba(190,225,255,.82) 0%, rgba(190,225,255,0) 100%), radial-gradient(28% 56% at 77% 27%, rgba(175,145,255,.72) 0%, rgba(175,145,255,0) 100%), radial-gradient(15% 76% at 95% 42%, rgba(225,80,200,.68) 0%, rgba(225,80,200,0) 100%), linear-gradient(95deg, rgba(70,105,255,0) 45%, rgba(70,105,255,.66) 58%, rgba(70,105,255,0) 71%), radial-gradient(60% 80% at 62% 45%, rgba(58,74,168,.6) 0%, rgba(58,74,168,0) 100%), linear-gradient(0deg, rgba(6,7,14,.55) 0%, rgba(6,7,14,0) 50%), linear-gradient(90deg, #07080d 0%, #0b0d1e 30%, #18183f 100%)",
   },
+  {
+    id: "retrostripes",
+    mirrorRtl: true,
+    anim: "stripes",
+    base: "radial-gradient(circle at 96% 104%, rgba(20,16,13,0) 0%, rgba(168,122,22,0) 21.15%, rgb(168,122,22) 21.25%, rgb(168,122,22) 24.14%, rgba(168,122,22,0) 24.24%, rgba(172,74,24,0) 24.38%, rgb(172,74,24) 24.48%, rgb(172,74,24) 27.37%, rgba(172,74,24,0) 27.47%, rgba(150,36,24,0) 27.61%, rgb(150,36,24) 27.71%, rgb(150,36,24) 30.6%, rgba(150,36,24,0) 30.7%, rgba(92,26,44,0) 30.84%, rgb(92,26,44) 30.94%, rgb(92,26,44) 33.83%, rgba(92,26,44,0) 33.93%, rgba(22,62,112,0) 34.07%, rgb(22,62,112) 34.17%, rgb(22,62,112) 37.06%, rgba(22,62,112,0) 37.16%), linear-gradient(200deg, rgba(20,16,13,0) 0%, rgb(20,16,13) 38%), radial-gradient(circle, rgba(255,200,46,.36) 1.2px, rgba(255,200,46,0) 1.9px) 0 0 / 16px 16px, linear-gradient(200deg, #2c1a12 0%, #14100d 45%, #0d0a08 100%)",
+  },
   // static
   { id: "custom", category: "solid", base: DEFAULT_CUSTOM_COLOUR },
   { id: "black", category: "solid", base: "#000000" },
