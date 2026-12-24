@@ -382,6 +382,8 @@
   "wallpaper.gradientHint": "OK לבחירת צבע. למעלה/למטה: בחירת פקד. שמאלה/ימינה: כוונון. לחיצה ארוכה מאיצה את הכוונון.",
   "appearance.performanceMode": "מצב ביצועים",
   "appearance.performanceHint": "משבית את אנימציות הרקע ואת מעברי הממשק לניווט חלק יותר.",
+  "appearance.automaticReturn": "חזרה אוטומטית ל-{{appName}}",
+  "appearance.automaticReturnHint": "כבו אם {{appName}} מכסה את AirPlay או את הדפדפן. ייתכן שלחצן Home יפתח אז את מסך הבית של {{samsung}}.",
   "common.cancel": "ביטול",
   "weather.homeDisplay": "מזג אוויר במסך הבית",
   "weather.showLocationName": "הצגת שם המיקום",
