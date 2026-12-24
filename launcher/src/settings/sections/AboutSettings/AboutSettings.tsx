@@ -15,6 +15,8 @@ import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 import styles from "./AboutSettings.module.css";
 
 const updateCommand = "aerotizen update launcher";
+// The first version whose browser can unpack an update.
+const MINIMUM_TIZEN_VERSION = "6.5";
 const projectUrl = "github.com/helalaou/AeroTizen";
 const FEATURES = [
   { id: "apps", icon: LayoutGrid },
@@ -30,7 +32,7 @@ const CHECK_MESSAGES: Readonly<Record<LauncherUpdateCheck, MessageKey | null>> =
   failed: "settings.about.checkFailed",
 };
 const INSTALL_MESSAGES: Readonly<Record<LauncherInstallStatus, MessageKey | null>> = {
-  unsupported: null,
+  unsupported: "settings.about.cannotInstall",
   ready: null,
   installing: "settings.about.installing",
   needsComputer: "settings.about.needsComputer",
@@ -44,7 +46,10 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
   const { t } = useTranslation();
   const { check, install, installedVersion, latestVersion, releaseNotes, unread } = useStore(updates);
   const checkMessage = CHECK_MESSAGES[check];
-  const installMessage = INSTALL_MESSAGES[install];
+  const { tizenVersion } = updates;
+  const isOlderTv =
+    install === "unsupported" && tizenVersion !== null && parseFloat(tizenVersion) < parseFloat(MINIMUM_TIZEN_VERSION);
+  const installMessage = isOlderTv ? "settings.about.needsNewerTizen" : INSTALL_MESSAGES[install];
   const state = useStore(drawer);
   useEffect(() => {
     // Reopening Settings can collapse the drawer before this effect runs.
@@ -113,7 +118,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           )}
           {installMessage && (
             <SettingsHint class={styles.installStatus} role="status" data-update-install={install}>
-              {t(installMessage)}
+              {t(installMessage, { required: MINIMUM_TIZEN_VERSION, version: tizenVersion ?? "" })}
             </SettingsHint>
           )}
           {!TV_INSTALL_STATUSES.includes(install) && (

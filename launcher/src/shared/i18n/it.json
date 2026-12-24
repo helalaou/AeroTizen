@@ -54,6 +54,8 @@
   "settings.about.installing": "Aggiornamento… {{appName}} si riavvierà al termine.",
   "settings.about.installFailed": "Non è stato possibile installare l’aggiornamento e sulla TV non è cambiato nulla. Controlla la connessione a Internet e riprova, oppure aggiorna dal computer.",
   "settings.about.updateReverted": "La nuova versione non si è avviata correttamente, quindi {{appName}} è tornato a una versione precedente funzionante. Puoi riprovare o aggiornare dal computer.",
+  "settings.about.needsNewerTizen": "Per aggiornare dalla TV serve Tizen {{required}} o successivo. Questa TV ha Tizen {{version}}.",
+  "settings.about.cannotInstall": "Questa TV non può installare gli aggiornamenti da sola.",
   "settings.about.needsComputer": "Questo aggiornamento contiene modifiche che la TV non può installare da sola. Aggiorna dal computer.",
   "update.finished": "Aggiornamento completato",
   "update.previousVersion": "Versione precedente",

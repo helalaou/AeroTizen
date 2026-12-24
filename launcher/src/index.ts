@@ -38,6 +38,7 @@ import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSa
 import { createStremioContinueWatchingProvider } from "./platform/tizen/createStremioContinueWatchingProvider";
 import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
 import { defaultTemperatureUnit } from "./platform/tizen/defaultTemperatureUnit";
+import { readTizenVersion } from "./platform/tizen/readTizenVersion";
 import { createCinemetaArtworkLookup } from "./services/continueWatching/createCinemetaArtworkLookup";
 import { createAppsService } from "./services/createAppsService";
 import { createBluetoothService } from "./services/createBluetoothService";
@@ -305,7 +306,7 @@ try {
       home: (...args) => mountHome(...args, backgrounds.setCinemaBackdropVisible),
       settings: mountSettings,
     },
-    createLauncherUpdates(launcherVersion, createInstaller()),
+    createLauncherUpdates(launcherVersion, createInstaller(), readTizenVersion(runtime.tizen)),
     settings,
   );
   disposeApp = app.dispose;
