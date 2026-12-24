@@ -96,3 +96,16 @@ test("Latin American Spanish matches regional preferences and uses local termino
   assert.equal(t("inputs.liveTv"), "TV en vivo");
   assert.equal(t("weather.title"), "Clima");
 });
+
+test("Portuguese for Portugal stays separate from Brazil and covers the regions that follow it", () => {
+  for (const locale of ["pt-PT", "pt_PT", "pt-AO", "pt-MZ", "pt-CV"]) {
+    assert.equal(resolveLanguage("auto", [locale, "en"]), "pt-PT", locale);
+  }
+  assert.equal(resolveLanguage("auto", ["pt-BR", "pt-PT"]), "pt-BR");
+  assert.equal(resolveLanguage("pt-PT", ["pt-BR"]), "pt-PT");
+
+  const { t } = createTranslations("pt-PT").getSnapshot();
+  assert.equal(t("common.settings"), "Definições");
+  assert.equal(t("settings.bluetooth.kind.phone"), "Telemóvel");
+  assert.equal(t("inputs.liveTv"), "TV em direto");
+});
