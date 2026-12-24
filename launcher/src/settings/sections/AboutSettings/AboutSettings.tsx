@@ -1,7 +1,7 @@
-import { Cable, History, Languages, LayoutGrid, RefreshCw, Sparkles } from "lucide-preact";
+import { Cable, Download, History, Languages, LayoutGrid, RefreshCw, Sparkles } from "lucide-preact";
 import { useEffect } from "preact/hooks";
 
-import type { LauncherUpdateCheck } from "../../../contracts/updates";
+import type { LauncherInstallStatus, LauncherUpdateCheck } from "../../../contracts/updates";
 import { useStore } from "../../../shared/hooks/useStore";
 import type { MessageKey } from "../../../shared/i18n/catalogues";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -29,12 +29,22 @@ const CHECK_MESSAGES: Readonly<Record<LauncherUpdateCheck, MessageKey | null>> =
   current: "settings.about.upToDate",
   failed: "settings.about.checkFailed",
 };
+const INSTALL_MESSAGES: Readonly<Record<LauncherInstallStatus, MessageKey | null>> = {
+  unsupported: null,
+  ready: null,
+  installing: "settings.about.installing",
+  needsComputer: "settings.about.needsComputer",
+  failed: "settings.about.installFailed",
+  reverted: "settings.about.updateReverted",
+};
+const TV_INSTALL_STATUSES: readonly LauncherInstallStatus[] = ["ready", "installing"];
 
 export const AboutSettings = ({ active }: { active: boolean }) => {
   const { updates, drawer } = useSettingsEnvironment();
   const { t } = useTranslation();
-  const { check, installedVersion, latestVersion, releaseNotes, unread } = useStore(updates);
+  const { check, install, installedVersion, latestVersion, releaseNotes, unread } = useStore(updates);
   const checkMessage = CHECK_MESSAGES[check];
+  const installMessage = INSTALL_MESSAGES[install];
   const state = useStore(drawer);
   useEffect(() => {
     // Reopening Settings can collapse the drawer before this effect runs.
@@ -62,8 +72,8 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
             disabled={check === "checking"}
             onSelect={updates.checkNow}
           >
-            <span class={styles.checkLabel}>
-              <Icon icon={RefreshCw} class={styles.checkIcon} />
+            <span class={styles.actionLabel}>
+              <Icon icon={RefreshCw} class={styles.actionIcon} />
               {t("settings.about.checkForUpdates")}
             </span>
           </ChoiceOption>
@@ -84,10 +94,35 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
               </ul>
             </div>
           )}
-          <SettingsHint class={styles.command} data-update-command>
-            {t("settings.about.runOnComputer")}
-            <code>{updateCommand}</code>
-          </SettingsHint>
+          {install !== "unsupported" && (
+            <ControlGroup id="about-install-update">
+              <ChoiceOption
+                id="about:install-update"
+                fill
+                inline
+                busy={install === "installing"}
+                // It stays when the update needs a computer, so the remote keeps its place.
+                disabled={install === "installing" || install === "needsComputer"}
+                onSelect={updates.install}
+              >
+                <span class={styles.actionLabel}>
+                  <Icon icon={Download} class={styles.actionIcon} />
+                  {t("settings.about.installUpdate")}
+                </span>
+              </ChoiceOption>
+            </ControlGroup>
+          )}
+          {installMessage && (
+            <SettingsHint class={styles.installStatus} role="status" data-update-install={install}>
+              {t(installMessage)}
+            </SettingsHint>
+          )}
+          {!TV_INSTALL_STATUSES.includes(install) && (
+            <SettingsHint class={styles.command} data-update-command>
+              {t("settings.about.runOnComputer")}
+              <code>{updateCommand}</code>
+            </SettingsHint>
+          )}
         </div>
       )}
       <div class={styles.info}>

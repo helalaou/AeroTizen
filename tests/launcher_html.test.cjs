@@ -31,3 +31,12 @@ test("the production HTML shell contains no untranslated launcher copy", () => {
     dom.window.close();
   }
 });
+
+test("the stored launcher is opened before anything else starts", () => {
+  const dom = new JSDOM(readFileSync(path.join(__dirname, "../launcher/index.html"), "utf8"));
+  try {
+    assert.equal(dom.window.document.querySelector("script").getAttribute("src"), "js/launcher-handover.js");
+  } finally {
+    dom.window.close();
+  }
+});

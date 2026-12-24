@@ -36,7 +36,13 @@ const createHarness = (onTestFinished: TestContext["onTestFinished"]) => {
       return "native";
     },
   });
-  const targets = { home, fireplace, settings: { ...settings, inputScope }, inputs };
+  const targets = {
+    home,
+    fireplace,
+    settings: { ...settings, inputScope },
+    inputs,
+    updateNotice: { inputScope: createInputScope({ isActive: () => false }) },
+  };
   const dispose = bindLauncherKeys(document, KEY, createLauncherInputScopes(targets));
   onTestFinished(dispose);
   const dispatch = (type: "keydown" | "keyup", code: number) => {
