@@ -14,7 +14,7 @@
 .panel {
   box-sizing: border-box;
   width: 720px;
-  padding: 48px;
+  padding: 56px 48px 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,54 +26,55 @@
   box-shadow: var(--menu-shadow);
 }
 
-.done {
-  width: 64px;
-  height: 64px;
+.wordmark {
+  width: 300px;
+  height: auto;
 }
 
 .title {
-  margin: 20px 0 0;
-  font-size: 38px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  margin: 28px 0 0;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.done {
+  width: 32px;
+  height: 32px;
+  margin-left: 12px;
+
+  [dir="rtl"] & {
+    margin-right: 12px;
+    margin-left: 0;
+  }
 }
 
 .versions {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  margin: 36px 0 40px;
+  margin: 40px 0 48px;
 }
 
 .version {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.label {
   color: var(--menu-option-text);
-  font-size: 22px;
-}
-
-.number {
-  margin-top: 8px;
-  color: var(--menu-option-text);
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 500;
 }
 
 .current {
   color: var(--menu-text);
+  font-size: 64px;
   font-weight: 700;
+  line-height: 1;
 }
 
 .arrow {
-  flex: 0 0 36px;
   width: 36px;
   height: 36px;
+  margin: 0 28px;
+  color: var(--menu-option-text);
 }
 
 .dismiss {
