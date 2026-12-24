@@ -55,6 +55,12 @@ test("only data signed with the release key is accepted", async () => {
   expect(await platform.verify(new TextEncoder().encode("Manifest").buffer, await sign(releaseKey))).toBe(false);
 });
 
+test("an update that finishes while the launcher is on screen starts at once", () => {
+  const { host, replace } = createHost();
+  createLauncherInstallPlatform(host, "")!.openPage(PAGE);
+  expect(replace).toHaveBeenCalledExactlyOnceWith(PAGE);
+});
+
 test("an update that finishes behind an open app starts when the launcher is back", () => {
   const { host, page, replace } = createHost();
   const platform = createLauncherInstallPlatform(host, "")!;
