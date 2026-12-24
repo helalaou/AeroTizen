@@ -65,7 +65,7 @@
 
 .wordmark {
   display: block;
-  width: 120px;
+  width: 138px;
   height: auto;
 }
 
@@ -75,7 +75,7 @@
   font-weight: 500;
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
-  margin: 11px 0 20px;
+  margin: 11px 0 17px;
 }
 
 .menu {
