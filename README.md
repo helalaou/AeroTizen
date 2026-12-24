@@ -116,6 +116,7 @@ and how to restore the original settings before uninstalling AeroTizen.
 - [Apps that pair well with AeroTizen](docs/companion-apps.md): TizenTube, Moonlight and ad-blocking DNS
 - [Optional root setup and recovery](docs/root-cli.md)
 - [Remap or disable remote app buttons](docs/root-cli.md#change-app-buttons-on-the-remote)
+- [Translate AeroTizen into your language](docs/translations.md)
 
 ## Contributing
 
