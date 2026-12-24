@@ -11,6 +11,7 @@ import he from "./he.json";
 import id from "./id.json";
 import it from "./it.json";
 import ptBR from "./pt-BR.json";
+import ptPT from "./pt-PT.json";
 import ru from "./ru.json";
 import tr from "./tr.json";
 import vi from "./vi.json";
@@ -30,6 +31,7 @@ const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
 const indonesian = { name: "Bahasa Indonesia", messages: id };
 const italian = { name: "Italiano", messages: it };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
+const europeanPortuguese = { name: "Português (Portugal)", messages: ptPT };
 const russian = { name: "Русский", messages: ru };
 const turkish = { name: "Türkçe", messages: tr };
 const vietnamese = { name: "Tiếng Việt", messages: vi };
@@ -50,6 +52,7 @@ export const catalogues: Readonly<
   id: indonesian,
   it: italian,
   "pt-BR": brazilianPortuguese,
+  "pt-PT": europeanPortuguese,
   ru: russian,
   tr: turkish,
   vi: vietnamese,
@@ -86,6 +89,21 @@ const latinAmericanSpanishLocales = [
   "es-ve",
 ];
 
+// CLDR parent locales for pt-PT in the same file.
+const europeanPortugueseLocales = [
+  "pt-ao",
+  "pt-ch",
+  "pt-cv",
+  "pt-fr",
+  "pt-gq",
+  "pt-gw",
+  "pt-lu",
+  "pt-mo",
+  "pt-mz",
+  "pt-st",
+  "pt-tl",
+];
+
 export const resolveLanguage = (preference: unknown, systemLanguages: readonly string[]) => {
   const requested =
     typeof preference === "string" && preference !== "auto" ? [preference, ...systemLanguages] : systemLanguages;
@@ -106,6 +124,9 @@ export const resolveLanguage = (preference: unknown, systemLanguages: readonly s
       }
       if (latinAmericanSpanishLocales.includes(tag)) {
         return "es-419";
+      }
+      if (europeanPortugueseLocales.includes(tag)) {
+        return "pt-PT";
       }
       parts.pop();
     }
