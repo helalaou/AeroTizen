@@ -128,6 +128,17 @@ test("unset Home preferences and a saved empty list have distinct snapshots", ()
   h.settings.dispose();
 });
 
+test("choosing a theme leaves the wallpaper alone", () => {
+  const h = harness();
+  h.actions.setBackground("ocean");
+  h.calls.length = 0;
+  h.actions.setTheme("retro");
+  assert.equal(h.settings.getSnapshot().theme, "retro");
+  assert.equal(h.settings.getSnapshot().background, "ocean");
+  assert.deepEqual(h.calls, []);
+  h.settings.dispose();
+});
+
 test("actions persist preferences and invoke only the relevant service", () => {
   const h = harness();
   const cases = [

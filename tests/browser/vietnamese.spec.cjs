@@ -20,7 +20,7 @@ const open = async (page, theme) => {
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
 };
 
-for (const theme of ["gloss", "amethyst", "mint", "halo", "pop", "frost"]) {
+for (const theme of ["gloss", "amethyst", "mint", "halo", "pop", "frost", "retro"]) {
   test(`${theme} draws Vietnamese without falling back to a system font`, async ({ page }) => {
     await open(page, theme);
     await page.evaluate(() => AeroTizen.settingsUi.open());

@@ -90,11 +90,12 @@
   flex-direction: column;
   align-items: flex-end;
   font-size: 114px;
-  font-weight: 300;
+  font-weight: var(--clock-digits-weight, 300);
+  text-shadow: var(--clock-digits-shadow, var(--clock-shadow));
   letter-spacing: -5px;
   line-height: 0.87;
   white-space: nowrap;
-  font-family: "SamsungOne", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  font-family: var(--clock-digits-font, "SamsungOne", "Helvetica Neue", "Segoe UI", Arial, sans-serif);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings:
     "tnum" 1,
@@ -106,7 +107,7 @@
 .vertical {
   .digits {
     font-size: 118px;
-    font-weight: 300;
+    font-weight: var(--clock-digits-weight, 300);
     line-height: 0.85;
     letter-spacing: -7px;
   }
@@ -125,8 +126,8 @@
     flex-direction: row;
     align-items: baseline;
     font-size: 110px;
-    font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif;
-    font-weight: 300;
+    font-family: var(--clock-digits-font, "SamsungOne", "Helvetica Neue", Arial, sans-serif);
+    font-weight: var(--clock-digits-weight, 300);
     line-height: 1.05;
     letter-spacing: -5px;
   }
@@ -135,8 +136,8 @@
     content: ":";
     margin-left: 2px;
     margin-right: 5px;
-    opacity: 0.77;
-    font-weight: 200;
+    opacity: var(--clock-colon-opacity, 0.77);
+    font-weight: var(--clock-digits-weight, 200);
   }
 
   .digit {
@@ -214,4 +215,5 @@
 .period {
   font-size: 0.2em;
   letter-spacing: 0;
+  text-shadow: var(--clock-period-shadow, inherit);
 }
