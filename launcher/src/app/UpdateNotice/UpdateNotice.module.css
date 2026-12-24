@@ -42,11 +42,11 @@
 .done {
   width: 32px;
   height: 32px;
-  margin-right: 12px;
+  margin-left: 12px;
 
   [dir="rtl"] & {
-    margin-right: 0;
-    margin-left: 12px;
+    margin-right: 12px;
+    margin-left: 0;
   }
 }
 

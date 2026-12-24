@@ -32,8 +32,8 @@ export const UpdateNotice = ({ onDismiss, translate, update }: UpdateNoticeProps
       >
         <Wordmark class={styles.wordmark} />
         <h2 id={TITLE_ID} class={styles.title}>
-          <Icon icon={CircleCheck} class={styles.done} />
           <span>{translate("update.finished")}</span>
+          <Icon icon={CircleCheck} class={styles.done} />
         </h2>
         <p id={VERSIONS_ID} hidden>
           {`${translate("update.previousVersion")}: ${update.from}. ${translate("update.newVersion")}: ${update.to}.`}
