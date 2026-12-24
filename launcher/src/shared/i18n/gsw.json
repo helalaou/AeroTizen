@@ -54,6 +54,8 @@
   "settings.about.installing": "Werd aktualisiert … {{appName}} startet denn neu.",
   "settings.about.installFailed": "S Update het ned chöne installiert wärde. Uf dim Fernseh het sech nüt gänderet. Lueg dini Internetverbindig aa ond probiers nomou, oder mach s Update vom Computer us.",
   "settings.about.updateReverted": "Di neui Version esch ned rechtig gstartet. {{appName}} bruucht drom weder e früecheri Version, wo funktioniert. Probiers nomou oder mach s Update vom Computer us.",
+  "settings.about.needsNewerTizen": "Zom direkt am Fernseh z’update bruchts Tizen {{required}} oder neuer. De Fernseh het Tizen {{version}}.",
+  "settings.about.cannotInstall": "De Fernseh cha Updates ned sälber installiere.",
   "settings.about.needsComputer": "I dem Update hets Änderige, wo de Fernseh ned sälber cha installiere. Bitte mach s Update vom Computer us.",
   "update.finished": "Update esch fertig",
   "update.previousVersion": "Vorherigi Version",

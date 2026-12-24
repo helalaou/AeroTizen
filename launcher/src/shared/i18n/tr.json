@@ -54,6 +54,8 @@
   "settings.about.installing": "Güncelleniyor… İşlem bitince {{appName}} yeniden başlar.",
   "settings.about.installFailed": "Güncelleme yüklenemedi ve TV'nizde hiçbir şey değişmedi. İnternet bağlantınızı denetleyip tekrar deneyin veya bilgisayarınızdan güncelleyin.",
   "settings.about.updateReverted": "Yeni sürüm düzgün başlamadı, bu yüzden {{appName}} çalışan önceki bir sürüme döndü. Tekrar deneyebilir veya bilgisayarınızdan güncelleyebilirsiniz.",
+  "settings.about.needsNewerTizen": "TV'den güncellemek için Tizen {{required}} veya üstü gerekir. Bu TV'de Tizen {{version}} var.",
+  "settings.about.cannotInstall": "Bu TV güncellemeleri kendi başına yükleyemez.",
   "settings.about.needsComputer": "Bu güncelleme, TV'nin kendi başına yükleyemeyeceği değişiklikler içeriyor. Lütfen bilgisayarınızdan güncelleyin.",
   "update.finished": "Güncelleme tamamlandı",
   "update.previousVersion": "Önceki sürüm",

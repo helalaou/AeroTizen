@@ -123,6 +123,11 @@
 .list {
   margin: 0;
   padding-left: 24px;
+
+  [dir="rtl"] & {
+    padding-right: 24px;
+    padding-left: 0;
+  }
 }
 
 .listItem {

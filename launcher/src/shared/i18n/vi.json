@@ -54,6 +54,8 @@
   "settings.about.installing": "Đang cập nhật… {{appName}} sẽ khởi động lại khi hoàn tất.",
   "settings.about.installFailed": "Không cài được bản cập nhật và TV của bạn không có gì thay đổi. Hãy kiểm tra kết nối Internet rồi thử lại, hoặc cập nhật từ máy tính.",
   "settings.about.updateReverted": "Phiên bản mới không khởi động đúng cách nên {{appName}} đã quay lại một phiên bản cũ hơn đang hoạt động tốt. Bạn có thể thử lại hoặc cập nhật từ máy tính.",
+  "settings.about.needsNewerTizen": "Để cập nhật từ TV, cần có Tizen {{required}} trở lên. TV này dùng Tizen {{version}}.",
+  "settings.about.cannotInstall": "TV này không thể tự cài bản cập nhật.",
   "settings.about.needsComputer": "Bản cập nhật này có những thay đổi mà TV không thể tự cài. Vui lòng cập nhật từ máy tính.",
   "update.finished": "Cập nhật hoàn tất",
   "update.previousVersion": "Phiên bản cũ",
