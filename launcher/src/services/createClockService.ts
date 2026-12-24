@@ -111,6 +111,10 @@ export const createClockService = ({
     if (style !== "compact") {
       options.weekday = length;
     }
+    // Vietnamese writes its short month as "thg 12", which crowds the header; "23/12" is the usual short form.
+    if (style === "short" && /^vi\b/i.test(platform.getLocales()[0] ?? "")) {
+      options.month = "numeric";
+    }
     try {
       return localFormatter(options).format(date);
     } catch {
