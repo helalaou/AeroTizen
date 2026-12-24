@@ -4,7 +4,7 @@
   display: flex;
 
   > * + * {
-    margin-left: var(--input-dock-spacing);
+    -webkit-margin-start: var(--input-dock-spacing);
   }
 
   [data-theme="glass"] &,

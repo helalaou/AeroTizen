@@ -261,3 +261,8 @@ body[data-theme="frost"] {
 body[data-theme="frost"] [data-app-store-part="subtitle"] {
   --muted: #2b2f38;
 }
+
+/* Jost has no Vietnamese letters, so whole words use one font that does. */
+body[data-theme="frost"]:lang(vi) {
+  --font-ui: "Manrope", SamsungOne, Arial, sans-serif;
+}
