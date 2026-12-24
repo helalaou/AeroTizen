@@ -9,7 +9,6 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { ChoiceOption } from "../../components/ChoiceOption/ChoiceOption";
 import { ControlGroup } from "../../components/ControlGroup/ControlGroup";
-import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsHint } from "../../components/SettingsHint/SettingsHint";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 
@@ -55,16 +54,12 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
   }, [active, drawer, state, unread, updates]);
   return (
     <>
-      <SettingsField
-        title={t("settings.about.installedVersion", { version: installedVersion })}
-        detailsHidden={!checkMessage}
-        details={
-          <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
-            {checkMessage && t(checkMessage)}
-          </SettingsHint>
-        }
-      >
-        <ControlGroup id="about-update-actions">
+      <header class={styles.header}>
+        <div>
+          <Wordmark class={styles.wordmark} />
+          <p class={styles.version}>{t("settings.about.installedVersion", { version: installedVersion })}</p>
+        </div>
+        <div class={styles.check} data-settings-field-controls>
           <ChoiceOption
             id="about:check-updates"
             fill
@@ -78,8 +73,11 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
               {t("settings.about.checkForUpdates")}
             </span>
           </ChoiceOption>
-        </ControlGroup>
-      </SettingsField>
+          <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
+            {checkMessage && t(checkMessage)}
+          </SettingsHint>
+        </div>
+      </header>
       {latestVersion && (
         <div class={styles.update} data-launcher-update>
           <h4 class={styles.updateTitle}>{t("settings.about.updateVersion", { version: latestVersion })}</h4>
@@ -127,8 +125,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
         </div>
       )}
       <div class={styles.info}>
-        <Wordmark class={styles.wordmark} />
-        <p class={styles.paragraph + " " + styles.lead}>{t("settings.about.tagline")}</p>
+        <p class={styles.lead}>{t("settings.about.tagline")}</p>
         <ul class={styles.features} data-about-features>
           {FEATURES.map(({ id, icon }) => (
             <li key={id} class={styles.feature}>
@@ -149,7 +146,7 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           <dt class={styles.term}>{t("settings.about.feedbackLabel")}</dt>
           <dd class={styles.definition}>{t("settings.about.feedbackValue")}</dd>
         </dl>
-        <p class={styles.paragraph + " " + styles.community}>{t("settings.about.community")}</p>
+        <p class={styles.community}>{t("settings.about.community")}</p>
       </div>
     </>
   );
