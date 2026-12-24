@@ -46,7 +46,11 @@ body[data-theme="retro"] {
   --continue-badge-radius: 14px;
   --continue-artwork-surface: #2c231d;
   --continue-title-text: #fff4e0;
-  --continue-focus-shadow: 0 0 0 4px var(--home-card-focus-gap), var(--theme-stripes);
+  /* These cards sit closer together than the app tiles, so their stripes are thinner. */
+  --continue-focus-shadow:
+    0 0 0 4px var(--home-card-focus-gap), 4px 4px 0 3px var(--focus), 7px 7px 0 3px var(--theme-tomato),
+    10px 10px 0 3px var(--theme-blue);
+  --continue-focus-progress: var(--theme-tomato);
 
   --input-dock-surface: #1b1512;
   --input-dock-border: rgba(255, 236, 208, 0.2);
@@ -70,7 +74,7 @@ body[data-theme="retro"] {
   --input-recognized-surface: #fff4e0;
   --input-focus-border: var(--focus);
   --input-focus-surface: var(--focus);
-  --input-focus-shadow: 4px 4px 0 var(--theme-tomato), 8px 8px 0 var(--theme-blue);
+  --input-focus-shadow: 2px 2px 0 var(--theme-tomato), 4px 4px 0 var(--theme-blue);
   --continue-focus-label-surface: var(--focus);
   --continue-focus-title-text: #1b1108;
   --continue-focus-episode-text: #3d2c10;
@@ -165,7 +169,7 @@ body[data-theme="retro"] {
   --clock-bold-stroke: #fff4e0;
   --clock-bold-shadow: var(--clock-digits-shadow);
   --clock-digits-font: "Jost", "SamsungOne", Arial, sans-serif;
-  --clock-period-shadow: 2px 2px 0 var(--theme-tomato);
+  --clock-period-shadow: var(--clock-shadow);
   --clock-colon-opacity: 1;
   --clock-digits-weight: 600;
   --clock-digits-shadow: 3px 3px 0 var(--focus), 6px 6px 0 var(--theme-tomato), 9px 9px 0 var(--theme-blue);
@@ -179,7 +183,7 @@ body[data-theme="retro"] {
   --header-gear-border: 2px;
   --back-to-top-focus-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--focus);
   --home-section-heading-text: #fff4e0;
-  --home-section-heading-shadow: 2px 2px 0 var(--theme-tomato);
+  --home-section-heading-shadow: 0 2px 9px rgba(0, 0, 0, 0.42);
   --reorder-surface: #fff4e0;
   --reorder-shadow: 4px 4px 0 var(--theme-tomato);
   --reorder-icon: #1b1108;
@@ -243,6 +247,12 @@ body[data-theme="retro"] [data-settings-drawer] {
 
 body[data-theme="retro"] [data-app-store-part="subtitle"] {
   --muted: #c9b59c;
+}
+
+/* Tajawal runs wide in bold, which cuts the date and leaves the city no room. */
+body[data-theme="retro"]:lang(ar) {
+  --clock-date-weight: 400;
+  --clock-time-weight: 500;
 }
 
 /* Jost has no Vietnamese letters, so whole words use one font that does. */

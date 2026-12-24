@@ -41,6 +41,10 @@
     .episode {
       color: var(--continue-focus-episode-text, var(--continue-episode-text));
     }
+
+    .progressFill {
+      background: var(--continue-focus-progress, var(--focus));
+    }
   }
 }
 

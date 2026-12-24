@@ -45,6 +45,7 @@ unset:
   `--home-card-selection-offset`;
 - Continue Watching: `--continue-title-text`, `--continue-focus-label-surface`,
   `--continue-focus-title-text`, `--continue-focus-episode-text`,
+  `--continue-focus-progress`,
   `--continue-artwork-mark`, `--continue-artwork-mark-shadow`;
 - inputs: `--input-connected-text`, `--input-connected-icon-text`,
   `--input-connected-subtitle-text`, `--input-focus-icon-text`,
