@@ -3,7 +3,8 @@
   python3 tools/update_contributors.py [OWNER/REPO]
 
 Maintainers come from MAINTAINERS below, in that order. Contributors are everyone else who has
-had a pull request merged (bots excluded), in order of their first merged PR.
+had a pull request merged (bots excluded), in order of their first merged PR. People whose work
+was merged through someone else's pull request are listed in CREDITED.
 Set GITHUB_TOKEN to avoid API rate limits.
 CI runs this after each merge and opens a pull request when someone new appears.
 """
@@ -18,6 +19,8 @@ from pathlib import Path
 README = Path(__file__).resolve().parent.parent / "README.md"
 START, END = "<!-- contributors:start -->", "<!-- contributors:end -->"
 MAINTAINERS = ("helalaou", "metacurb", "motorgrid-ita", "DmzTheo")
+# (login, merged_at) for work merged through a pull request someone else opened.
+CREDITED = (("saelyne", "2026-12-24T20:46:29Z"),)  # Korean translation, #542
 MAINTAINERS_TEXT = "They manage issues, work on branches in this repo, and review and merge pull requests."
 CONTRIBUTORS_TEXT = "They've had at least one pull request merged. Anyone can become one."
 
@@ -44,7 +47,7 @@ def merged_pull_authors(repo):
 
 def contributors(repo):
     first = {}
-    for login, merged_at in merged_pull_authors(repo):
+    for login, merged_at in [*merged_pull_authors(repo), *CREDITED]:
         if login in MAINTAINERS:
             continue
         if login not in first or merged_at < first[login]:
