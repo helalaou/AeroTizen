@@ -32,6 +32,8 @@ const appRecords = (value: unknown): AppRecord[] | null => {
     if (typeof app.id !== "string" || !app.id) {
       continue;
     }
+    const installDate = app.installDate;
+    const installTimeMs = installDate instanceof Date ? installDate.getTime() : NaN;
     records.push({
       id: app.id,
       ...(typeof app.name === "string" ? { name: app.name } : {}),
@@ -39,6 +41,7 @@ const appRecords = (value: unknown): AppRecord[] | null => {
       ...(typeof app.iconPath === "string" ? { iconPath: app.iconPath } : {}),
       ...(typeof app.show === "boolean" ? { show: app.show } : {}),
       ...(typeof app.version === "string" ? { version: app.version } : {}),
+      ...(Number.isFinite(installTimeMs) ? { installTimeMs } : {}),
     });
   }
   return records;

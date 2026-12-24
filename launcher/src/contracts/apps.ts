@@ -5,6 +5,7 @@ import type { InstalledApp } from "./launcher";
 export interface AppRecord {
   readonly iconPath?: string;
   readonly id: string;
+  readonly installTimeMs?: number;
   readonly name?: string;
   readonly packageId?: string;
   readonly show?: boolean;

@@ -53,25 +53,28 @@ export const createSamsungContinueWatchingProvider = ({
 }: Dependencies): ContinueWatchingProvider => {
   const requests = new Map<FeedRequest, () => void>();
   // Successful reads are kept: discovery repeats on every return to the launcher.
-  const metadataSupport = new Map<string, { readonly supported: boolean; readonly version?: string }>();
+  const metadataSupport = new Map<
+    string,
+    { readonly supported: boolean; readonly version?: string; readonly installTimeMs?: number }
+  >();
   let requestId = 0;
   let disposed = false;
-  // An update can add or remove support, so a read only counts for the version it was made on.
-  const knownSupport = ({ id, version }: AppRecord) => {
+  // Updates and reinstalls can change support, even when the version stays the same.
+  const knownSupport = ({ id, version, installTimeMs }: AppRecord) => {
     const known = metadataSupport.get(id);
-    return known && known.version === version ? known.supported : undefined;
+    return known && known.version === version && known.installTimeMs === installTimeMs ? known.supported : undefined;
   };
   const isSupported = (app: AppRecord) => {
     const known = knownSupport(app);
     if (known !== undefined) {
       return known;
     }
-    const { id, version } = app;
+    const { id, version, installTimeMs } = app;
     try {
       const metadata = runtime.tizen?.application?.getAppMetaData?.(id);
       if (Array.isArray(metadata)) {
         const supported = (metadata as unknown[]).some(supportsContinueWatching);
-        metadataSupport.set(id, { supported, version });
+        metadataSupport.set(id, { supported, version, installTimeMs });
         return supported;
       }
     } catch {

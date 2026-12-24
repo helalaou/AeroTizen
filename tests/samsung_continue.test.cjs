@@ -139,12 +139,12 @@ test("repeat discovery reads only new, removed-and-returned or previously denied
   assert.deepEqual(h.metadataReads, ["video"], "a reinstalled app is read again");
 });
 
-test("an app update is read again on the next discovery", () => {
+test("an app update or reinstall is read again on the next discovery", () => {
   const h = harness();
   const supported = [{ key: prefix + "app_support_continue_watching", value: "true" }];
-  const discover = (version) => {
+  const discover = (version, installTimeMs) => {
     h.metadataReads.length = 0;
-    return h.provider.discover([{ id: "video", name: "Video", version }]).map(({ id }) => id);
+    return h.provider.discover([{ id: "video", name: "Video", version, installTimeMs }]).map(({ id }) => id);
   };
   assert.deepEqual(discover("1"), []);
   h.metadata.set("video", supported);
@@ -156,10 +156,16 @@ test("an app update is read again on the next discovery", () => {
   assert.deepEqual(h.metadataReads, []);
 
   h.metadata.set("video", new Error("metadata denied"));
-  assert.deepEqual(discover("3"), [], "a denied read does not fall back to the old version");
+  assert.deepEqual(discover("3", 3_000), [], "a denied read does not fall back to the old version");
   h.metadata.set("video", []);
-  assert.deepEqual(discover("3"), [], "an update can remove support");
+  assert.deepEqual(discover("3", 3_000), [], "an update can remove support");
   assert.deepEqual(h.metadataReads, ["video"]);
+
+  h.metadata.set("video", supported);
+  assert.deepEqual(discover("3", 4_000), ["video"], "a same-version reinstall can add support");
+  assert.deepEqual(h.metadataReads, ["video"]);
+  assert.deepEqual(discover("3", 4_000), ["video"]);
+  assert.deepEqual(h.metadataReads, [], "an unchanged install time keeps its result");
 });
 
 test("known support settles a package before a denied companion is read again", () => {
