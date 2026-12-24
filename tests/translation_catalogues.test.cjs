@@ -76,11 +76,23 @@ test("fixed names work with caller values, language changes and the English fall
 
 test("Spanish for Spain uses a regional catalogue and Spain's terminology", () => {
   assert.equal(resolveLanguage("auto", ["es-ES"]), "es-ES");
-  assert.equal(resolveLanguage("auto", ["es-MX", "en-GB"]), "en-GB");
+  assert.equal(resolveLanguage("auto", ["es-GQ", "en-GB"]), "en-GB");
   assert.equal(resolveLanguage("es-ES", ["es-MX"]), "es-ES");
 
   const { t } = createTranslations("es-ES").getSnapshot();
   assert.equal(t("settings.bluetooth.kind.computer"), "Ordenador");
   assert.equal(t("inputs.liveTv"), "TV en directo");
   assert.equal(t("weather.title"), "El tiempo");
+});
+
+test("Latin American Spanish matches regional preferences and uses local terminology", () => {
+  for (const locale of ["es-419", "es-MX", "es_AR", "es-US", "es-Latn-CO-u-hc-h23", "es-PR"]) {
+    assert.equal(resolveLanguage("auto", [locale, "en"]), "es-419", locale);
+  }
+  assert.equal(resolveLanguage("es-419", ["es-ES"]), "es-419");
+
+  const { t } = createTranslations("es-419").getSnapshot();
+  assert.equal(t("settings.bluetooth.kind.computer"), "Computadora");
+  assert.equal(t("inputs.liveTv"), "TV en vivo");
+  assert.equal(t("weather.title"), "Clima");
 });

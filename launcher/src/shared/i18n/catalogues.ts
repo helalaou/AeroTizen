@@ -3,6 +3,7 @@ import de from "./de.json";
 import deCH from "./de-CH.json";
 import en from "./en.json";
 import enGB from "./en-GB.json";
+import es419 from "./es-419.json";
 import esES from "./es-ES.json";
 import fr from "./fr.json";
 import gsw from "./gsw.json";
@@ -22,6 +23,7 @@ const swissStandardGerman = { name: "Deutsch (Schweiz)", messages: deCH };
 const english = { name: "English (US)", messages: en };
 const britishEnglish = { name: "English (UK)", messages: enGB };
 const europeanSpanish = { name: "Español (España)", messages: esES };
+const latinAmericanSpanish = { name: "Español (Latinoamérica)", messages: es419 };
 const french = { name: "Français", messages: fr };
 const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
@@ -41,6 +43,7 @@ export const catalogues: Readonly<
   en: english,
   "en-GB": britishEnglish,
   "es-ES": europeanSpanish,
+  "es-419": latinAmericanSpanish,
   fr: french,
   gsw: swissGerman,
   he: hebrew,
@@ -56,22 +59,53 @@ export const fallbackLanguage = "en";
 // English regions that spell the British way, with no catalogue of their own.
 const britishSpellingRegions = ["en-au", "en-nz", "en-ie", "en-in", "en-za"];
 
+// CLDR parent locales for es-419 in common/supplemental/supplementalData.xml.
+const latinAmericanSpanishLocales = [
+  "es-ar",
+  "es-bo",
+  "es-br",
+  "es-bz",
+  "es-cl",
+  "es-co",
+  "es-cr",
+  "es-cu",
+  "es-do",
+  "es-ec",
+  "es-gt",
+  "es-hn",
+  "es-jp",
+  "es-mx",
+  "es-ni",
+  "es-pa",
+  "es-pe",
+  "es-pr",
+  "es-py",
+  "es-sv",
+  "es-us",
+  "es-uy",
+  "es-ve",
+];
+
 export const resolveLanguage = (preference: unknown, systemLanguages: readonly string[]) => {
   const requested =
     typeof preference === "string" && preference !== "auto" ? [preference, ...systemLanguages] : systemLanguages;
   const supported = Object.keys(catalogues);
   for (const locale of requested) {
-    const parts = locale.replace(/_/g, "-").toLowerCase().split("-");
+    const normalizedLocale = locale.replace(/_/g, "-").toLowerCase();
+    const parts = normalizedLocale.replace(/^es-latn-/, "es-").split("-");
     while (parts.length > 0) {
       const tag = parts.join("-");
-      if (britishSpellingRegions.includes(tag)) {
-        return "en-GB";
-      }
       // Older systems still report Hebrew under its former code, "iw".
       const current = tag === "iw" ? "he" : tag;
       const match = supported.find((language) => language.toLowerCase() === current);
       if (match) {
         return match;
+      }
+      if (britishSpellingRegions.includes(tag)) {
+        return "en-GB";
+      }
+      if (latinAmericanSpanishLocales.includes(tag)) {
+        return "es-419";
       }
       parts.pop();
     }
