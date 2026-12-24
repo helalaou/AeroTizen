@@ -22,4 +22,6 @@ export interface LauncherInstallPlatform {
   readonly page: string;
   readStored(): StoredLauncher | null;
   saveStored(launcher: StoredLauncher): void;
+  // Whether the signature was made with AeroTizen's release key.
+  verify(data: ArrayBuffer, signature: ArrayBuffer): Promise<boolean>;
 }

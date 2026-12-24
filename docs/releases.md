@@ -176,8 +176,8 @@ one key missing or the keys mismatched, it stops before publishing.
 
 The release workflow signs the exact bytes of `launcher-release.json` with
 ECDSA P-256 and SHA-256. The `.sig` asset contains the 64 raw signature bytes in
-IEEE P1363 format (`r || s`), as expected by Web Crypto. The launcher can bundle the
-committed public key and use it to check the signature before it trusts the manifest.
+IEEE P1363 format (`r || s`), as expected by Web Crypto. The launcher build bundles the
+committed public key.
 
 ### Launcher updates
 
@@ -219,9 +219,9 @@ Install updates from your computer with `aerotizen update launcher`, or with
 ### Updates installed on the TV
 
 An app can't replace its own installed files. **Update now** downloads the release,
-checks it against the SHA-256 digest in `launcher-release.json`, and unpacks it into
-the app's private storage. From then on the installed page opens the stored copy at
-startup. Installing any version from a computer removes the stored copy.
+checks it, and unpacks it into the app's private storage. From then on the installed
+page opens the stored copy at startup. Installing any version from a computer removes
+the stored copy.
 
 The TV keeps one stored copy, about 4.3 MB. Older ones are deleted at the next start.
 `record.json` beside it says which version to open. It is a file because the TV sometimes
@@ -238,9 +238,10 @@ computer. When a change to `config.xml` or the Watcher has to reach every TV, se
 `min_installed_version` in `launcher/release.json` one patch above the latest release.
 TVs with an older installed version then ask for the computer.
 
-The digest comes from the same release as the package. It catches damaged downloads,
-but not a release that someone else has changed. The stored copy isn't covered by the
-signature of the installed app either.
+The launcher has the release public key built in. It checks the signature of
+`launcher-release.json` before it reads the file, and then compares the package with the
+SHA-256 digest in it. An unsigned release can't be installed from the TV. The stored copy
+isn't covered by the signature of the installed app.
 
 ### CLI updates
 

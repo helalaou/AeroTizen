@@ -6,6 +6,7 @@ import { readPackage } from "./readPackage";
 
 const RELEASES = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v";
 const MANIFEST = "launcher-release.json";
+const SIGNATURE = MANIFEST + ".sig";
 const MANIFEST_SCHEMA = 1;
 const START_PAGE = "index.html";
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -49,7 +50,15 @@ export const createLauncherInstaller = (
         throw new Error("The TV does not say when the launcher was installed");
       }
       const release = RELEASES + version + "/";
-      const manifest = readManifest(await platform.download(release + MANIFEST), version);
+      const [manifestData, signature] = await Promise.all([
+        platform.download(release + MANIFEST),
+        platform.download(release + SIGNATURE),
+      ]);
+      // Nothing in the manifest can be trusted before this, including the checksum.
+      if (!(await platform.verify(manifestData, signature))) {
+        throw new Error("The release manifest has the wrong signature");
+      }
+      const manifest = readManifest(manifestData, version);
       // A release without this field was not made for updating from the TV.
       if (!isVersion(manifest.minInstalledVersion) || isNewerVersion(manifest.minInstalledVersion, installedVersion)) {
         return "needsComputer";

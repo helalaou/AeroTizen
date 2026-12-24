@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { createHash } = require("node:crypto");
+const { createHash, generateKeyPairSync, sign } = require("node:crypto");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
@@ -7,10 +7,15 @@ const { deflateRawSync } = require("node:zlib");
 const { loadTypeScript } = require("./helpers/load_typescript.cjs");
 
 const { createLauncherInstaller } = loadTypeScript("launcher/src/services/launcherInstall/createLauncherInstaller.ts");
+const { createSignatureCheck } = loadTypeScript("launcher/src/platform/tizen/createSignatureCheck.ts");
 const { createUpdateStorage } = loadTypeScript("launcher/src/platform/tizen/createUpdateStorage.ts");
 
 const RELEASE = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v3.9.0/";
+const MANIFEST = RELEASE + "launcher-release.json";
+const SIGNATURE = MANIFEST + ".sig";
 const PACKAGE = RELEASE + "aerotizen-launcher-3.9.0.wgt";
+const RELEASE_KEY = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const OTHER_KEY = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const INSTALLED_PAGE = "file:///opt/usr/apps/DclHome001/res/wgt/index.html";
 const DATA = "file:///opt/usr/home/owner/apps_rw/DclHome001/data";
 const INSTALLED_AT = Date.UTC(2026, 11, 23);
@@ -59,6 +64,10 @@ const zip = (files, damage = {}) => {
 
 const toArrayBuffer = (buffer) => new Uint8Array(buffer).buffer;
 
+// Same format as tools/sign-launcher-release.mjs.
+const signManifest = (manifest, { privateKey } = RELEASE_KEY) =>
+  sign("sha256", manifest, { key: privateKey, dsaEncoding: "ieee-p1363" });
+
 const createTv = () => {
   const files = new Map();
   const inFolder = (folder) => [...files.keys()].filter((path) => path.startsWith(folder.replace(/\/$/, "") + "/"));
@@ -88,22 +97,21 @@ const createInstaller = ({
   manifest = {},
   page = INSTALLED_PAGE,
   runningVersion = "3.8.0",
+  signature = signManifest,
   stored = null,
   tv = createTv(),
 } = {}) => {
   const log = { downloads: [], opened: [], saved: stored };
-  const assets = {
-    [RELEASE + "launcher-release.json"]: Buffer.from(
-      JSON.stringify({
-        schema_version: 1,
-        version: "3.9.0",
-        min_installed_version: "3.8.0",
-        sha256: createHash("sha256").update(wgt).digest("hex"),
-        ...manifest,
-      }),
-    ),
-    [PACKAGE]: wgt,
-  };
+  const manifestData = Buffer.from(
+    JSON.stringify({
+      schema_version: 1,
+      version: "3.9.0",
+      min_installed_version: "3.8.0",
+      sha256: createHash("sha256").update(wgt).digest("hex"),
+      ...manifest,
+    }),
+  );
+  const assets = { [MANIFEST]: manifestData, [SIGNATURE]: signature(manifestData), [PACKAGE]: wgt };
   const installer = createLauncherInstaller(
     {
       decompress: (gzip) => new Response(gzip.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),
@@ -121,6 +129,7 @@ const createInstaller = ({
       saveStored: (launcher) => {
         log.saved = launcher;
       },
+      verify: createSignatureCheck(crypto.subtle, RELEASE_KEY.publicKey.export({ format: "pem", type: "spki" })),
     },
     runningVersion,
   );
@@ -174,7 +183,7 @@ test("a stored launcher checks the version installed from a computer, not its ow
   const running = { page: STORED.page, runningVersion: "3.8.5", stored: STORED };
   const refused = createInstaller({ ...running, manifest });
   assert.equal(await refused.installer.install("3.9.0"), "needsComputer");
-  assert.deepEqual(refused.log.downloads, [RELEASE + "launcher-release.json"]);
+  assert.deepEqual(refused.log.downloads, [MANIFEST, SIGNATURE]);
   assert.equal(refused.log.saved, STORED);
 
   const accepted = createInstaller(running);
@@ -217,6 +226,20 @@ for (const [name, options] of Object.entries({
     assert.equal(files.size, 0);
     assert.equal(log.saved, null);
     assert.deepEqual(log.opened, []);
+  });
+}
+
+for (const [name, signature] of Object.entries({
+  "no signature": () => undefined,
+  "a signature from another key": (manifest) => signManifest(manifest, OTHER_KEY),
+  "a manifest changed after signing": (manifest) => signManifest(Buffer.concat([manifest, Buffer.from("\n")])),
+})) {
+  test(`a release with ${name} is rejected before its package is downloaded`, async () => {
+    const { files, installer, log } = createInstaller({ signature });
+    await assert.rejects(installer.install("3.9.0"));
+    assert.deepEqual(log.downloads, [MANIFEST, SIGNATURE]);
+    assert.equal(files.size, 0);
+    assert.equal(log.saved, null);
   });
 }
 

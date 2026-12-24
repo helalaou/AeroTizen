@@ -1,3 +1,4 @@
+import releaseKey from "../../tools/launcher-release-public-key.pem?raw";
 import version from "../version.txt?raw";
 
 import { bindLauncherKeys } from "./app/bindLauncherKeys";
@@ -286,7 +287,7 @@ const dispose = () => {
 const launcherVersion = version.trim();
 const createInstaller = () => {
   try {
-    const platform = createLauncherInstallPlatform(window);
+    const platform = createLauncherInstallPlatform(window, releaseKey);
     return platform && createLauncherInstaller(platform, launcherVersion);
   } catch {
     // Home must open even if the TV can't read its update storage. Settings then shows the computer command.

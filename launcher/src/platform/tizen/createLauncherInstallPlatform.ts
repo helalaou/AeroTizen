@@ -4,6 +4,7 @@ import { createRecordStorage } from "../../shared/createRecordStorage";
 import type { InstalledApp } from "../../shared/storedLauncher";
 import { readInstallTime, readStoredLauncher, saveStoredLauncher } from "../../shared/storedLauncher";
 
+import { createSignatureCheck } from "./createSignatureCheck";
 import type { UpdateFilesystem } from "./createUpdateStorage";
 import { createUpdateStorage } from "./createUpdateStorage";
 
@@ -12,7 +13,7 @@ const DOWNLOAD_TIMEOUT_MS = 60000;
 const REQUIRED_METHODS = ["deleteDirectory", "listDirectory", "openFile", "pathExists", "toURI"] as const;
 
 interface InstallHost {
-  readonly crypto?: { subtle?: Pick<SubtleCrypto, "digest"> };
+  readonly crypto?: { subtle?: Pick<SubtleCrypto, "digest" | "importKey" | "verify"> };
   readonly DecompressionStream?: new (format: "gzip") => ReadableWritablePair<Uint8Array, BufferSource>;
   readonly localStorage: Storage;
   readonly location: Pick<Location, "href" | "replace">;
@@ -43,7 +44,10 @@ const download = (host: InstallHost, url: string) =>
   });
 
 // Returns null on TVs that can't unpack or store an update, so Settings shows the computer command instead.
-export const createLauncherInstallPlatform = (host: InstallHost): LauncherInstallPlatform | null => {
+export const createLauncherInstallPlatform = (
+  host: InstallHost,
+  releaseKey: string,
+): LauncherInstallPlatform | null => {
   const { DecompressionStream } = host;
   const filesystem = host.tizen?.filesystem;
   const subtle = host.crypto?.subtle;
@@ -60,5 +64,6 @@ export const createLauncherInstallPlatform = (host: InstallHost): LauncherInstal
     page: host.location.href.split(/[?#]/)[0],
     readStored: () => readStoredLauncher(createRecordStorage(host)),
     saveStored: (launcher) => saveStoredLauncher(createRecordStorage(host), launcher),
+    verify: createSignatureCheck(subtle, releaseKey),
   };
 };
