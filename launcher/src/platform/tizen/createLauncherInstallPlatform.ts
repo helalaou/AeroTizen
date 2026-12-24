@@ -11,6 +11,8 @@ import { createUpdateStorage } from "./createUpdateStorage";
 const HTTP_OK = 200;
 const DOWNLOAD_TIMEOUT_MS = 60000;
 const INSTALLED_PAGE_PATH = "wgt-package/index.html";
+// Some TVs show the installed page at the root of the app instead of its full path.
+const INSTALLED_PAGE_AT_ROOT = "file:///index.html";
 const REQUIRED_METHODS = ["deleteDirectory", "listDirectory", "openFile", "pathExists", "toURI"] as const;
 
 interface InstallHost {
@@ -75,7 +77,8 @@ export const createLauncherInstallPlatform = (
     download: (url) => download(host, url),
     files: createUpdateStorage(filesystem),
     installedAt: () => readInstallTime(host.tizen),
-    isInstalledPage: () => page === new URL(filesystem.toURI(INSTALLED_PAGE_PATH)).href,
+    isInstalledPage: () =>
+      page === INSTALLED_PAGE_AT_ROOT || page === new URL(filesystem.toURI(INSTALLED_PAGE_PATH)).href,
     openPage: (target) => openWhenVisible(host, target),
     page,
     readStored: () => readStoredLauncher(createRecordStorage(host)),

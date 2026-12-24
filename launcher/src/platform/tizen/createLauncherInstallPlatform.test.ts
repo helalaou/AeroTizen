@@ -49,12 +49,14 @@ test("only the page in the installed package can start an update without a recor
   const toURI = vi.fn(() => PAGE);
   const tizen = { filesystem: { ...filesystem, toURI } };
   const installed = createHost({ tizen, location: { href: PAGE + "?dev#home", replace: vi.fn() } });
+  const atRoot = createHost({ tizen, location: { href: "file:///index.html", replace: vi.fn() } });
   const stored = createHost({
     tizen,
     location: { href: "file:///data/launcher/3.9.0/index.html", replace: vi.fn() },
   });
 
   expect(createLauncherInstallPlatform(installed.host, "")!.isInstalledPage()).toBe(true);
+  expect(createLauncherInstallPlatform(atRoot.host, "")!.isInstalledPage()).toBe(true);
   expect(createLauncherInstallPlatform(stored.host, "")!.isInstalledPage()).toBe(false);
   expect(toURI).toHaveBeenCalledWith("wgt-package/index.html");
 });
