@@ -51,6 +51,7 @@ def build_launcher(root, output, tag=None):
         raise ValueError("Launcher config.xml must contain a Tizen application id and package")
     settings = json.loads((source / "release.json").read_text(encoding="utf-8"))
     minimum = check_version(settings["min_cli_version"])
+    minimum_installed = check_version(settings["min_installed_version"])
     if not (launcher / "config.xml").is_file():
         raise ValueError("Compiled launcher is missing; run npm ci and npm run build first")
     if (launcher / "config.xml").read_bytes() != (source / "config.xml").read_bytes():
@@ -127,6 +128,7 @@ def build_launcher(root, output, tag=None):
         "schema_version": 1,
         "version": version,
         "min_cli_version": minimum,
+        "min_installed_version": minimum_installed,
         "app_id": application.get("id"),
         "package_id": application.get("package"),
         "asset": package.name,

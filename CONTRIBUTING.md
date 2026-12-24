@@ -165,6 +165,10 @@ screens or app composition; ESLint enforces this dependency rule.
 
 ## Launcher translations
 
+New to translating AeroTizen? Start with the [translation guide](docs/translations.md).
+Every translation needs a check by at least one native speaker. AI drafts are fine as long
+as a native speaker reads them through. The rest of this section covers the technical details.
+
 The [English catalogue](launcher/src/shared/i18n/en.json) defines the keys for
 launcher text, including accessibility labels, placeholders, status, and error
 messages. To add a language, copy the file and translate the values. Keep the keys
@@ -187,7 +191,7 @@ TypeScript derives valid translation keys from the English catalogue. ESLint
 checks legacy keys and UI literals, and the Node suite checks catalogue parity
 and placeholders. The Node suite also checks the production HTML shell for
 untranslated copy. Browser smoke tests check language selection, offline fallback
-and representative Arabic layout. Add translation edge cases to the fast tests.
+and representative right-to-left layout. Add translation edge cases to the fast tests.
 
 ## Project layout
 
@@ -348,8 +352,9 @@ so loading the catalogue does not make an asynchronous request. Keep one record 
 - `variants` pairs verified Tizen `appId` and Samsung `storeId` values. Keep IDs as
   strings. Each store variant requires both fields. Add variants from TV captures
   or primary project/store metadata; do not guess missing IDs. Keep records sorted by key.
-- `sideloaded: true` marks the explicit TizenBrew exception, which has an app ID
-  and no store ID.
+- `sideloaded: true` marks verified sideloaded apps such as TizenBrew and AIOStreams,
+  which have an app ID and no store ID. These IDs are accepted during discovery even
+  when the package does not match the Samsung store package format.
 - `preloaded: true` marks native apps whose discovery and Home watcher use the
   Samsung store ID. Existing Netflix and Prime Video mappings are kept here.
 - `legacy.artworkNames` retains exact name matches while more IDs are verified.

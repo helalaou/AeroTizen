@@ -5,6 +5,9 @@ on:
     secrets:
       RELEASE_PLEASE_TOKEN:
         required: false
+      LAUNCHER_RELEASE_SIGNING_KEY:
+        description: PEM private key for launcher release manifests
+        required: false
     inputs:
       component:
         type: string
@@ -125,6 +128,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        if: inputs.component == 'launcher'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: inputs.component == 'launcher'
+        with:
+          node-version: 20
       - uses: actions/download-artifact@v4
         with:
           pattern: release-${{ inputs.tag }}-*
@@ -142,6 +153,11 @@ jobs:
           else
             sha256sum --check SHA256SUMS
           fi
+      - name: Sign launcher release manifest
+        if: inputs.component == 'launcher'
+        env:
+          LAUNCHER_RELEASE_SIGNING_KEY: ${{ secrets.LAUNCHER_RELEASE_SIGNING_KEY }}
+        run: node tools/sign-launcher-release.mjs dist/launcher-release.json tools/launcher-release-public-key.pem
       - name: Upload assets and publish release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}

@@ -147,7 +147,7 @@ test("the theme persists and falls back to the default for unknown values", () =
   assert.equal(settings.getSnapshot().theme, "classic");
   settings.update({ theme: "glass" });
   assert.equal(loadSettings(store).settings.getSnapshot().theme, "glass");
-  for (const theme of ["pop", "frost", "gloss", "amethyst", "mint", "halo"]) {
+  for (const theme of ["pop", "frost", "gloss", "amethyst", "mint", "halo", "retro"]) {
     settings.update({ theme });
     assert.equal(loadSettings(store).settings.getSnapshot().theme, theme);
   }

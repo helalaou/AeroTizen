@@ -1,5 +1,12 @@
-import type { LauncherUpdateCheck, LauncherUpdateNotice, LauncherUpdateSnapshot } from "../contracts/updates";
+import type {
+  LauncherInstaller,
+  LauncherInstallStatus,
+  LauncherUpdateCheck,
+  LauncherUpdateNotice,
+  LauncherUpdateSnapshot,
+} from "../contracts/updates";
 import { createStore } from "../shared/state/createStore";
+import { isNewerVersion, isVersion } from "../shared/versions";
 
 const RELEASES = "https://api.github.com/repos/helalaou/AeroTizen/releases?per_page=100";
 const CACHE_KEY = "aerotizen.launcherUpdate.check";
@@ -11,7 +18,6 @@ const MANUAL_INTERVAL_MS = 60 * 1000;
 const TIMEOUT_MS = 8000;
 const HTTP_OK = 200;
 const CHECK_FAILED = "Could not check launcher releases";
-const VERSION = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
 const MAX_NOTES = 4;
 const MAX_NOTE_LENGTH = 120;
 
@@ -43,15 +49,6 @@ const releaseNotes = (body: unknown) => {
         .trim(),
     ),
   );
-};
-
-const isVersion = (value: unknown): value is string => typeof value === "string" && VERSION.test(value);
-
-const isNewer = (candidate: string, current: string) => {
-  const left = candidate.split(".").map(Number);
-  const right = current.split(".").map(Number);
-  const different = left.findIndex((part, index) => part !== right[index]);
-  return different !== -1 && left[different] > right[different];
 };
 
 const readStored = (key: string) => {
@@ -126,7 +123,7 @@ const findLatestLauncher = async (request: ReleaseRequest) => {
         continue;
       }
       const version = item.tag_name.slice("launcher-v".length);
-      if (isVersion(version) && (latest === null || isNewer(version, latest.version))) {
+      if (isVersion(version) && (latest === null || isNewerVersion(version, latest.version))) {
         latest = { version, body: "body" in item ? item.body : null };
       }
     }
@@ -141,7 +138,11 @@ export interface LauncherUpdates extends LauncherUpdateNotice {
   dispose(): void;
 }
 
-export const createLauncherUpdates = (installedVersion: string): LauncherUpdates => {
+export const createLauncherUpdates = (
+  installedVersion: string,
+  installer: LauncherInstaller | null = null,
+  tizenVersion: string | null = null,
+): LauncherUpdates => {
   const cached = readStored(CACHE_KEY);
   const storedAck = readStored(ACKNOWLEDGEMENT_KEY);
   let latest = cached && "latest" in cached && isVersion(cached.latest) ? cached.latest : null;
@@ -159,21 +160,45 @@ export const createLauncherUpdates = (installedVersion: string): LauncherUpdates
   let request: ReleaseRequest | undefined;
   let disposed = false;
   let manual: LauncherUpdateCheck = "idle";
+  let attempt: { status: LauncherInstallStatus; version: string } | null = null;
 
+  const installStatus = (latestVersion: string | null): LauncherInstallStatus => {
+    if (!installer) {
+      return "unsupported";
+    }
+    if (attempt && (attempt.status === "installing" || attempt.version === latestVersion)) {
+      return attempt.status;
+    }
+    return latestVersion && installer.failedVersion === latestVersion ? "reverted" : "ready";
+  };
   const snapshot = (): LauncherUpdateSnapshot => {
-    const latestVersion = latest && isVersion(installedVersion) && isNewer(latest, installedVersion) ? latest : null;
+    const latestVersion =
+      latest && isVersion(installedVersion) && isNewerVersion(latest, installedVersion) ? latest : null;
     const unread = Boolean(
       latestVersion &&
       (!acknowledged ||
-        (isNewer(installedVersion, acknowledged.installedVersion) &&
-          isNewer(latestVersion, acknowledged.latestVersion))),
+        (isNewerVersion(installedVersion, acknowledged.installedVersion) &&
+          isNewerVersion(latestVersion, acknowledged.latestVersion))),
     );
-    return { check: manual, installedVersion, latestVersion, releaseNotes: latestVersion ? notes : [], unread };
+    return {
+      check: manual,
+      install: installStatus(latestVersion),
+      installedVersion,
+      latestVersion,
+      releaseNotes: latestVersion ? notes : [],
+      unread,
+    };
   };
   const store = createStore(snapshot());
   const publish = (check: LauncherUpdateCheck) => {
     manual = check;
     store.set(snapshot());
+  };
+  const publishInstall = (version: string, status: LauncherInstallStatus) => {
+    if (!disposed) {
+      attempt = { version, status };
+      store.set(snapshot());
+    }
   };
   // After a check from Settings, an update shows its own notice; otherwise confirm the version is current.
   const settledCheck = (): LauncherUpdateCheck => (snapshot().latestVersion ? "idle" : "current");
@@ -213,6 +238,7 @@ export const createLauncherUpdates = (installedVersion: string): LauncherUpdates
     }
   };
   return {
+    tizenVersion,
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
     acknowledge() {
@@ -231,6 +257,18 @@ export const createLauncherUpdates = (installedVersion: string): LauncherUpdates
         return;
       }
       void run(MANUAL_INTERVAL_MS, true);
+    },
+    install() {
+      const { install, latestVersion } = store.getSnapshot();
+      if (!installer || !latestVersion || install === "installing") {
+        return;
+      }
+      publishInstall(latestVersion, "installing");
+      installer.install(latestVersion).then(
+        // A finished install restarts the launcher, so the page stays busy until then.
+        (result) => publishInstall(latestVersion, result === "restarting" ? "installing" : "needsComputer"),
+        () => publishInstall(latestVersion, "failed"),
+      );
     },
     dispose() {
       disposed = true;

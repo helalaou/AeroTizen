@@ -4,7 +4,7 @@ import type { Store } from "../shared/state/createStore";
 export type TimeFormat = "12" | "24";
 export type TemperatureUnit = "C" | "F";
 export type DateFormat = "compact" | "short" | "long" | "numeric-short" | "numeric" | "iso" | "none";
-export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst" | "mint" | "halo";
+export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst" | "mint" | "halo" | "retro";
 // "tv" follows the TV clock. "weather" follows the weather location's time zone.
 export type TimeZoneSource = "tv" | "weather";
 export interface CustomGradient {
@@ -22,6 +22,7 @@ export interface WeatherLocation {
 }
 export interface SettingsValues {
   aeroClockStyle: "vertical" | "horizontal" | "minimal" | "bold";
+  automaticReturn: boolean;
   background: string;
   // Names shown in AeroTizen for paired Bluetooth devices, keyed by MAC address.
   bluetoothNames: Record<string, string>;

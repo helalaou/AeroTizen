@@ -2,8 +2,12 @@
 // restart looks like the TV turning on and opens the launcher over whatever is on screen.
 export interface WatchSession {
   readonly apps: readonly string[];
+  // Whether AeroTizen may come back over other screens, as chosen in Settings.
+  readonly automaticReturn: boolean;
   readonly leaving: boolean;
   readonly seen: boolean;
+  // The TV went to standby and hasn't been turned on since.
+  readonly slept: boolean;
   readonly watched: string | null;
 }
 
@@ -32,8 +36,10 @@ export const encodeSession = (session: WatchSession, boot: BootIdentity) => {
   return JSON.stringify({
     boot: boot.id,
     apps,
+    automaticReturn: session.automaticReturn,
     leaving: session.leaving,
     seen: session.seen,
+    slept: session.slept,
     watched: session.watched,
   });
 };
@@ -55,11 +61,20 @@ export const decodeSession = (text: string, boot: BootIdentity): WatchSession | 
     !sameBoot ||
     !Array.isArray(saved.apps) ||
     !saved.apps.every(isAppId) ||
+    typeof saved.automaticReturn !== "boolean" ||
     typeof saved.leaving !== "boolean" ||
     typeof saved.seen !== "boolean" ||
+    typeof saved.slept !== "boolean" ||
     (saved.watched !== null && !isAppId(saved.watched))
   ) {
     return null;
   }
-  return { apps: saved.apps, leaving: saved.leaving, seen: saved.seen, watched: saved.watched };
+  return {
+    apps: saved.apps,
+    automaticReturn: saved.automaticReturn,
+    leaving: saved.leaving,
+    seen: saved.seen,
+    slept: saved.slept,
+    watched: saved.watched,
+  };
 };

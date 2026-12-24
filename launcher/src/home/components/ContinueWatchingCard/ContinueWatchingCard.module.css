@@ -1,7 +1,8 @@
 .card {
-  --continue-thumbnail-height: 233px;
+  --continue-progress-height: var(--continue-progress-thickness, 5px);
+  /* The artwork gives up the room, so a thicker line keeps the card's height. */
+  --continue-thumbnail-height: calc(238px - var(--continue-progress-height));
   --continue-label-height: 80px;
-  --continue-progress-height: 5px;
   --continue-tile-width: var(--continue-card-width, 414px);
   --continue-tile-artwork-height: var(--continue-artwork-height, var(--continue-thumbnail-height));
 
@@ -40,6 +41,10 @@
 
     .episode {
       color: var(--continue-focus-episode-text, var(--continue-episode-text));
+    }
+
+    .progressFill {
+      background: var(--continue-focus-progress, var(--focus));
     }
   }
 }
@@ -92,6 +97,11 @@
   font-size: 24px;
   font-weight: var(--continue-title-weight, 500);
   line-height: 1.2;
+
+  /* Titles read in their own direction but still line up with the page. */
+  [dir="rtl"] & {
+    text-align: right;
+  }
 }
 
 .image {
@@ -132,6 +142,10 @@
 
   &[data-single-line="true"] {
     display: block;
+  }
+
+  [dir="rtl"] & {
+    text-align: right;
   }
 }
 

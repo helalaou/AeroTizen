@@ -4,7 +4,7 @@
   display: flex;
 
   > * + * {
-    margin-left: var(--input-dock-spacing);
+    -webkit-margin-start: var(--input-dock-spacing);
   }
 
   [data-theme="glass"] &,
@@ -13,6 +13,7 @@
   [data-theme="mint"] &,
   [data-theme="halo"] &,
   [data-theme="pop"] &,
+  [data-theme="retro"] &,
   [data-theme="frost"] & {
     --input-dock-spacing: 11px;
 

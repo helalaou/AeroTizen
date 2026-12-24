@@ -20,6 +20,14 @@ Both Home options run on the TV after setup and work without root.
   where it left off instead of opening AeroTizen over your app. Home may show Samsung Home
   for a few seconds if you press it while the watcher is restarting.
 
+### Turn off automatic return
+
+If AeroTizen covers AirPlay, a browser or another screen, turn off **Settings →
+Appearance → Return to AeroTizen automatically**. AeroTizen still opens when the TV turns
+on, but the watcher no longer brings it back over other screens. The Home button then opens
+Samsung Home, unless your TV already sends it to AeroTizen. The service forgets this choice
+if the TV restarts it, until AeroTizen is opened again.
+
 ## Native Home setup
 
 Install the CLI and launcher from the [Quick Start](../README.md#quick-start).

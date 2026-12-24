@@ -33,11 +33,11 @@ test("reconnects from the saved TV menu and refreshes from the sidebar", async (
   await test.step("Places the AeroTizen wordmark in the responsive app shell", async () => {
     const header = page.getByRole("banner");
     if (isMobile) {
-      await expect(header.getByText("AeroTizen", { exact: true })).toBeVisible();
+      await expect(header.getByRole("img", { name: "AeroTizen" })).toBeVisible();
       await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeVisible();
     } else {
       await expect(header).toBeHidden();
-      await expect(page.getByRole("complementary").getByText("AeroTizen", { exact: true })).toBeVisible();
+      await expect(page.getByRole("complementary").getByRole("img", { name: "AeroTizen" })).toBeVisible();
     }
   });
   await page.screenshot({ path: join(tmpdir(), `aerotizen-selection-${testInfo.project.name}.png`) });

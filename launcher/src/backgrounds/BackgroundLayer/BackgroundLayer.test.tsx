@@ -79,3 +79,23 @@ test("a suspended mount cannot overwrite an active native video background", () 
   expect(document.documentElement.style.background).toBe("transparent");
   expect(document.documentElement.getAttribute("data-light-background")).toBe("false");
 });
+
+test("only wallpapers chosen for right-to-left mirroring carry the mark and their own base", () => {
+  const cinemaBackdrop = createStore(false);
+  const view = (id: string) => (
+    <BackgroundLayer
+      cinemaBackdrop={cinemaBackdrop}
+      document={document}
+      state={stateFor(SCENES.find((scene) => scene.id === id)!)}
+    />
+  );
+  const { container, rerender } = render(view("aurora"));
+  const layer = container.querySelector<HTMLElement>("[data-background-host]")!;
+  expect(layer.dataset.mirrorRtl).toBe("true");
+  expect(layer.style.getPropertyValue("--wallpaper-base")).toBe("#04060b");
+  for (const id of ["afterglow", "stage", "midnight"]) {
+    rerender(view(id));
+    expect(layer.dataset.mirrorRtl).toBeUndefined();
+    expect(layer.style.getPropertyValue("--wallpaper-base")).toBe("");
+  }
+});

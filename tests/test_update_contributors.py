@@ -10,7 +10,7 @@ uc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(uc)
 
 
-def test_owner_first_then_by_first_merged_pr(monkeypatch):
+def test_contributors_are_ordered_by_first_merged_pr_without_maintainers(monkeypatch):
     pulls = [
         ("later", "2026-10-25T00:00:00Z"),
         ("helalaou", "2026-10-20T00:00:00Z"),
@@ -18,7 +18,7 @@ def test_owner_first_then_by_first_merged_pr(monkeypatch):
         ("later", "2026-10-22T00:00:00Z"),
     ]
     monkeypatch.setattr(uc, "merged_pull_authors", lambda repo: pulls)
-    assert uc.contributors("helalaou/AeroTizen") == ["helalaou", "early", "later"]
+    assert uc.contributors("helalaou/AeroTizen") == ["early", "later"]
 
 
 def test_update_replaces_only_the_marked_block_and_wraps_rows():
@@ -27,7 +27,12 @@ def test_update_replaces_only_the_marked_block_and_wraps_rows():
     new = uc.update(text, logins)
     assert new.startswith("intro\n") and new.endswith("\nrest\n")
     assert "old" not in new
-    assert new.count("<tr>") == 2
+    maintainers, contributors = new.split("### Contributors")
+    assert maintainers.count("<tr>") == 1
+    assert [maintainers.index(f'alt="{login}"') for login in uc.MAINTAINERS] == sorted(
+        maintainers.index(f'alt="{login}"') for login in uc.MAINTAINERS
+    )
+    assert contributors.count("<tr>") == 2
     assert 'alt="user8"' in new
 
 

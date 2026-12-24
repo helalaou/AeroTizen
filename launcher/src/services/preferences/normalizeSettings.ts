@@ -72,9 +72,10 @@ export const normalizeSettings = (
     home: home === null ? null : validHome,
     theme: choice(
       data.theme,
-      ["classic", "glass", "pop", "frost", "gloss", "amethyst", "mint", "halo"],
+      ["classic", "glass", "pop", "frost", "gloss", "amethyst", "mint", "halo", "retro"],
       defaults.theme,
     ),
+    automaticReturn: boolean(data.automaticReturn, defaults.automaticReturn),
     performanceMode: boolean(data.performanceMode, defaults.performanceMode),
     homeCardColumns:
       typeof columns === "number" && [3, 4, 5, 6, 7, 8].includes(columns) ? columns : defaults.homeCardColumns,

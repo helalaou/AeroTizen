@@ -15,6 +15,7 @@ const APPEARANCE_OPTIONS = [
   { value: "amethyst", labelKey: "appearance.amethyst" },
   { value: "mint", labelKey: "appearance.mint" },
   { value: "halo", labelKey: "appearance.halo" },
+  { value: "retro", labelKey: "appearance.retro" },
 ] as const;
 
 const HOME_APP_LAYOUT_OPTIONS = [
@@ -69,6 +70,14 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           label={t("appearance.performanceMode")}
           checked={settings.performanceMode}
           onChange={actions.setPerformanceMode}
+        />
+      </SettingsField>
+      <SettingsField title={t("appearance.automaticReturn")} description={t("appearance.automaticReturnHint")}>
+        <SettingsToggle
+          focusKey="automatic-return"
+          label={t("appearance.automaticReturn")}
+          checked={settings.automaticReturn}
+          onChange={actions.setAutomaticReturn}
         />
       </SettingsField>
     </>

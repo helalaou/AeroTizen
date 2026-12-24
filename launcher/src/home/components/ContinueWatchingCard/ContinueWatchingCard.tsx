@@ -112,7 +112,7 @@ export const ContinueWatchingCard = memo(
               aria-hidden="true"
             >
               {!coverArt && (
-                <div class={styles.overlayTitle + " " + text.truncate} data-continue-part="title">
+                <div class={styles.overlayTitle + " " + text.truncate} data-continue-part="title" dir="auto">
                   {item.title}
                 </div>
               )}
@@ -128,6 +128,7 @@ export const ContinueWatchingCard = memo(
                 <div
                   class={styles.title + (episode ? " " + text.truncate : "")}
                   data-continue-part="title"
+                  dir="auto"
                   data-single-line={episode ? "true" : undefined}
                 >
                   {item.title}

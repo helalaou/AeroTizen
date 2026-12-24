@@ -34,6 +34,7 @@ unset:
 - type: `--font-ui`, `--app-label-weight`, `--header-tab-weight`,
   `--home-section-heading-weight`, `--home-section-heading-tracking`,
   `--continue-title-weight`, `--clock-date-weight`, `--clock-time-weight`,
+  `--clock-digits-font`, `--clock-digits-weight`, `--clock-digits-shadow`, `--clock-period-shadow`, `--clock-colon-opacity`,
   `--settings-title-transform`, `--settings-title-tracking`,
   `--settings-sidebar-line-height`, `--settings-return-label-wrap`;
 - radii: `--home-card-radius`, `--continue-card-radius`,
@@ -44,6 +45,7 @@ unset:
   `--home-card-selection-offset`;
 - Continue Watching: `--continue-title-text`, `--continue-focus-label-surface`,
   `--continue-focus-title-text`, `--continue-focus-episode-text`,
+  `--continue-focus-progress`, `--continue-progress-thickness`,
   `--continue-artwork-mark`, `--continue-artwork-mark-shadow`;
 - inputs: `--input-connected-text`, `--input-connected-icon-text`,
   `--input-connected-subtitle-text`, `--input-focus-icon-text`,
@@ -52,7 +54,8 @@ unset:
   `--header-tab-plate-surface`, `--header-tab-plate-shadow`,
   `--header-tab-plate-border`, `--header-tab-plate-text`,
   `--header-tab-focus-shadow`, `--header-tab-underline`,
-  `--header-tab-underline-shadow`, `--header-status-shadow`,
+  `--header-tab-underline-shadow`, `--header-tab-dot-bottom`,
+  `--header-status-shadow`,
   `--header-status-divider`;
 - Settings: `--choice-selected-text`, `--settings-category-icon`,
   `--settings-scroll-ring-room`, `--settings-card-unselected-opacity`;
@@ -152,7 +155,7 @@ hooks. Keep card focus paint and motion with the card, rather than in `base.css`
 `InputDock` owns collection spacing and the compact dock. `InputCard` owns its
 frame, icon, labels, status badge and focused/disconnected states. Their styles
 use `data-theme` to stack the icon above the label and show the status badge in
-Glass, Gloss, Amethyst, Mint, Halo, Pop and Frost. Classic uses a horizontal card.
+Glass, Gloss, Amethyst, Mint, Halo, Pop, Retro and Frost. Classic uses a horizontal card.
 Pass the compact layout explicitly so child geometry can use it directly. The card
 exposes `data-input-card`, `data-status`, `data-disconnected` and `data-input-part`
 hooks. Theme tokens own neutral input paint. Connection status palettes keep local
