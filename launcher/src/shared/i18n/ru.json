@@ -389,6 +389,8 @@
   "wallpaper.gradientHint": "OK выбирает цвет. Вверх/Вниз: выбрать параметр. Влево/Вправо: изменить. Удерживайте для ускорения.",
   "appearance.performanceMode": "Режим производительности",
   "appearance.performanceHint": "Отключает анимацию фона и переходы интерфейса для более плавной навигации.",
+  "appearance.automaticReturn": "Автоматически возвращаться в {{appName}}",
+  "appearance.automaticReturnHint": "Отключите, если {{appName}} перекрывает AirPlay или браузер. Кнопка Home тогда может открывать {{samsung}} Home.",
   "common.cancel": "Отмена",
   "weather.homeDisplay": "Погода на главном экране",
   "weather.showLocationName": "Показывать название места",

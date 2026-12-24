@@ -71,6 +71,14 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           onChange={actions.setPerformanceMode}
         />
       </SettingsField>
+      <SettingsField title={t("appearance.automaticReturn")} description={t("appearance.automaticReturnHint")}>
+        <SettingsToggle
+          focusKey="automatic-return"
+          label={t("appearance.automaticReturn")}
+          checked={settings.automaticReturn}
+          onChange={actions.setAutomaticReturn}
+        />
+      </SettingsField>
     </>
   );
 };
