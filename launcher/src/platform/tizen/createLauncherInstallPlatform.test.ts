@@ -45,6 +45,20 @@ test.each<[string, Partial<InstallHost>]>([
   expect(createLauncherInstallPlatform(createHost(changes).host, "")).toBeNull();
 });
 
+test("only the page in the installed package can start an update without a record", () => {
+  const toURI = vi.fn(() => PAGE);
+  const tizen = { filesystem: { ...filesystem, toURI } };
+  const installed = createHost({ tizen, location: { href: PAGE + "?dev#home", replace: vi.fn() } });
+  const stored = createHost({
+    tizen,
+    location: { href: "file:///data/launcher/3.9.0/index.html", replace: vi.fn() },
+  });
+
+  expect(createLauncherInstallPlatform(installed.host, "")!.isInstalledPage()).toBe(true);
+  expect(createLauncherInstallPlatform(stored.host, "")!.isInstalledPage()).toBe(false);
+  expect(toURI).toHaveBeenCalledWith("wgt-package/index.html");
+});
+
 test("only data signed with the release key is accepted", async () => {
   const [releaseKey, otherKey] = await Promise.all([createKey(), createKey()]);
   const platform = createLauncherInstallPlatform(createHost().host, await toPem(releaseKey))!;

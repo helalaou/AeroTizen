@@ -165,7 +165,7 @@ export const createLauncherUpdates = (
     if (!installer) {
       return "unsupported";
     }
-    if (attempt && attempt.version === latestVersion) {
+    if (attempt && (attempt.status === "installing" || attempt.version === latestVersion)) {
       return attempt.status;
     }
     return latestVersion && installer.failedVersion === latestVersion ? "reverted" : "ready";

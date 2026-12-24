@@ -99,6 +99,7 @@ const createInstaller = ({
   runningVersion = "3.8.0",
   signature = signManifest,
   stored = null,
+  readStored = () => stored,
   tv = createTv(),
 } = {}) => {
   const log = { downloads: [], opened: [], saved: stored };
@@ -123,9 +124,10 @@ const createInstaller = ({
       },
       files: createUpdateStorage(tv.filesystem),
       installedAt: () => installedAt,
+      isInstalledPage: () => page === INSTALLED_PAGE,
       openPage: (address) => log.opened.push(address),
       page,
-      readStored: () => stored,
+      readStored,
       saveStored: (launcher) => {
         log.saved = launcher;
       },
@@ -242,6 +244,28 @@ for (const [name, signature] of Object.entries({
     assert.equal(log.saved, null);
   });
 }
+
+test("a stored launcher uses the record when it becomes readable after startup", async () => {
+  let record = null;
+  const { installer, log } = createInstaller({
+    page: STORED.page,
+    runningVersion: STORED.version,
+    readStored: () => record,
+  });
+  record = STORED;
+
+  assert.equal(await installer.install("3.9.0"), "restarting");
+  assert.equal(log.saved.installedVersion, STORED.installedVersion);
+  assert.deepEqual(log.opened, [INSTALLED_PAGE]);
+});
+
+test("a stored launcher with an unreadable record cannot start an update", async () => {
+  const { installer, log } = createInstaller({ page: STORED.page, runningVersion: STORED.version });
+
+  await assert.rejects(installer.install("3.9.0"), /identify the installed launcher/);
+  assert.deepEqual(log.downloads, []);
+  assert.equal(log.saved, null);
+});
 
 test("a start that can't read the record keeps the stored launcher", () => {
   const tv = createTv();

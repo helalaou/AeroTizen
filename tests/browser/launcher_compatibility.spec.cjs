@@ -159,7 +159,7 @@ test("the packaged launcher refuses an update without a valid signature", async 
         listDirectory: missing,
         openFile: missing,
         pathExists: () => false,
-        toURI: missing,
+        toURI: (path) => (path === "wgt-package/index.html" ? location.href : missing()),
       },
     };
     localStorage.setItem(

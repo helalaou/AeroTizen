@@ -10,6 +10,7 @@ import { createUpdateStorage } from "./createUpdateStorage";
 
 const HTTP_OK = 200;
 const DOWNLOAD_TIMEOUT_MS = 60000;
+const INSTALLED_PAGE_PATH = "wgt-package/index.html";
 const REQUIRED_METHODS = ["deleteDirectory", "listDirectory", "openFile", "pathExists", "toURI"] as const;
 
 interface InstallHost {
@@ -67,14 +68,16 @@ export const createLauncherInstallPlatform = (
   if (!DecompressionStream || !subtle || !canStoreFiles(filesystem)) {
     return null;
   }
+  const page = host.location.href.split(/[?#]/)[0];
   return {
     decompress: (gzip) => new host.Response(gzip.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),
     digest: (data) => subtle.digest("SHA-256", data),
     download: (url) => download(host, url),
     files: createUpdateStorage(filesystem),
     installedAt: () => readInstallTime(host.tizen),
-    openPage: (page) => openWhenVisible(host, page),
-    page: host.location.href.split(/[?#]/)[0],
+    isInstalledPage: () => page === new URL(filesystem.toURI(INSTALLED_PAGE_PATH)).href,
+    openPage: (target) => openWhenVisible(host, target),
+    page,
     readStored: () => readStoredLauncher(createRecordStorage(host)),
     saveStored: (launcher) => saveStoredLauncher(createRecordStorage(host), launcher),
     verify: createSignatureCheck(subtle, releaseKey),

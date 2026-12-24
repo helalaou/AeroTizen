@@ -32,19 +32,23 @@ export const createLauncherInstaller = (
   platform: LauncherInstallPlatform,
   runningVersion: string,
 ): LauncherInstaller => {
-  const stored = platform.readStored();
-  const runsStored = stored !== null && platform.page === stored.page;
-  // The installed page opens the stored copy, and still owns the permissions and the Watcher.
-  const installedVersion = runsStored ? stored.installedVersion : runningVersion;
-  const installedPage = runsStored ? stored.installedPage : platform.page;
+  const storedAtStartup = platform.readStored();
   // Without a record, a stored copy may still be in use: the TV can fail to read the record.
-  if (stored) {
-    platform.files.removeOthers(stored.failed ? null : stored.version);
+  if (storedAtStartup) {
+    platform.files.removeOthers(storedAtStartup.failed ? null : storedAtStartup.version);
   }
 
   return {
-    failedVersion: stored?.failed ? stored.version : null,
+    failedVersion: storedAtStartup?.failed ? storedAtStartup.version : null,
     async install(version) {
+      const stored = platform.readStored();
+      const runsStored = stored !== null && platform.page === stored.page;
+      if (!runsStored && !platform.isInstalledPage()) {
+        throw new Error("Could not identify the installed launcher");
+      }
+      // The installed page opens the stored copy, and still owns the permissions and the Watcher.
+      const installedVersion = runsStored ? stored.installedVersion : runningVersion;
+      const installedPage = runsStored ? stored.installedPage : platform.page;
       const installedAt = platform.installedAt();
       if (Number.isNaN(installedAt)) {
         throw new Error("The TV does not say when the launcher was installed");
