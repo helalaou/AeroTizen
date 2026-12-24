@@ -139,6 +139,44 @@ test("repeat discovery reads only new, removed-and-returned or previously denied
   assert.deepEqual(h.metadataReads, ["video"], "a reinstalled app is read again");
 });
 
+test("an app update is read again on the next discovery", () => {
+  const h = harness();
+  const supported = [{ key: prefix + "app_support_continue_watching", value: "true" }];
+  const discover = (version) => {
+    h.metadataReads.length = 0;
+    return h.provider.discover([{ id: "video", name: "Video", version }]).map(({ id }) => id);
+  };
+  assert.deepEqual(discover("1"), []);
+  h.metadata.set("video", supported);
+  assert.deepEqual(discover("1"), []);
+  assert.deepEqual(h.metadataReads, [], "an unchanged version keeps its result");
+  assert.deepEqual(discover("2"), ["video"], "an update can add support");
+  assert.deepEqual(h.metadataReads, ["video"]);
+  assert.deepEqual(discover("2"), ["video"]);
+  assert.deepEqual(h.metadataReads, []);
+
+  h.metadata.set("video", new Error("metadata denied"));
+  assert.deepEqual(discover("3"), [], "a denied read does not fall back to the old version");
+  h.metadata.set("video", []);
+  assert.deepEqual(discover("3"), [], "an update can remove support");
+  assert.deepEqual(h.metadataReads, ["video"]);
+});
+
+test("known support settles a package before a denied companion is read again", () => {
+  const h = harness();
+  const inventory = [
+    { id: "hidden.service", packageId: "shared", show: false },
+    { id: "video", packageId: "shared", name: "Video" },
+  ];
+  h.metadata.set("hidden.service", new Error("metadata denied"));
+  h.metadata.set("video", [{ key: prefix + "app_support_continue_watching", value: "true" }]);
+  const ids = () => h.provider.discover(inventory).map(({ id }) => id);
+  assert.deepEqual(ids(), ["video"]);
+  assert.deepEqual(h.metadataReads, ["hidden.service", "video"]);
+  assert.deepEqual(ids(), ["video"]);
+  assert.deepEqual(h.metadataReads, ["hidden.service", "video"], "repeat discovery makes no metadata call");
+});
+
 test(`every request keeps the URL, app_id header, timeout and unique cache buster`, () => {
   const h = harness(),
     replies = [];

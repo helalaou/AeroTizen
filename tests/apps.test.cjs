@@ -177,6 +177,21 @@ test("unchanged discovery does not publish or replace arrays; one changed app re
   assert.equal(discoveries, 2);
 });
 
+test("an app update that only changes the version reaches the inventory and keeps the visible cards", () => {
+  const h = harness();
+  h.service.load();
+  h.requests[0].done([{ ...first, version: "1" }, second]);
+  const original = h.service.getSnapshot();
+  h.service.load();
+  h.requests[1].done([{ ...first, version: "2" }, second]);
+  const updated = h.service.getSnapshot();
+  assert.deepEqual(
+    updated.inventory.map((app) => app.version),
+    ["2", undefined],
+  );
+  assert.equal(updated.all, original.all);
+});
+
 test("superseded, malformed and late discovery replies cannot overwrite the latest inventory", () => {
   const h = harness();
   const replies = [];

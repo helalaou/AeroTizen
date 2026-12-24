@@ -38,6 +38,7 @@ const appRecords = (value: unknown): AppRecord[] | null => {
       ...(typeof app.packageId === "string" ? { packageId: app.packageId } : {}),
       ...(typeof app.iconPath === "string" ? { iconPath: app.iconPath } : {}),
       ...(typeof app.show === "boolean" ? { show: app.show } : {}),
+      ...(typeof app.version === "string" ? { version: app.version } : {}),
     });
   }
   return records;

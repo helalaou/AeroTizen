@@ -8,6 +8,7 @@ export interface AppRecord {
   readonly name?: string;
   readonly packageId?: string;
   readonly show?: boolean;
+  readonly version?: string;
 }
 
 export interface AppsSnapshot {

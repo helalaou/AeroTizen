@@ -53,19 +53,25 @@ export const createSamsungContinueWatchingProvider = ({
 }: Dependencies): ContinueWatchingProvider => {
   const requests = new Map<FeedRequest, () => void>();
   // Successful reads are kept: discovery repeats on every return to the launcher.
-  const metadataSupport = new Map<string, boolean>();
+  const metadataSupport = new Map<string, { readonly supported: boolean; readonly version?: string }>();
   let requestId = 0;
   let disposed = false;
-  const isSupported = ({ id }: AppRecord) => {
+  // An update can add or remove support, so a read only counts for the version it was made on.
+  const knownSupport = ({ id, version }: AppRecord) => {
     const known = metadataSupport.get(id);
+    return known && known.version === version ? known.supported : undefined;
+  };
+  const isSupported = (app: AppRecord) => {
+    const known = knownSupport(app);
     if (known !== undefined) {
       return known;
     }
+    const { id, version } = app;
     try {
       const metadata = runtime.tizen?.application?.getAppMetaData?.(id);
       if (Array.isArray(metadata)) {
         const supported = (metadata as unknown[]).some(supportsContinueWatching);
-        metadataSupport.set(id, supported);
+        metadataSupport.set(id, { supported, version });
         return supported;
       }
     } catch {
@@ -106,7 +112,11 @@ export const createSamsungContinueWatchingProvider = ({
           (app) => app.show !== false && app.name && !runtime.config.HIDDEN_APPS.test(app.id),
         );
         // Metadata reads block the UI. Skip packages that could never be offered as a source.
-        if (!foreground.length || !groups[key].some(isSupported)) {
+        if (!foreground.length) {
+          return;
+        }
+        // A kept result can settle the package before any unread or denied companion is read.
+        if (!groups[key].some(knownSupport) && !groups[key].some(isSupported)) {
           return;
         }
         foreground.sort((left, right) => Number(!!catalog.storeId(right.id)) - Number(!!catalog.storeId(left.id)));
