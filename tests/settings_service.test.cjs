@@ -48,7 +48,7 @@ test("performance mode stays off for fresh and existing preferences until explic
 test("the current key wins without reading older storage; derived and unknown fields are never saved", () => {
   const h = harness({
     "aerotizen.settings.v1": JSON.stringify({ background: "snow", home: [], unrelated: true }),
-    "hearth.home.v1": JSON.stringify({ background: "lava", home: ["old.app"] }),
+    "old.home.v1": JSON.stringify({ background: "lava", home: ["old.app"] }),
   });
   h.service.load();
   assert.deepEqual(h.reads, ["aerotizen.settings.v1"]);
@@ -63,7 +63,7 @@ test("the current key wins without reading older storage; derived and unknown fi
 test("old storage keys are ignored when the current key is missing", () => {
   const h = harness(
     Object.fromEntries(
-      ["hearth.home.v1", "declutter.home.v5", "aerotizen.settings.v1.demo"].map((key) => [
+      ["old.home.v1", "old.home.v5", "aerotizen.settings.v1.demo"].map((key) => [
         key,
         JSON.stringify({ background: "lava", home: ["old.app"] }),
       ]),
