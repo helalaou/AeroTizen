@@ -222,9 +222,13 @@ export const createContinueWatchingService = ({
     const local = [...candidates.values()].filter(
       (candidate) => candidate.source.localFeedId && isSelected(candidate.source),
     );
-    if (!local.length || disposed || token !== generation || platform.isHidden()) return;
+    if (!local.length || disposed || token !== generation || platform.isHidden()) {
+      return;
+    }
     later(() => {
-      if (disposed || token !== generation || platform.isHidden()) return;
+      if (disposed || token !== generation || platform.isHidden()) {
+        return;
+      }
       local.forEach((candidate) => {
         // Keep the last confirmed snapshot visible until read settles.
         read(candidate, token, 0, false);
@@ -323,7 +327,9 @@ export const createContinueWatchingService = ({
           show({ status: "ready", url: kind === "poster" ? active.image : active.backdropImage });
           return undefined;
         }
-        if (watch) return watch(active, show);
+        if (watch) {
+          return watch(active, show);
+        }
       }
       show({ status: "ready" });
       return undefined;
@@ -376,7 +382,9 @@ export const createContinueWatchingService = ({
           }
           cancel();
           for (const source of sources) {
-            if (source.localFeedId) feeds.delete(source.id);
+            if (source.localFeedId) {
+              feeds.delete(source.id);
+            }
           }
           merge();
         }),

@@ -28,11 +28,11 @@ export interface InputOption {
 export interface ContinueSource {
   readonly icon?: string;
   readonly id: string;
+  /** Provider-owned identity; never a Samsung Store ID. */
+  readonly localFeedId?: string;
   readonly name: string;
   readonly status: string;
   readonly storeId: string;
-  /** Provider-owned identity; never a Samsung Store ID. */
-  readonly localFeedId?: string;
   readonly supportsSeparateBackdrop?: boolean;
 }
 type BackgroundId = Extract<MessageKey, `scene.${string}`> extends `scene.${infer Id}` ? Id : never;
