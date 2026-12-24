@@ -17,7 +17,14 @@ export interface StoredLauncher {
   readonly pageFile: string;
   // Starts since the copy last showed Home.
   readonly unconfirmedStarts: number;
+  // The version that installed this one, until the user confirms the update.
+  readonly updatedFrom?: string;
   readonly version: string;
+}
+
+export interface FinishedUpdate {
+  readonly from: string;
+  readonly to: string;
 }
 
 export interface InstalledApp {
@@ -38,7 +45,7 @@ const isStoredLauncher = (value: Partial<Record<keyof StoredLauncher, unknown>> 
   typeof value.pageFile === "string" &&
   typeof value.unconfirmedStarts === "number";
 
-// NaN when the TV doesn't say, which never matches a stored launcher.
+// NaN when the TV doesn't say.
 export const readInstallTime = (tizen: InstalledApp | null | undefined) =>
   Number(tizen?.application?.getAppInfo?.().installDate);
 
@@ -55,3 +62,18 @@ export const saveStoredLauncher = (storage: LauncherStorage, launcher: StoredLau
   storage.setItem(STORAGE_KEY, JSON.stringify(launcher));
 
 export const forgetStoredLauncher = (storage: LauncherStorage) => storage.removeItem(STORAGE_KEY);
+
+// Null unless this page is a stored launcher whose update the user hasn't confirmed yet.
+export const readFinishedUpdate = (storage: LauncherStorage, page: string): FinishedUpdate | null => {
+  const stored = readStoredLauncher(storage);
+  return stored && stored.page === page && isVersion(stored.updatedFrom)
+    ? { from: stored.updatedFrom, to: stored.version }
+    : null;
+};
+
+export const confirmFinishedUpdate = (storage: LauncherStorage) => {
+  const stored = readStoredLauncher(storage);
+  if (stored) {
+    saveStoredLauncher(storage, { ...stored, updatedFrom: undefined });
+  }
+};

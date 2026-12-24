@@ -98,3 +98,38 @@ test("Home opens on a TV that can't read its update storage", async ({ page }) =
   await page.locator("#gear").click();
   await expect(page.locator('[data-key="section:about"]')).toBeVisible();
 });
+
+test("the first start after an update from the TV shows both versions once", async ({ page }) => {
+  await page.route("https://**/*", (route) => route.fulfill({ json: [] }));
+  await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "aerotizen.storedLauncher",
+      JSON.stringify({
+        version: "3.9.0",
+        page: location.href,
+        pageFile: "wgt-private/launcher/3.9.0/index.html",
+        installedAt: 1,
+        installedVersion: "3.8.0",
+        installedPage: location.origin + "/installed.html",
+        failed: false,
+        unconfirmedStarts: 1,
+        updatedFrom: "3.8.0",
+      }),
+    ),
+  );
+
+  const notice = page.getByRole("alertdialog");
+  await page.reload();
+  await expect(notice).toContainText("3.8.0");
+  await expect(notice).toContainText("3.9.0");
+  await page.reload();
+  await expect(notice).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#grid")).toBeVisible();
+  await expect(notice).toBeHidden();
+});

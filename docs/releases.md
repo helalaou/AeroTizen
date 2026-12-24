@@ -212,6 +212,9 @@ startup. Installing any version from a computer removes the stored copy.
 If the stored copy loads without showing Home, or two starts end before it shows Home,
 the installed launcher runs again.
 
+The new version shows a notice with the previous and new version numbers until someone
+confirms it.
+
 The permissions in `config.xml` and the Watcher stay at the version installed from the
 computer. When a change to `config.xml` or the Watcher has to reach every TV, set
 `min_installed_version` in `launcher/release.json` one patch above the latest release.

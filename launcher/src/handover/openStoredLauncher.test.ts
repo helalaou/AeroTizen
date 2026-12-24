@@ -55,13 +55,19 @@ test("the installed page stops loading and opens the stored launcher", () => {
   expect(readStoredLauncher(localStorage)).toEqual({ ...STORED, unconfirmedStarts: 1 });
 });
 
+test("a later install from a computer ends the use of the stored launcher", () => {
+  saveStoredLauncher(localStorage, STORED);
+  expect(startInstalled({ installedAt: INSTALLED_AT + 1000 }).replace).not.toHaveBeenCalled();
+  expect(readStoredLauncher(localStorage)).toBeNull();
+});
+
 test.each([
-  ["a later install from a computer", { installedAt: INSTALLED_AT + 1000 }],
-  ["a missing start page", { files: [] }],
-])("%s ends the use of the stored launcher", (_, options) => {
+  ["its files", { files: [] }],
+  ["the install time", { installedAt: NaN }],
+])("the stored launcher is tried again at the next start when the TV can't read %s", (_, options) => {
   saveStoredLauncher(localStorage, STORED);
   expect(startInstalled(options).replace).not.toHaveBeenCalled();
-  expect(readStoredLauncher(localStorage)).toBeNull();
+  expect(startInstalled().replace).toHaveBeenCalledExactlyOnceWith(STORED_PAGE);
 });
 
 test("the installed launcher returns after two starts that never showed Home", () => {

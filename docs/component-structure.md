@@ -580,6 +580,7 @@ keys and values also remain compatible.
 | `shared/icons/Icon/Icon.module.css`                                                              | Shared interface icon sizing                                                  |
 | `fireplace/FireplaceView/FireplaceView.module.css`                                               | Fireplace frame, canvas, hearth and volume notice                             |
 | `app/Toast/Toast.module.css`                                                                     | Transient message layout and stacking                                         |
+| `app/UpdateNotice/UpdateNotice.module.css`                                                       | Notice after an update from the TV: versions and confirm button               |
 
 Module paths in this table are relative to `launcher/src/`; global sheets are in
 `launcher/css/`. Generated module class names are private. Runtime and test hooks

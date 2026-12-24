@@ -50,15 +50,16 @@ const watchStoredStart = (host: HandoverHost, stored: StoredLauncher): LauncherH
 };
 
 const openFromInstalledPage = (host: HandoverHost, stored: StoredLauncher) => {
-  if (readInstallTime(host.tizen) !== stored.installedAt) {
+  const installedAt = readInstallTime(host.tizen);
+  if (!Number.isNaN(installedAt) && installedAt !== stored.installedAt) {
     forgetStoredLauncher(host.localStorage);
     return;
   }
   if (stored.failed) {
     return;
   }
-  if (!host.tizen?.filesystem?.pathExists?.(stored.pageFile)) {
-    forgetStoredLauncher(host.localStorage);
+  // The TV may not answer yet while it starts up. Keep the update and try again at the next start.
+  if (Number.isNaN(installedAt) || !host.tizen?.filesystem?.pathExists?.(stored.pageFile)) {
     return;
   }
   if (stored.unconfirmedStarts >= MAX_UNCONFIRMED_STARTS) {

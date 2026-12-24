@@ -5,6 +5,7 @@ import { createLauncherApp } from "./app/createLauncherApp";
 import { createLauncherInputScopes } from "./app/createLauncherInputScopes";
 import { launcherRuntime as runtime } from "./app/initializeLauncherRuntime";
 import { mountToast } from "./app/mountToast";
+import { mountUpdateNotice } from "./app/mountUpdateNotice";
 import { startLauncherBoot } from "./app/startLauncherBoot";
 import type { BackgroundState } from "./backgrounds/createBackgrounds";
 import { mountBackgrounds } from "./backgrounds/mountBackgrounds";
@@ -50,6 +51,7 @@ import { createWeatherService } from "./services/createWeatherService";
 import { createLauncherInstaller } from "./services/launcherInstall/createLauncherInstaller";
 import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
+import { confirmFinishedUpdate, readFinishedUpdate } from "./shared/storedLauncher";
 
 const createPlatform = <Platform>(create: () => Platform, override?: (platform: Platform) => Platform) => {
   const platform = create();
@@ -63,6 +65,7 @@ const toastHost = document.getElementById("toast-root");
 const weatherPhotoHost = document.getElementById("weather-photo-root");
 const fireplaceHost = document.getElementById("fireplace-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
+const updateNoticeHost = document.getElementById("update-notice-root");
 if (
   !backgroundHost ||
   !home ||
@@ -70,7 +73,8 @@ if (
   !toastHost ||
   !weatherPhotoHost ||
   !fireplaceHost ||
-  !inputPlaybackHost
+  !inputPlaybackHost ||
+  !updateNoticeHost
 ) {
   throw new Error("Launcher mount points are missing.");
 }
@@ -242,6 +246,27 @@ const previousCommands = {
   hideToast: runtime.hideToast,
 };
 Object.assign(runtime, toast.bridge, { applyBackground: backgrounds.apply });
+const updateNotice = mountUpdateNotice(updateNoticeHost, {
+  translate: (key, values) => runtime.translate(key, values),
+  onDismiss: () => {
+    runtime.homeScreen?.focus();
+    try {
+      confirmFinishedUpdate(localStorage);
+    } catch {
+      // Without free storage, the notice shows again at the next start.
+    }
+  },
+});
+const showFinishedUpdate = () => {
+  try {
+    const update = readFinishedUpdate(localStorage, location.href.split(/[?#]/)[0]);
+    if (update) {
+      updateNotice.show(update);
+    }
+  } catch {
+    // Home must open even if the TV can't read its update storage.
+  }
+};
 const disposeInputPlayback = mountInputPlayback(inputPlaybackHost, {
   inputs,
   applyBackground: backgrounds.apply,
@@ -249,6 +274,7 @@ const disposeInputPlayback = mountInputPlayback(inputPlaybackHost, {
 });
 const dispose = () => {
   disposeInputPlayback();
+  updateNotice.dispose();
   Object.assign(runtime, previousCommands);
   window.Fireplace = previousFireplace;
   fireplace.dispose();
@@ -286,10 +312,12 @@ try {
     home: app.home,
     inputs: createInputPlaybackKeyHandler(runtime.config.KEY, inputs),
     settings: app.settings,
+    updateNotice,
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);
   window.AeroHandover?.confirmStart();
+  showFinishedUpdate();
   if (import.meta.hot && hotData) {
     if (hotData.backgrounds) {
       runtime.applyBackground();

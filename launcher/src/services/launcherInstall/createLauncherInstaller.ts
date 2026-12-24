@@ -69,6 +69,7 @@ export const createLauncherInstaller = (
         installedPage,
         failed: false,
         unconfirmedStarts: 0,
+        updatedFrom: runningVersion,
       });
       platform.openPage(installedPage);
       return "restarting";

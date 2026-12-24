@@ -1,5 +1,7 @@
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
 const { test } = require("node:test");
 const { deflateRawSync } = require("node:zlib");
 const { loadTypeScript } = require("./helpers/load_typescript.cjs");
@@ -125,6 +127,20 @@ const createInstaller = ({
   return { files: tv.files, installer, log };
 };
 
+const KNOWN_PERMISSIONS = [
+  "DclHome001.Watcher",
+  "http://tizen.org/privilege/internet",
+  "http://tizen.org/privilege/filesystem.read",
+  "http://tizen.org/privilege/filesystem.write",
+  "http://tizen.org/privilege/application.launch",
+  "http://tizen.org/privilege/application.info",
+  "http://tizen.org/privilege/tv.window",
+  "http://tizen.org/privilege/tv.inputdevice",
+  "http://developer.samsung.com/privilege/productinfo",
+  "http://tizen.org/privilege/bluetooth",
+  "http://tizen.org/privilege/bluetooth.admin",
+];
+
 const STORED = {
   version: "3.8.5",
   page: DATA + "/launcher/3.8.5/index.html",
@@ -148,6 +164,7 @@ test("an update is unpacked into its own folder and opened through the installed
     version: "3.9.0",
     page: DATA + "/launcher/3.9.0/index.html",
     pageFile: "wgt-private/launcher/3.9.0/index.html",
+    updatedFrom: "3.8.0",
   });
   assert.deepEqual(log.opened, [INSTALLED_PAGE]);
 });
@@ -164,6 +181,20 @@ test("a stored launcher checks the version installed from a computer, not its ow
   assert.equal(await accepted.installer.install("3.9.0"), "restarting");
   assert.equal(accepted.log.saved.installedVersion, "3.8.0");
   assert.deepEqual(accepted.log.opened, [INSTALLED_PAGE]);
+});
+
+// An update from the TV keeps the permissions of the version installed from a computer.
+test("new permissions are only released with a newer minimum installed version", () => {
+  const config = readFileSync(path.join(__dirname, "../launcher/config.xml"), "utf8");
+  const permissions = Array.from(
+    config.matchAll(/<tizen:(?:privilege|service)\b[^>]*?(?:name|id)="([^"]+)"/g),
+    ([, name]) => name,
+  );
+  assert.deepEqual(
+    permissions,
+    KNOWN_PERMISSIONS,
+    "launcher/config.xml changed. Raise min_installed_version in launcher/release.json one patch above the latest release, then update KNOWN_PERMISSIONS.",
+  );
 });
 
 test("a release without a minimum installed version needs a computer", async () => {
