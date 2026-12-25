@@ -23,8 +23,6 @@ body[data-theme="amethyst"] {
   --header-tab-plate-border: transparent;
   --header-tab-underline: var(--focus);
   --header-tab-underline-shadow: 0 0 16px var(--focus-glow);
-  /* Sit the current-page dot on the underline's row, centred on it. */
-  --header-tab-dot-bottom: -9px;
   --header-tab-focus-shadow: 0 0 18px var(--focus-glow);
 
   --home-card-radius: 16px;

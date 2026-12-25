@@ -54,8 +54,7 @@ unset:
   `--header-tab-plate-surface`, `--header-tab-plate-shadow`,
   `--header-tab-plate-border`, `--header-tab-plate-text`,
   `--header-tab-focus-shadow`, `--header-tab-underline`,
-  `--header-tab-underline-shadow`, `--header-tab-dot-bottom`,
-  `--header-status-shadow`,
+  `--header-tab-underline-shadow`, `--header-status-shadow`,
   `--header-status-divider`;
 - Settings: `--choice-selected-text`, `--settings-category-icon`,
   `--settings-scroll-ring-room`, `--settings-card-unselected-opacity`;
