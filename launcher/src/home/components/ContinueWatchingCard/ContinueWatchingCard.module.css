@@ -1,8 +1,7 @@
 .card {
-  --continue-progress-height: var(--continue-progress-thickness, 5px);
-  /* The artwork gives up the room, so a thicker line keeps the card's height. */
-  --continue-thumbnail-height: calc(238px - var(--continue-progress-height));
-  --continue-label-height: 80px;
+  --continue-thumbnail-height: 233px;
+  --continue-label-height: 71px;
+  --continue-progress-height: 14px;
   --continue-tile-width: var(--continue-card-width, 414px);
   --continue-tile-artwork-height: var(--continue-artwork-height, var(--continue-thumbnail-height));
 
@@ -104,6 +103,18 @@
   }
 }
 
+.blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  & + .image {
+    position: relative;
+  }
+}
+
 .image {
   display: block;
   width: 100%;
@@ -119,7 +130,7 @@
   display: flex;
   align-items: flex-start;
   height: var(--continue-label-height);
-  padding: 10px 16px;
+  padding: 5px 16px;
   background: var(--continue-label-surface);
 }
 

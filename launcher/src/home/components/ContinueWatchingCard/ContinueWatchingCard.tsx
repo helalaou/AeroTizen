@@ -11,6 +11,7 @@ import { ContinueWatchingSourceBadge } from "../ContinueWatchingSourceBadge/Cont
 import { HomeControl } from "../HomeControl/HomeControl";
 
 import styles from "./ContinueWatchingCard.module.css";
+import { BLUR_HEIGHT, BLUR_WIDTH, drawBlurredArtwork } from "./drawBlurredArtwork";
 import { observeArtworkVisibility } from "./observeArtworkVisibility";
 
 export type ContinueCardDetails = "below" | "overlay";
@@ -42,6 +43,7 @@ export const ContinueWatchingCard = memo(
     const episode =
       item.season > 0 && item.episode > 0 ? t("continue.episode", { season: item.season, episode: item.episode }) : "";
     const artworkNode = useRef<HTMLDivElement>(null);
+    const blurNode = useRef<HTMLCanvasElement>(null);
     const service = env.runtime.continueWatching;
     const [resolvedPoster, setResolvedPoster] = useState<{ item: ContinueItem; url?: string }>();
     const watchPoster = coverArt && visible ? service?.watchPoster : undefined;
@@ -78,6 +80,7 @@ export const ContinueWatchingCard = memo(
     const source = [useArtwork(thumbnail), useArtwork(background), useArtwork(sourcePoster)].find(({ src }) => src);
     const artwork = cover.src ? cover : source;
     const awaitingPoster = watchPoster && !poster;
+    const missingPoster = poster && !cover.src;
     const progress = getContinueProgress(item);
     return (
       <HomeControl
@@ -92,6 +95,16 @@ export const ContinueWatchingCard = memo(
         }
       >
         <div class={styles.artwork} data-continue-part="artwork" data-details={details} ref={artworkNode}>
+          {missingPoster && artwork?.src && (
+            <canvas
+              class={styles.blur}
+              data-continue-part="blur"
+              ref={blurNode}
+              width={BLUR_WIDTH}
+              height={BLUR_HEIGHT}
+              aria-hidden="true"
+            />
+          )}
           {!awaitingPoster && artwork?.src && (
             <img
               key={artwork.src}
@@ -100,6 +113,7 @@ export const ContinueWatchingCard = memo(
               data-fit={coverArt && !cover.src ? "contain" : artwork.fit}
               alt=""
               src={artwork.src}
+              onLoad={({ currentTarget }) => drawBlurredArtwork(blurNode.current, currentTarget)}
               onError={artwork.onError}
             />
           )}
