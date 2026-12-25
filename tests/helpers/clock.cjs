@@ -13,7 +13,7 @@ exports.installClock = (context, now = vm.runInContext("() => new Date().getTime
       navigator: host.navigator || {},
       tizen: host.tizen,
     },
-    () => runtime.settings?.getSnapshot().numerals ?? "latn",
+    () => runtime.settings?.getSnapshot() ?? { language: "auto", numerals: "latn" },
   );
   runtime.clock = createClockService({ platform, now, timers: { setInterval: context.setInterval } });
 };

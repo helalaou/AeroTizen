@@ -22,18 +22,26 @@ const systemPattern = (read: () => unknown) => {
   return "";
 };
 
-export const createClockPlatform = (host: ClockHost, numerals: () => SettingsValues["numerals"]): ClockPlatform => ({
+export const createClockPlatform = (
+  host: ClockHost,
+  preferences: () => Pick<SettingsValues, "language" | "numerals">,
+): ClockPlatform => ({
   getDatePattern: () => systemPattern(() => host.tizen?.time?.getDateFormat?.(true)),
   getTimePattern: () => systemPattern(() => host.tizen?.time?.getTimeFormat?.()),
   getLocales() {
     const { language, languages } = host.navigator;
     const system = languages ? [...languages] : [language].filter(Boolean);
     const chosen = host.document.documentElement.lang;
-    // English keeps the TV's regional formats. Other selections lead the locale list.
-    if (!chosen || chosen === "en") {
+    const { language: setting, numerals } = preferences();
+    // Arabic needs the digits setting, also when it comes from the TV.
+    if (/^ar\b/.test(chosen)) {
+      return [chosen + "-u-nu-" + numerals, ...system];
+    }
+    // "Use TV language" and US English keep the TV's regional formats. Other selections lead the locale list.
+    if (!chosen || setting === "auto" || chosen === "en") {
       return system;
     }
-    return [/^ar\b/.test(chosen) ? chosen + "-u-nu-" + numerals() : chosen, ...system];
+    return [chosen, ...system];
   },
   dateTimeFormat: (locales, options) => new host.Intl.DateTimeFormat(locales.length ? locales : undefined, options),
 });
