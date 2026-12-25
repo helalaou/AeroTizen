@@ -141,7 +141,7 @@ export function createDesktopLog(simulator = false, storage = browserStorage()) 
 export type DesktopLog = ReturnType<typeof createDesktopLog>;
 
 export function formatDesktopLog(entries: readonly DesktopLogEntry[], simulator: boolean): string {
-  const heading = simulator ? "AeroTizen desktop logs (simulator)" : "AeroTizen desktop logs";
+  const heading = simulator ? "aerotizen desktop logs (simulator)" : "aerotizen desktop logs";
   const records = entries.map(({ timestamp, action, outcome, durationMs, code }) =>
     [timestamp, LOG_ACTIONS[action], LOG_OUTCOMES[outcome], durationMs === null ? null : `${durationMs} ms`, code]
       .filter((field) => field !== null)

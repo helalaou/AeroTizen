@@ -1,6 +1,6 @@
-# AeroTizen desktop
+# aerotizen desktop
 
-Use AeroTizen Desktop to find and save Samsung TVs, install the launcher and local apps,
+Use aerotizen Desktop to find and save Samsung TVs, install the launcher and local apps,
 manage installed apps, configure Home and remote buttons, and set up or update root access.
 The app uses Tauri, React and Mantine. Rust owns all desktop TV operations, Samsung
 account sessions, signing and recovery. SQLite stores saved TV profiles. Installed apps
@@ -12,9 +12,9 @@ See screenshots of [TV selection](screenshots/tv-selection.png), [Overview](scre
 
 ## Install or update the launcher
 
-1. Connect to your TV and open **Install & update**. **Install AeroTizen** and
+1. Connect to your TV and open **Install & update**. **Install aerotizen** and
    **Update available** in Overview also open this page.
-   The status shows whether AeroTizen is installed, has an update, or is up to date.
+   The status shows whether aerotizen is installed, has an update, or is up to date.
 2. Use the action at the top to install or update to the latest release. Select any published
    stable version in **Release history** to review its notes and install that version.
    The sparkles mark the latest release, and the monitor marks the version installed on the TV.
@@ -23,10 +23,10 @@ See screenshots of [TV selection](screenshots/tv-selection.png), [Overview](scre
 Use **Refresh releases** beside the page title to check for new releases without
 restarting the app. The current release stays visible while the check runs.
 
-Use **Remove AeroTizen** at the bottom of **Install & update** to remove the launcher
+Use **Remove aerotizen** at the bottom of **Install & update** to remove the launcher
 and its settings from the selected TV. The app checks Home and startup through a
 compatible paired Root connection before it asks you to confirm. If an assignment
-still points to AeroTizen, restore the original settings in **Home and startup**, fully
+still points to aerotizen, restore the original settings in **Home and startup**, fully
 restart the TV, and try again. The app repeats the checks before removal and verifies
 that the launcher is gone.
 See the [blocked removal](screenshots/launcher-removal-blocked.png) and
@@ -95,14 +95,14 @@ Local widgets are limited to 256 MiB compressed and 512 MiB unpacked.
 See screenshots of [local app review](screenshots/local-app-install.png) and
 [replacement confirmation on mobile](screenshots/local-app-replace-mobile.png).
 
-Open **Home and startup** to see how AeroTizen opens. With a compatible version of
+Open **Home and startup** to see how aerotizen opens. With a compatible version of
 root access, **Current settings** shows the Home button assignment,
 startup app and Smart Hub auto-start. Open **Advanced details** to see the saved
 Home setting and backup startup app. When an original backup exists, select
 **Restore original settings…** in the header to review it and confirm the restore.
 
-In Watcher mode, AeroTizen reopens after Samsung Home. Select **Use AeroTizen for
-Home and startup** to configure the TV to open AeroTizen directly. The app prepares
+In Watcher mode, aerotizen reopens after Samsung Home. Select **Use aerotizen for
+Home and startup** to configure the TV to open aerotizen directly. The app prepares
 the original backup first and reuses any valid backup for this TV. A first backup
 needs an up-to-date version of root access and complete, unchanged Home and startup settings.
 
@@ -198,14 +198,14 @@ The native services check the embedded schema, inventory and hashes before sendi
 TV checks use the same network access and Developer Mode settings as the CLI. An existing
 valid Root receipt can select the paired connection automatically.
 
-On macOS, allow AeroTizen Desktop to access the Local Network when prompted. If the
+On macOS, allow aerotizen Desktop to access the Local Network when prompted. If the
 first check fails while the prompt is open, allow access and retry the check. The main
 app triggers consent because macOS can miss a request made only by a short-lived helper.
 See [Apple's local network privacy guidance](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
 
 On 16 November 2026, the local macOS 26.5.1 Apple silicon build
 found and saved a Samsung Frame (`QE65LS03DAUXXU`) in the native app. Overview showed
-Tizen 9.0, AeroTizen 3.1.0 and verified root through the existing pairing. The build used
+Tizen 9.0, aerotizen 3.1.0 and verified root through the existing pairing. The build used
 ad hoc signing. First-time Local Network consent with a signed release remains unverified.
 
 For a browser-only preview, run:

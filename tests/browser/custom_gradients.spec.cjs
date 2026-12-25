@@ -28,7 +28,7 @@ const openGradient = async (page, theme) => {
     }
   }, theme);
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(page.locator("#grid > [data-id]")).toHaveCount(2);
   await page.locator("#gear").click();
   await openCategory(page, "wallpaper");

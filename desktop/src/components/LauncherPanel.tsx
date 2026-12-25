@@ -33,22 +33,22 @@ interface LauncherPanelProps {
 
 function releaseSummary(installed: string | null, releases: LauncherPanelProps["releases"], loading: boolean) {
   const latest = releases?.[0]?.version;
-  const onTv = installed === null ? "AeroTizen is not installed." : `On this TV: ${installed}`;
+  const onTv = installed === null ? "aerotizen is not installed." : `On this TV: ${installed}`;
   if (!latest) {
     if (releases === undefined || loading) return { title: "Checking for releases…", detail: onTv };
     if (releases === null) return { title: "Couldn’t check for updates", detail: onTv, tone: "error" };
-    return { title: "No installable AeroTizen releases found", detail: onTv };
+    return { title: "No installable aerotizen releases found", detail: onTv };
   }
   if (installed === null) {
-    return { title: "AeroTizen is not installed", detail: `Latest version: ${latest}`, recommended: latest };
+    return { title: "aerotizen is not installed", detail: `Latest version: ${latest}`, recommended: latest };
   }
-  if (installed === latest) return { title: "AeroTizen is up to date", detail: onTv, tone: "current" };
+  if (installed === latest) return { title: "aerotizen is up to date", detail: onTv, tone: "current" };
   const comparison = compareLauncherVersions(latest, installed);
   if (comparison !== null && comparison > 0) {
     return { title: "An update is available", recommended: latest };
   }
   return {
-    title: comparison !== null && comparison < 0 ? "Newer than the latest release" : "AeroTizen is installed",
+    title: comparison !== null && comparison < 0 ? "Newer than the latest release" : "aerotizen is installed",
     detail: `${onTv} · Latest version: ${latest}`,
   };
 }
@@ -182,7 +182,7 @@ export function LauncherPanel({
         {(recommended || alternative) && !profile.launcher_signing_ready && (
           <Alert color="orange" title="Signing certificates required">
             {canSetupSigning ? (
-              "The app will help you sign in to Samsung and set up this TV before installing AeroTizen."
+              "The app will help you sign in to Samsung and set up this TV before installing aerotizen."
             ) : (
               <>
                 Use the signing profile for this TV. If this is your first install, run{" "}
@@ -235,7 +235,7 @@ export function LauncherPanel({
         {installed !== null && (
           <Group justify="flex-end">
             <Button variant="subtle" color="red" disabled={busy} onClick={onRemove}>
-              Remove AeroTizen
+              Remove aerotizen
             </Button>
           </Group>
         )}

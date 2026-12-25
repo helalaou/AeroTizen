@@ -1,7 +1,7 @@
 import { House, X } from "lucide-preact";
 import type { ComponentChildren } from "preact";
 
-import { FIXED_NAMES } from "../../../shared/fixedNames";
+import { Wordmark } from "../../../shared/components/Wordmark/Wordmark";
 import { useStore } from "../../../shared/hooks/useStore";
 import type { Translate } from "../../../shared/i18n/createTranslations";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -20,7 +20,7 @@ import styles from "./SettingsDrawer.module.css";
 
 const paneKicker = (category: Category, t: Translate) => {
   if (category === "about") {
-    return FIXED_NAMES.appName.toUpperCase();
+    return;
   }
   if (category === "tv") {
     return t("settings.drawer.device");
@@ -44,14 +44,13 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
   const { unread } = useStore(updates);
   const { t } = useTranslation();
   const active = categories.find((category) => category.id === state.category);
+  const headingKey = state.category === "about" ? "settings.about.heading" : active?.title;
   const expanded = state.expanded ? "true" : "false";
   return (
     <SettingsPanel class={styles.frame} data-settings-drawer="frame" data-expanded={expanded}>
       <aside class={styles.sidebar} data-settings-drawer="sidebar" data-expanded={expanded}>
         <div class={styles.head}>
-          <div class={styles.kicker} data-product-name>
-            {FIXED_NAMES.appName.toUpperCase()}
-          </div>
+          <Wordmark class={styles.wordmark} />
           <h2 class={styles.sidebarTitle}>{t("common.settings")}</h2>
         </div>
         <div class={styles.menu} data-settings-drawer="menu" ref={categoryMenu}>
@@ -91,7 +90,7 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
         <SettingsHeading
           class={styles.contentHead}
           kicker={paneKicker(state.category, t)}
-          title={active ? categoryTitle(active, t) : ""}
+          title={headingKey ? t(headingKey) : ""}
           data-settings-title
         >
           <SettingsControl

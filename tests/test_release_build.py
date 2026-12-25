@@ -46,7 +46,7 @@ def launcher(tmp_path):
         "service/home-store.js",
     ):
         (app / filename).write_bytes(f"contents: {filename}".encode())
-    (app / "release.json").write_text('{"min_cli_version": "2.2.0"}')
+    (app / "release.json").write_text('{"min_cli_version": "2.2.0", "min_installed_version": "2.1.0"}')
     (app / "version.txt").write_text("2.3.0\n")
     for filename in (
         "CHANGELOG.md",
@@ -104,6 +104,7 @@ def test_launcher_is_unsigned_deterministic_and_has_verified_manifest(launcher, 
         "schema_version": 1,
         "version": "2.3.0",
         "min_cli_version": "2.2.0",
+        "min_installed_version": "2.1.0",
         "app_id": "DclHome001.Home",
         "package_id": "DclHome001",
         "asset": "aerotizen-launcher-2.3.0.wgt",
@@ -116,7 +117,7 @@ def test_launcher_is_unsigned_deterministic_and_has_verified_manifest(launcher, 
 
 def test_built_launcher_passes_download_verification(launcher, tmp_path, monkeypatch):
     package = build.build_launcher(launcher, tmp_path / "assets", "launcher-v2.3.0")
-    base = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v2.3.0/"
+    base = "https://github.com/helalaou/aerotizen/releases/download/launcher-v2.3.0/"
     metadata = {
         "tag_name": "launcher-v2.3.0",
         "assets": [

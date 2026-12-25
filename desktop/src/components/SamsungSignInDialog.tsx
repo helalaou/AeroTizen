@@ -16,7 +16,7 @@ interface SamsungSignInDialogProps {
 export function SamsungSignInDialog({
   signedIn,
   tvName,
-  appName = "AeroTizen",
+  appName = "aerotizen",
   setupRoot = false,
   signIn,
   prepareCertificates,

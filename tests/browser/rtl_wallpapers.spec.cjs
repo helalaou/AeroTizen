@@ -15,6 +15,7 @@ const open = async (page, language, background, settings = {}) => {
 
 for (const [language, background, mirrored] of [
   ["ar", "borealis", true],
+  ["ar", "retrostripes", true],
   ["ar", "afterglow", false],
   ["en", "borealis", false],
 ]) {

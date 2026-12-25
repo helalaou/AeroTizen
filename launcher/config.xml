@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/helalaou/AeroTizen/launcher" version="3.9.0" viewmodes="maximized">
-  <name>AeroTizen</name>
+  <name>aerotizen</name>
   <icon src="icon.png"/>
   <content src="index.html"/>
   <tizen:app-control>
@@ -18,6 +18,8 @@
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="enable" encryption="disable" install-location="auto" hwkey-event="enable"/>
   <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true"/>
   <tizen:metadata key="http://samsung.com/tv/metadata/use.network" value="false"/>
+  <!-- Undocumented: without it, some Tizen 10 TVs refuse to start HomeWatcher at boot or restart it after stopping it. -->
+  <tizen:metadata key="http://samsung.com/tv/metadata/allow.bgservice" value="true"/>
   <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
   <access origin="*" subdomains="true"/>
   <tizen:privilege name="http://tizen.org/privilege/internet"/>

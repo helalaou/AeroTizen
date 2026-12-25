@@ -3,6 +3,8 @@ const { closeSettings, openCategory } = require("./drawer_helpers.cjs");
 
 const PREVIEW_URL = "http://127.0.0.1:8172/";
 const METAHUB = "https://images.metahub.space";
+// Netflix, Stremio, Prime Video, Disney+ and Apple TV provide the programme fixtures for this journey.
+const CINEMA_SOURCE_IDS = ["demo1", "demo2", "demo3", "demo6", "demo8"];
 const STRANGER_THINGS = {
   id: "tt4574334",
   name: "Stranger Things",
@@ -66,7 +68,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       .toBeLessThan(2);
   };
 
-  await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
+  await page.route("https://api.github.com/repos/helalaou/aerotizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
   );
   await page.route(METAHUB + "/**", (route) =>
@@ -82,7 +84,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       json: CINEMETA_RESPONSES[path] ?? { metas: [] },
     });
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((continueWatchingApps) => {
     const key = "aerotizen.settings.v1";
     if (!localStorage.getItem(key)) {
       localStorage.setItem(
@@ -92,10 +94,11 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
           homeCardColumns: 4,
           homeAppLayout: "grid",
           background: "aurora",
+          continueWatchingApps,
         }),
       );
     }
-  });
+  }, CINEMA_SOURCE_IDS);
   await page.goto(PREVIEW_URL);
   await expect(home).toHaveAttribute("data-layout", "standard");
 

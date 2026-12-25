@@ -1,9 +1,11 @@
-"""Regenerate the contributor avatars at the top of README.md from merged pull requests.
+"""Regenerate the maintainer and contributor avatars in README.md.
 
   python3 tools/update_contributors.py [OWNER/REPO]
 
-Lists everyone who has had a pull request merged (bots excluded), in order of their first
-merged PR, with the repository owner first. Set GITHUB_TOKEN to avoid API rate limits.
+Maintainers come from MAINTAINERS below, in that order. Contributors are everyone else who has
+had a pull request merged (bots excluded), in order of their first merged PR. People whose work
+was merged through someone else's pull request are listed in CREDITED.
+Set GITHUB_TOKEN to avoid API rate limits.
 CI runs this after each merge and opens a pull request when someone new appears.
 """
 
@@ -16,6 +18,11 @@ from pathlib import Path
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 START, END = "<!-- contributors:start -->", "<!-- contributors:end -->"
+MAINTAINERS = ("helalaou", "metacurb", "motorgrid-ita", "DmzTheo")
+# (login, merged_at) for work merged through a pull request someone else opened.
+CREDITED = (("saelyne", "2026-12-24T20:46:29Z"),)  # Korean translation, #542
+MAINTAINERS_TEXT = "They manage issues, work on branches in this repo, and review and merge pull requests."
+CONTRIBUTORS_TEXT = "They've had at least one pull request merged. Anyone can become one."
 
 
 def merged_pull_authors(repo):
@@ -39,29 +46,45 @@ def merged_pull_authors(repo):
 
 
 def contributors(repo):
-    owner = repo.split("/")[0]
     first = {}
-    for login, merged_at in merged_pull_authors(repo):
+    for login, merged_at in [*merged_pull_authors(repo), *CREDITED]:
+        if login in MAINTAINERS:
+            continue
         if login not in first or merged_at < first[login]:
             first[login] = merged_at
-    first.pop(owner, None)
-    return [owner, *sorted(first, key=lambda login: (first[login], login.lower()))]
+    return sorted(first, key=lambda login: (first[login], login.lower()))
 
 
 PER_ROW = 7
 
 
-def render(logins):
+def table(logins, size):
     rows = []
     for i in range(0, len(logins), PER_ROW):
         cells = "\n".join(
             f'    <td align="center"><a href="https://github.com/{login}">'
-            f'<img src="https://github.com/{login}.png?size=100" width="64" height="64" alt="{login}">'
+            f'<img src="https://github.com/{login}.png?size=100" '
+            f'width="{size}" height="{size}" alt="{login}">'
             f"<br><sub>{login}</sub></a></td>"
             for login in logins[i : i + PER_ROW]
         )
         rows.append(f"  <tr>\n{cells}\n  </tr>")
-    return f"{START}\n<table>\n" + "\n".join(rows) + f"\n</table>\n{END}"
+    return "<table>\n" + "\n".join(rows) + "\n</table>"
+
+
+def render(logins):
+    return "\n\n".join(
+        [
+            START,
+            "### Maintainers",
+            MAINTAINERS_TEXT,
+            table(MAINTAINERS, 80),
+            "### Contributors",
+            CONTRIBUTORS_TEXT,
+            table(logins, 64),
+            END,
+        ]
+    )
 
 
 def update(text, logins):
@@ -72,7 +95,7 @@ def update(text, logins):
 
 
 def main():
-    repo = sys.argv[1] if len(sys.argv) > 1 else "helalaou/AeroTizen"
+    repo = sys.argv[1] if len(sys.argv) > 1 else "helalaou/aerotizen"
     text = README.read_text()
     new = update(text, contributors(repo))
     if new != text:
