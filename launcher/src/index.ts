@@ -116,7 +116,10 @@ nativeNavigation.start();
 const clock =
   hotData?.clock ||
   createClockService({
-    platform: createClockPlatform(window, () => runtime.settings?.getSnapshot().numerals ?? "latn"),
+    platform: createClockPlatform(
+      window,
+      () => runtime.settings?.getSnapshot() ?? { language: "auto", numerals: "latn" },
+    ),
     now: () => Date.now(),
     timers: window,
   });

@@ -410,15 +410,22 @@ test("clock publication does not query view hosts and starts one shared timer", 
   assert.equal(updates, 3);
 });
 
-test("English in either spelling keeps the TV's regional date formats", () => {
-  for (const [locale, date] of [
-    ["en-AU", "Wed, 21 Oct"],
-    ["en-IN", "Wed, 21 Oct"],
-    ["en-US", "Wed, Oct 21"],
+test("the Language setting picks the clock locale on an en-AU TV", () => {
+  for (const [setting, locale] of [
+    ["auto", "en-AU"],
+    ["en-GB", "en-GB"],
   ]) {
-    for (const language of ["en", "en-GB"]) {
-      const { A } = runtime({ locale, language });
-      assert.equal(A.clock.formatDate(sample, "short"), date, `${language} on an ${locale} TV`);
-    }
+    const locales = [];
+    const intl = {
+      DateTimeFormat: function (requested, options) {
+        locales.push(requested[0]);
+        return new Intl.DateTimeFormat(requested, options);
+      },
+    };
+    // The menus use en-GB in both cases.
+    const { A } = runtime({ locale: "en-AU", language: "en-GB", intl, saved: { language: setting } });
+    locales.length = 0;
+    A.clock.formatDate(sample, "short");
+    assert.deepEqual([...new Set(locales)], [locale], setting);
   }
 });
