@@ -212,7 +212,8 @@ const previewModules: Plugin = {
       return;
     }
     const entry = previewEntries[path.resolve(path.dirname(importer), id)];
-    if (entry && entry !== importer) {
+    // Vite passes importers with forward slashes on Windows.
+    if (entry && entry !== path.resolve(importer)) {
       return entry;
     }
   },
