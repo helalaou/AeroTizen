@@ -8,6 +8,7 @@ import esES from "./es-ES.json";
 import fr from "./fr.json";
 import gsw from "./gsw.json";
 import he from "./he.json";
+import hi from "./hi.json";
 import id from "./id.json";
 import it from "./it.json";
 import ko from "./ko.json";
@@ -30,6 +31,7 @@ const latinAmericanSpanish = { name: "Español (Latinoamérica)", messages: es41
 const french = { name: "Français", messages: fr };
 const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
+const hindi = { name: "हिन्दी", messages: hi };
 const indonesian = { name: "Bahasa Indonesia", messages: id };
 const italian = { name: "Italiano", messages: it };
 const korean = { name: "한국어", messages: ko };
@@ -53,6 +55,7 @@ export const catalogues: Readonly<
   fr: french,
   gsw: swissGerman,
   he: hebrew,
+  hi: hindi,
   id: indonesian,
   it: italian,
   ko: korean,
