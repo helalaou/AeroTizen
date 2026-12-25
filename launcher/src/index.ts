@@ -24,6 +24,7 @@ import { mountFireplace } from "./fireplace/mountFireplace";
 import { mountHome } from "./home/index";
 import { createInputPlaybackKeyHandler } from "./inputs/createInputPlaybackKeyHandler";
 import { mountInputPlayback } from "./inputs/mountInputPlayback";
+import { AIO_APP_ID, createAioContinueWatchingProvider } from "./platform/tizen/createAioContinueWatchingProvider";
 import { createAppsPlatform } from "./platform/tizen/createAppsPlatform";
 import { createBluetoothPlatform } from "./platform/tizen/createBluetoothPlatform";
 import { createClockPlatform } from "./platform/tizen/createClockPlatform";
@@ -199,9 +200,10 @@ const continueWatching =
     apps: runtime.apps,
     artwork: createCinemetaArtworkLookup({
       createRequest: () => new XMLHttpRequest(),
-      excludedSourceIds: new Set(
-        appCatalog.apps.find(({ key }) => key === "youtube")?.variants.map(({ appId }) => appId),
-      ),
+      excludedSourceIds: new Set([
+        AIO_APP_ID,
+        ...(appCatalog.apps.find(({ key }) => key === "youtube")?.variants.map(({ appId }) => appId) || []),
+      ]),
       storage: {
         getItem: (key) => localStorage.getItem(key),
         setItem: (key, value) => localStorage.setItem(key, value),
@@ -213,6 +215,7 @@ const continueWatching =
     now: () => Date.now(),
     platform: createContinueWatchingPlatform(window),
     providers: [
+      createAioContinueWatchingProvider(runtime, window),
       createStremioContinueWatchingProvider({
         catalog: appCatalog,
         runtime,
