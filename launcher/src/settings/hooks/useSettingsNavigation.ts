@@ -59,7 +59,8 @@ export const useSettingsNavigation = (
     navigation.invalidate();
     const drawerScope = category.expanded ? categoryContent.current : categoryMenu.current;
     navigation.setScope?.(drawerScope);
-    if (previousDrawer.current !== category) {
+    const moved = previousDrawer.current !== category;
+    if (moved) {
       if (categoryScroll.current) {
         categoryScroll.current.scrollTop = 0;
       }
@@ -70,7 +71,8 @@ export const useSettingsNavigation = (
     }
     previousDrawer.current = active ? category : undefined;
     if (active) {
-      if (bridge.inputScope.getPath().length === 1) {
+      // The pages render after this, so one that was just left can still have its own input scope.
+      if (moved || bridge.inputScope.getPath().length === 1) {
         navigation.focus();
       }
     } else {

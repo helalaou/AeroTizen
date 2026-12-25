@@ -38,8 +38,9 @@ const layOutFields = () => {
   });
 };
 
-const openCategory = (category: string) =>
-  act(() => document.querySelector<HTMLElement>(`[data-key="section:${category}"]`)?.click());
+const click = (key: string) => act(() => document.querySelector<HTMLElement>(`[data-key="${key}"]`)?.click());
+const openCategory = (category: string) => click("section:" + category);
+const focusedKey = () => document.querySelector<HTMLElement>("[data-focused]")?.dataset.key;
 
 const openSettings = () => {
   layOutFields();
@@ -59,9 +60,14 @@ const openSettings = () => {
     },
     timers: window,
   });
+  const unwatchBluetooth = vi.fn();
+  const headphones = { address: "02:00:00:00:00:01", connected: true, kind: "audio", name: "Headphones", paired: true };
   const runtime = {
     apps: createStore({ all: [] }),
-    bluetooth: createStore({ adapter: "unavailable", found: [], paired: [] }),
+    bluetooth: {
+      ...createStore({ adapter: "on", found: [], paired: [headphones], pairedLoaded: true }),
+      watch: () => unwatchBluetooth,
+    },
     clock,
     config: launcherConfig,
     inputs: { ...createStore({ sources: [] }), canLearnIpControlInput: () => false },
@@ -103,14 +109,14 @@ const openSettings = () => {
     const passed: (string | undefined)[] = [];
     for (;;) {
       press(KEY.DOWN);
-      const setting = document.querySelector<HTMLElement>("[data-focused]")?.dataset.key?.split(":")[0];
+      const setting = focusedKey()?.split(":")[0];
       if (setting === passed[passed.length - 1]) {
         return passed;
       }
       passed.push(setting);
     }
   };
-  return { clock, open, press, settings, walkDown };
+  return { clock, open, press, settings, unwatchBluetooth, walkDown };
 };
 
 test("moving through the sections draws no page again", () => {
@@ -120,7 +126,7 @@ test("moving through the sections draws no page again", () => {
   const sections = ["section:apps", "section:wallpaper", "section:status", "section:weather"];
   const passed = sections.map(() => {
     press(KEY.DOWN);
-    return document.querySelector<HTMLElement>("[data-focused]")?.dataset.key;
+    return focusedKey();
   });
   expect(passed).toEqual(sections);
   expect(drawClockPage).not.toHaveBeenCalled();
@@ -158,4 +164,29 @@ test("Down follows the rows that the chosen launcher layout shows", () => {
   press(KEY.ENTER);
   expect(settings.getSnapshot().homeLayout).toBe("standard");
   expect(walkDown()).toContain("home-app-layout");
+});
+
+test.each([
+  ["weather", ["weather:change"]],
+  ["bluetooth", ["bluetooth:device:02:00:00:00:00:01", "bluetooth:remove"]],
+])("leaving %s with something open moves the focus back to the section list", async (category, controls) => {
+  const { press } = openSettings();
+  await openCategory(category);
+  for (const control of controls) {
+    await click(control);
+  }
+  press(KEY.IME_CANCEL);
+  for (let presses = 0; presses < 5 && !focusedKey()?.startsWith("section:"); presses++) {
+    press(KEY.LEFT);
+  }
+  expect(focusedKey()).toBe("section:" + category);
+});
+
+test("closing Settings stops the page that was open", async () => {
+  const { press, unwatchBluetooth } = openSettings();
+  await openCategory("bluetooth");
+  press(KEY.BACK);
+  expect(unwatchBluetooth).not.toHaveBeenCalled();
+  press(KEY.BACK);
+  expect(unwatchBluetooth).toHaveBeenCalledTimes(1);
 });
