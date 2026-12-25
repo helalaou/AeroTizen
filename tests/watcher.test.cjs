@@ -1214,6 +1214,57 @@ test("an unseen watched app hands Home over to an app that reports visible", () 
   assert.equal(h.launches.length, 2);
 });
 
+// Seen on a 2025 Frame (Tizen 10): Spotify, Jellyfin and NRK TV run under their app ID but report
+// themselves visible only under a store ID.
+test("Home returns from an app that is left at once and is visible only under another ID", () => {
+  for (const frame of [true, false]) {
+    const h = frame ? ready() : harness({ capability: false });
+    if (!frame) {
+      h.api.onStart();
+      h.advance(8000);
+    }
+    const before = h.launches.length;
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.statuses.set("111", { running: true, visible: false });
+    h.statuses.set("222", { running: true, visible: true });
+    h.control("/apps?ids=AppA,111,222");
+    assert.equal(h.control("/watch?id=AppA&other_ids=111,222").watched, "AppA");
+    h.statuses.set(SELF, { running: true, visible: false });
+    h.advance(600);
+    assert.equal(h.state().watched, "222");
+    assert.equal(h.state().seen, true);
+    h.statuses.set("222", { running: true, visible: false }); // Home pressed within a second
+    h.advance(4500);
+    if (frame) {
+      assert.equal(h.artReplies.length, 1, "Art Mode is still checked first");
+      passFirst(h);
+      h.answerArt("off");
+      h.advance(100);
+    }
+    assert.equal(h.launches.length, before + 1);
+  }
+});
+
+test("other IDs are read only until the app has had time to open, and belong to one app", () => {
+  const h = harness({ capability: false });
+  h.api.onStart();
+  h.advance(8000);
+  const reads = (id) => h.requests.filter((item) => item.options.path.endsWith("/" + id)).length;
+  for (const id of ["AppA", "AppB", "222"]) h.statuses.set(id, { running: true, visible: false });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.control("/watch?id=AppA&other_ids=222");
+  h.advance(11000);
+  const asked = reads("222");
+  assert.ok(asked > 0);
+  h.advance(3000);
+  assert.equal(reads("222"), asked);
+  h.control("/watch?id=AppA&other_ids=222");
+  h.control("/watch?id=AppB");
+  h.advance(3000);
+  assert.equal(reads("222"), asked, "a new app does not keep the IDs of the previous one");
+  assert.equal(h.state().watched, "AppB");
+});
+
 test("Frame TVs keep the Art guard after a watched app closes", () => {
   const h = ready();
   h.statuses.set("AppA", { running: true, visible: false });
@@ -1498,7 +1549,11 @@ test("repeated app query fields cannot clear inventory or an active watch", () =
   h.control("/apps?ids=active.app,other.app");
   h.control("/watch?id=active.app");
   const before = h.control();
-  for (const path of ["/watch?id=other.app&id=second.app", "/apps?ids=other.app&ids=second.app"]) {
+  for (const path of [
+    "/watch?id=other.app&id=second.app",
+    "/watch?id=other.app&other_ids=1&other_ids=2",
+    "/apps?ids=other.app&ids=second.app",
+  ]) {
     assert.equal(h.control(path).error, "Invalid app identifiers");
     const after = h.control();
     assert.deepEqual(after.apps, before.apps);
