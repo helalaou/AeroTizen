@@ -144,7 +144,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               data-page={page}
               data-docked={dockInputs ? "true" : "false"}
               ref={env.rows}
-              style={{ "--home-offset": -scroll + "px", "--apps-end-offset": appsEndOffset + "px" }}
+              style={scrollMode === "offset" ? { transform: `translate3d(0, ${-scroll}px, 0)` } : undefined}
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
                 <Sections definition={definition} env={env} sections={homeSections} />
@@ -168,6 +168,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
                   env={env}
                   controlKey="back-to-top"
                   className={styles.backToTop}
+                  style={{ "--apps-end-offset": appsEndOffset + "px" }}
                   title={t("home.backToTop")}
                   preserveSelection
                 >
