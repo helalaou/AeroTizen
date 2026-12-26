@@ -6,15 +6,19 @@ const { createHomeWatcherService } = loadTypeScript("launcher/src/services/creat
 exports.installHomeWatcher = (context, catalog = appCatalog) => {
   const window = context.window;
   const runtime = window.AeroTizen;
+  const host = {
+    ...window,
+    get webapis() {
+      return window.webapis;
+    },
+    document: context.document,
+    XMLHttpRequest: context.XMLHttpRequest,
+  };
   const service = createHomeWatcherService({
     appId: runtime.config.APP_ID,
     catalog,
     now: () => context.Date?.now() ?? Date.now(),
-    platform: createHomeWatcherPlatform({
-      ...window,
-      document: context.document,
-      XMLHttpRequest: context.XMLHttpRequest,
-    }),
+    platform: createHomeWatcherPlatform(host),
     timers: context,
   });
   runtime.homewatch = service;

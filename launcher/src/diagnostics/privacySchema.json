@@ -243,12 +243,14 @@
   "enums": {
     "action": [
       "/apps",
+      "/covered",
       "/home",
       "/leave",
       "/startup",
       "/watch",
       "apply",
       "backup",
+      "covered",
       "export",
       "hdmi",
       "home",

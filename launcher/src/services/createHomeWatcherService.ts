@@ -3,6 +3,8 @@ import type { HomeWatcherPlatform, HomeWatcherReply, HomeWatcherService } from "
 import { AUTOMATIC_RETURN_OFF_QUERY, HOME_WATCHER_PATHS as PATHS } from "../contracts/homeWatcher";
 import type { AppCatalog } from "../shared/apps/appCatalog";
 
+import { createSamsungBarMonitor } from "./createSamsungBarMonitor";
+
 const REQUEST_TIMEOUT_MS = 1_500;
 const READINESS_REQUEST_TIMEOUT_MS = 750;
 const READINESS_RETRY_DELAY_MS = 200;
@@ -304,6 +306,9 @@ export const createHomeWatcherService = ({
     if (disposed || !platform.available || (path.startsWith(INVENTORY_QUERY) && path !== inventory)) {
       return;
     }
+    if (HANDOFF_PATH.test(path)) {
+      samsungBar.setPaused(path === PATHS.leave);
+    }
     const commandVersion = version ?? (HANDOFF_PATH.test(path) ? ++transition : undefined);
     const superseded = () => {
       if (commandVersion === undefined || commandVersion === transition) {
@@ -351,7 +356,19 @@ export const createHomeWatcherService = ({
       },
     );
   };
+  const samsungBar = createSamsungBarMonitor({
+    closed() {
+      leaving = false;
+      tell(PATHS.home);
+    },
+    isHidden: () => platform.isHidden(),
+    loadReader: (ready) => platform.loadForegroundReader(ready),
+    now,
+    opened: () => tell(PATHS.covered, undefined, undefined, false),
+    timers,
+  });
   const unwatch = platform.subscribeVisibility(() => {
+    samsungBar.update();
     if (!disposed && !platform.isHidden()) {
       leaving = false;
       tell(PATHS.home);
@@ -443,6 +460,7 @@ export const createHomeWatcherService = ({
       starting = undefined;
       [...requests].forEach((cancel) => cancel());
       requests.clear();
+      samsungBar.dispose();
       unwatch();
     },
   };

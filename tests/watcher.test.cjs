@@ -1728,6 +1728,55 @@ test("a second service instance that cannot own the port never watches", () => {
   assert.equal(h.requests.length, 0, "a duplicate never polls the TV");
 });
 
+// Measured on a 2021 QN93A (Tizen 6.0): Samsung Home covers the app, which still reports itself visible.
+function coveredApp(capability = false) {
+  const h = harness({ capability });
+  h.api.onStart();
+  if (capability) h.setArt("off");
+  h.advance(20000);
+  h.launches.length = 0;
+  h.control("/apps?ids=AppA");
+  h.control("/watch?id=AppA");
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.advance(10000);
+  assert.equal(h.state().seen, true);
+  assert.equal(h.launches.length, 0, "the visible app alone never returns");
+  return h;
+}
+
+test("Samsung Home over a visible app returns to the launcher when the launcher reports it", () => {
+  const h = coveredApp();
+  h.control("/covered");
+  assert.equal(h.launches.length, 1);
+  assert.match(h.state().last, /home pressed in AppA/);
+  h.control("/covered");
+  assert.equal(h.launches.length, 1, "the launch cooldown still applies");
+});
+
+test("a covered report respects Samsung Home, automatic return, Native Home and Frame checks", () => {
+  const left = coveredApp();
+  left.control("/leave");
+  left.control("/covered");
+  assert.equal(left.launches.length, 0, "Samsung Home was opened on purpose");
+
+  const off = coveredApp();
+  off.control("/watch?id=AppA&return=0");
+  off.control("/covered");
+  assert.equal(off.launches.length, 0, "automatic return is off");
+
+  const native = coveredApp();
+  assert.equal(native.handoff("hold").code, 200);
+  assert.equal(native.handoff("native").code, 200);
+  native.control("/covered");
+  assert.equal(native.launches.length, 0, "Native Home owns the button");
+
+  const frame = coveredApp(true);
+  frame.control("/covered");
+  frame.advance(10000);
+  assert.equal(frame.launches.length, 0, "a Frame keeps its own checks");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {

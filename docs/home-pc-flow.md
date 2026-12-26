@@ -12,6 +12,8 @@ Both Home options run on the TV after setup and work without root.
 - Return works from Samsung Home and Netflix on tested TVs. YouTube, Prime Video,
   Stremio, Spotify and HbbTV apps can leave the TV on Samsung Home because they
   do not report visibility. Use **Back** or open aerotizen from the Samsung app row.
+- On 2021 TVs (Tizen 6.0), Samsung Home opens as a bar over the app. The bar appears for a few
+  seconds before aerotizen returns.
 - The watcher pauses in Live TV and YouTube. On the tested Frame, Native Home
   returned from both.
 - The watcher waits while Art Mode is active or if the TV does not report its Art
