@@ -34,6 +34,8 @@ const LONG_HEADER_BYTES = BASE_HEADER_BYTES + LONG_LENGTH_BYTES;
 const MAX_FRAME_HEADER_BYTES = LONG_HEADER_BYTES + WEBSOCKET_MASK_BYTES;
 const OPCODES = { continuation: 0, text: 1, close: 8, ping: 9, pong: 10 } as const;
 
+const ART_CHANGED_EVENTS = ["art_mode_changed", "artmode_changed"]; // the first is what a 2025 The Frame sends
+
 type ServiceTimer = ReturnType<typeof setTimeout>;
 export type ArtModeStatus = "unknown" | "on" | "off";
 
@@ -411,8 +413,12 @@ const createArtMode = (input: ArtModeOptions | null = {}): ArtModeClient => {
     // Broadcast events can veto a launch, but only a correlated query can allow it.
     if (reply.event === "go_to_standby") {
       invalidate("standby-event");
-    } else if ((statusEvent || reply.event === "artmode_changed") && value === "on") {
-      invalidate("art-on-event", "on");
+    } else if (statusEvent || ART_CHANGED_EVENTS.indexOf(String(reply.event)) >= 0) {
+      if (value === "on") {
+        invalidate("art-on-event", "on");
+      } else if (value === "off" && state.artMode === "on") {
+        requestArt(conn); // the TV was turned on: ask now, not at the next poll
+      }
     }
   }
   function receive(connection: ArtConnection, chunk: Buffer) {
