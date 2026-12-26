@@ -367,11 +367,12 @@ Edit `launcher/src/shared/apps/appCatalog.json`. It is bundled through typed imp
 so loading the catalogue does not make an asynchronous request. Keep one record per app:
 
 - `key` identifies the catalogue record; `name` makes it easy to find and review.
-- `variants` pairs verified Tizen `appId` and Samsung `storeId` values. Keep IDs as
-  strings. Each store variant requires both fields. Add variants from TV captures
-  or primary project/store metadata; do not guess missing IDs. Keep records sorted by key.
+- Each variant pairs a verified Tizen `appId` with an ordered list of Samsung `storeIds`.
+  Keep IDs as strings. Put the default ID first. Continue Watching tries other IDs
+  in order when a feed is empty. Add IDs from TV captures or primary project/store
+  metadata; do not guess missing IDs. Keep records sorted by key.
 - `sideloaded: true` marks verified sideloaded apps such as TizenBrew and AIOStreams,
-  which have an app ID and no store ID. These IDs are accepted during discovery even
+  which have an app ID and an empty `storeIds` list. These IDs are accepted during discovery even
   when the package does not match the Samsung store package format.
 - `preloaded: true` marks native apps whose discovery and Home watcher use the
   Samsung store ID. Existing Netflix and Prime Video mappings are kept here.

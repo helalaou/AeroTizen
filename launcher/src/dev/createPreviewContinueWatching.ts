@@ -127,7 +127,7 @@ export const previewContinueSources = Object.freeze(
     .sort((left, right) => left.localeCompare(right))
     .map((name) => {
       const id = previewAppId(name);
-      return Object.freeze({ id, name, icon: previewAppIcons[id], storeId: id, status: "" });
+      return Object.freeze({ id, name, icon: previewAppIcons[id], storeIds: Object.freeze([id]), status: "" });
     }),
 );
 
