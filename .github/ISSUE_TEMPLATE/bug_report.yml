@@ -21,7 +21,7 @@ body:
       label: Steps to reproduce
       description: Include the remote buttons or CLI commands you used, and whether this followed a restart or update.
       placeholder: |-
-        1. Open AeroTizen.
+        1. Open aerotizen.
         2. ...
     validations:
       required: true

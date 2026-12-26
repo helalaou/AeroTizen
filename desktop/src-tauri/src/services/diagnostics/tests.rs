@@ -252,13 +252,18 @@ async fn offline_export_keeps_selected_tv_versions_and_omits_profile_identifiers
 
 #[test]
 fn native_eligibility_rejection_survives_receipt_and_activity_filters() {
-    let receipt = Privacy::default().receipt(&json!({
-        "native_result": {"Success": false, "Error": "Installed AeroTizen is not eligible for native Home."}
-    }));
-    assert_eq!(
-        receipt["native_result"]["Error"],
-        "home_eligibility_rejected"
-    );
+    for name in ["AeroTizen", "aerotizen"] {
+        let receipt = Privacy::default().receipt(&json!({
+            "native_result": {
+                "Success": false,
+                "Error": format!("Installed {name} is not eligible for native Home.")
+            }
+        }));
+        assert_eq!(
+            receipt["native_result"]["Error"],
+            "home_eligibility_rejected"
+        );
+    }
     let events = parse_activity(
         r#"[{"id":1,"timestamp":"2026-11-24T20:00:00Z","action":"homeApply",
              "outcome":"failed","code":"home_eligibility_rejected"}]"#,

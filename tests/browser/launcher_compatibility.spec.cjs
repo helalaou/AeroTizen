@@ -10,7 +10,7 @@ test("the packaged launcher starts, moves focus and checks for updates without s
   });
   await page.route("https://**/*", (route) => route.fulfill({ body: "{}" }));
   await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
-  await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
+  await page.route("https://api.github.com/repos/helalaou/aerotizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
   );
   await page.addInitScript(() => {
@@ -135,7 +135,7 @@ test("the first start after an update from the TV shows both versions once", asy
 });
 
 test("the packaged launcher refuses an update without a valid signature", async ({ page }) => {
-  const release = "https://github.com/helalaou/AeroTizen/releases/download/launcher-v99.0.0/";
+  const release = "https://github.com/helalaou/aerotizen/releases/download/launcher-v99.0.0/";
   const manifest = { schema_version: 1, version: "99.0.0", min_installed_version: "3.8.0", sha256: "0".repeat(64) };
   const downloads = [];
   await page.route("https://**/*", (route) => route.fulfill({ json: [] }));

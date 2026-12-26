@@ -24,7 +24,7 @@ pub async fn acquire(directory: &Path, host: &str) -> AppResult<TvSessionLock> {
 fn unavailable() -> AppError {
     AppError::new(
         "connection_failed",
-        "Could not access this TV session. Close other AeroTizen sessions and retry.",
+        "Could not access this TV session. Close other aerotizen sessions and retry.",
     )
 }
 

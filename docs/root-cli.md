@@ -149,7 +149,7 @@ the authorised SDB session. It never enters a shared SDB upload. The SDK process
 creates its own mode-0600 input inside a mode-0700 directory and removes it afterward.
 SDB uploads are owned by user 5001, so private SDB files cannot be read by SDK user 901.
 
-All AeroTizen PC access retains the per-device session lock, including bridge
+All aerotizen PC access retains the per-device session lock, including bridge
 management. A bad certificate or token never falls back to direct SDB. Root pairing
 data is separate from the launcher and its settings. Native Home's existing saved
 configuration remains under its own backup workflow.

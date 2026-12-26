@@ -38,7 +38,7 @@ test(`performance mode persists and stops wallpapers and UI transitions in ${the
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-performance-mode", "true");
   await expect(blob).toHaveCSS("animation-name", "none");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(page.locator("vite-error-overlay")).toHaveCount(0);
   await page.locator("#gear").click();
   await openCategory(page, "appearance");

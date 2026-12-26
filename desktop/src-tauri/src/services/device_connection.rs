@@ -149,7 +149,7 @@ enum ConnectFailure {
 fn connection_failed() -> AppError {
     AppError::new(
         "connection_failed",
-        "Could not connect. Check the TV address, Developer Mode and Host PC IP. Also allow AeroTizen Desktop to access the local network in system settings.",
+        "Could not connect. Check the TV address, Developer Mode and Host PC IP. Also allow aerotizen Desktop to access the local network in system settings.",
     )
 }
 

@@ -11,7 +11,7 @@ import pytest
 
 from aerotizen import releases
 
-REPO = "helalaou/AeroTizen"
+REPO = "helalaou/aerotizen"
 API = f"https://api.github.com/repos/{REPO}/releases"
 
 

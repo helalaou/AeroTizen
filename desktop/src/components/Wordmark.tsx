@@ -1,9 +1,9 @@
-// AeroTizen wordmark: Nunito ExtraBold outlines (SIL OFL) with a violet
+// aerotizen wordmark: Nunito ExtraBold outlines (SIL OFL) with a violet
 // tittle over the "i". Letters inherit currentColor from the brand surface.
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="-0.5 -106.7 613.6 114.1" role="img" aria-label="AeroTizen" focusable="false">
-      <title>AeroTizen</title>
+    <svg className={className} viewBox="-0.5 -106.7 613.6 114.1" role="img" aria-label="aerotizen" focusable="false">
+      <title>aerotizen</title>
       <path
         fill="currentColor"
         transform="translate(0.00 0) scale(0.14184 -0.14184)"

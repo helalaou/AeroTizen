@@ -38,7 +38,7 @@ export function SidebarActions({ samsung, logsActive, logsDisabled, onLogs, onAb
       <NavLink
         component="button"
         type="button"
-        label="About AeroTizen"
+        label="About aerotizen"
         leftSection={<Info size={18} />}
         onClick={onAbout}
       />

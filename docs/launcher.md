@@ -3,7 +3,7 @@
 These controls are for launcher 2.7.0.
 
 Use **Home** for favourites and **All apps** for the installed apps. Hold **OK**
-on a tile to move it or add it to or remove it from Home. AeroTizen uses artwork
+on a tile to move it or add it to or remove it from Home. aerotizen uses artwork
 from the TV. If artwork is unavailable, the tile shows the app icon and name.
 
 | All apps | Settings |
@@ -33,10 +33,10 @@ These browser previews use sample data.
   a name and remove them. Put the device in pairing mode, select **Search** next to
   **Add a device**, then **Pair** next to the device. Select **Manage** next to a paired
   device to rename or remove it; Samsung's own settings can't remove a paired device.
-  A new name shows only in AeroTizen, not in Samsung's menus, and removing the device
+  A new name shows only in aerotizen, not in Samsung's menus, and removing the device
   forgets it. A paired device that isn't connected usually connects when you press one
   of its buttons.
-- **Language.** Choose the language for AeroTizen.
+- **Language.** Choose the language for aerotizen.
 - **About this TV.** See the TV's model, software version, memory, storage,
   panel resolution and network connection. IP and MAC addresses stay hidden until
   you select **Show addresses**.
@@ -56,10 +56,10 @@ The launcher finds apps that declare a Samsung Continue Watching feed. It can re
 these feeds on the TV without opening the apps or using root. Empty feeds add no
 cards. The launcher disables choices whose app IDs it cannot match.
 
-The row refreshes on startup, on return to AeroTizen, and when you change app
+The row refreshes on startup, on return to aerotizen, and when you change app
 selections. Empty feeds get two short retries during a normal refresh and up to
 five minutes of retries at startup. The retries stop when data arrives, when you
-leave AeroTizen, or when you switch the feature off. Viewing records stay in memory.
+leave aerotizen, or when you switch the feature off. Viewing records stay in memory.
 
 Each app provides the activity times and launch data for its cards. Old records and
 approximate times can appear. Records with unknown times sort last, and different

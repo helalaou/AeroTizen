@@ -2,7 +2,7 @@
 // restart looks like the TV turning on and opens the launcher over whatever is on screen.
 export interface WatchSession {
   readonly apps: readonly string[];
-  // Whether AeroTizen may come back over other screens, as chosen in Settings.
+  // Whether aerotizen may come back over other screens, as chosen in Settings.
   readonly automaticReturn: boolean;
   readonly leaving: boolean;
   readonly seen: boolean;

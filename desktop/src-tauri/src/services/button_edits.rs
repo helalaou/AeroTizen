@@ -180,7 +180,7 @@ fn verified_assignment(
         .app_id
         .as_deref()
         .filter(|id| *id == LAUNCHER_APP_ID)
-        .map(|_| "AeroTizen".into());
+        .map(|_| "aerotizen".into());
     Ok(saved)
 }
 

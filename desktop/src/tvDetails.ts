@@ -1,7 +1,7 @@
 import type { RootAccessStatus, SavedTv } from "./contracts";
 
 const UNAVAILABLE = "Unavailable";
-export const GITHUB_REPO_URL = "https://github.com/helalaou/AeroTizen";
+export const GITHUB_REPO_URL = "https://github.com/helalaou/aerotizen";
 const GITHUB_ISSUE_URL = `${GITHUB_REPO_URL}/issues/new`;
 const GITHUB_BUG_TEMPLATE = "bug_report.yml";
 const VERSION = /^\d{1,3}(?:\.\d{1,3}){1,2}$/;
@@ -11,7 +11,7 @@ const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const ARCHITECTURES = new Set(["arm", "armv7", "armv7l", "aarch64", "arm64", "x86", "x86_64", "x64", "ia32"]);
 const HOME_APP_NAMES = new Map([
   ["com.samsung.tv.csfs", "Samsung Home"],
-  ["DclHome001.Home", "AeroTizen"],
+  ["DclHome001.Home", "aerotizen"],
   ["org.tizen.tv-viewer", "TV viewer"],
 ]);
 
@@ -87,7 +87,7 @@ export function githubReport(profile: SavedTv, desktopVersion?: string): string 
     ["Desktop app version", matches(desktopVersion, VERSION)],
   ];
   if (version) rows.push(["Root access version", version]);
-  const lines = ["### AeroTizen TV details", ""];
+  const lines = ["### aerotizen TV details", ""];
   return [...lines, ...rows.map(([label, value]) => `- ${label}: ${value}`), ""].join("\n");
 }
 

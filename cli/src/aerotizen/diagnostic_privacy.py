@@ -354,7 +354,7 @@ def error_code(value):
         ("control service did not become ready", "home_service_unavailable"),
         ("its control service is unavailable", "home_service_unavailable"),
         ("The Home control service is incompatible", "home_service_incompatible"),
-        ("Installed AeroTizen is not eligible for native Home", "home_eligibility_rejected"),
+        ("Installed aerotizen is not eligible for native Home", "home_eligibility_rejected"),
         ("required library is unavailable", "home_library_unavailable"),
         ("required function is unavailable", "home_entrypoint_unavailable"),
         ("final Home/watcher verification failed", "home_final_verification_failed"),

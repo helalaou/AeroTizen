@@ -20,7 +20,7 @@ from pathlib import Path, PurePosixPath
 
 from aerotizen import __version__
 
-DEFAULT_REPOSITORY = "helalaou/AeroTizen"
+DEFAULT_REPOSITORY = "helalaou/aerotizen"
 APP_ID = "DclHome001.Home"
 PACKAGE_ID = "DclHome001"
 MAX_JSON_BYTES = 2 * 1024 * 1024
@@ -57,7 +57,7 @@ class LauncherRelease:
     def download(self, destination):
         if version_key(__version__) < version_key(self.min_cli_version):
             raise ReleaseError(
-                f"Launcher {self.version} needs AeroTizen CLI {self.min_cli_version} or newer. "
+                f"Launcher {self.version} needs aerotizen CLI {self.min_cli_version} or newer. "
                 f"Your CLI is {__version__}; update it first."
             )
         data = _read_url(self.asset_url, MAX_PACKAGE_BYTES)
@@ -131,7 +131,7 @@ def _release_api(repository):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) or any(
         part in (".", "..") for part in repository.split("/")
     ):
-        raise ReleaseError("Release repository must be OWNER/REPO, for example helalaou/AeroTizen.")
+        raise ReleaseError("Release repository must be OWNER/REPO, for example helalaou/aerotizen.")
     return f"https://api.github.com/repos/{repository}/releases"
 
 

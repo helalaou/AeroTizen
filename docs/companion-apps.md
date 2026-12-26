@@ -1,11 +1,11 @@
-# Apps that pair well with AeroTizen
+# Apps that pair well with aerotizen
 
-These are free, open-source projects that we use alongside AeroTizen and find really
+These are free, open-source projects that we use alongside aerotizen and find really
 useful. They're made and maintained by other people, so all the credit goes to them.
 If one of them helps you, consider starring the project or saying thanks there.
 
-> **Please read first.** These apps are not part of AeroTizen. We don't build, host or
-> review their code, and AeroTizen doesn't depend on them. We only link to their
+> **Please read first.** These apps are not part of aerotizen. We don't build, host or
+> review their code, and aerotizen doesn't depend on them. We only link to their
 > official releases. Install them at your own risk, download them only from the links
 > below, and check the file against the checksum we list. If something goes wrong with
 > one of them, please report it to that project rather than here.
@@ -23,7 +23,7 @@ Samsung TVs that blocks video ads and can skip sponsored segments with
 **Tested:** TizenTube 2.1.1 (`TizenTubeCobalt.wgt`) on a 2024 DU7200 (Tizen 9.0),
 December 2026.
 
-TizenTube asks for partner-level privileges, so it needs partner certificates. AeroTizen
+TizenTube asks for partner-level privileges, so it needs partner certificates. aerotizen
 can create them for you, and they're kept separately from the ones the launcher uses.
 
 1. Download `TizenTubeCobalt.wgt` from the
@@ -82,7 +82,7 @@ Sunshine on a PC with an RTX 3080, December 2026.
    ./aerotizen --tv TV_IP install ./Moonlight.wgt
    ```
 
-5. Open it from AeroTizen and pick your PC. Moonlight shows a PIN; enter it in
+5. Open it from aerotizen and pick your PC. Moonlight shows a PIN; enter it in
    Sunshine's web page on the PC to pair them.
 
 **Good to know:**
@@ -108,5 +108,5 @@ ads, which is what TizenTube is for. The steps are in
 
 ## Suggest an app
 
-Know an open-source Tizen app that pairs well with AeroTizen? Open an issue with a
+Know an open-source Tizen app that pairs well with aerotizen? Open an issue with a
 link, what it does, and the TV you tested it on.

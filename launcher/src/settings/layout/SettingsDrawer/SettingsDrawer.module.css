@@ -63,19 +63,19 @@
   padding: 0 10px 5px 21px;
 }
 
-.kicker {
-  font-size: 12px;
-  color: var(--settings-muted);
-  letter-spacing: 2.8px;
-  font-weight: 600;
+.wordmark {
+  display: block;
+  width: 138px;
+  height: auto;
 }
 
 .sidebarTitle {
-  font-size: 31px;
+  color: var(--settings-subtitle);
+  font-size: 22px;
   font-weight: 500;
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
-  margin: 7px 0 22px;
+  margin: 11px 0 17px;
 }
 
 .menu {

@@ -757,7 +757,7 @@ test("a restarted service still leaves other screens alone while automatic retur
   assert.equal(h.launches.length, 0);
 });
 
-test("a service restarted in standby still opens AeroTizen once the TV is on", () => {
+test("a service restarted in standby still opens aerotizen once the TV is on", () => {
   const session = {};
   const before = sleepWithReturnOff({ session });
   before.api.onExit();
@@ -772,7 +772,7 @@ test("a service restarted in standby still opens AeroTizen once the TV is on", (
   assert.equal(h.launches.length, 1, "later screens are not covered");
 });
 
-test("with automatic return off, AeroTizen opens at startup but never covers another screen", () => {
+test("with automatic return off, aerotizen opens at startup but never covers another screen", () => {
   for (const capability of [false, true]) {
     const h = harness({ capability });
     h.api.onStart();
@@ -812,7 +812,7 @@ function sleepWithReturnOff(options = {}) {
   return h;
 }
 
-test("with automatic return off, turning the TV on opens AeroTizen once", () => {
+test("with automatic return off, turning the TV on opens aerotizen once", () => {
   const h = sleepWithReturnOff();
   const before = h.launches.length;
   h.setPowerState("on");

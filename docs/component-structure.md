@@ -458,7 +458,7 @@ a device** stays at the top. **Manage** opens a paired device's actions; Back cl
 removal prompt, then the actions. Devices that share a name also show their address.
 
 Tizen cannot rename a remote device. Local names live in the `bluetoothNames`
-preference, keyed by upper-case MAC address, and appear only in AeroTizen.
+preference, keyed by upper-case MAC address, and appear only in aerotizen.
 Removing a device also deletes its name. The development preview supplies a sample
 adapter through `PlatformOverrides.bluetooth`; elsewhere a browser has no Bluetooth API
 and the pane says Bluetooth is unavailable.

@@ -36,12 +36,12 @@ impl Device for HomeDevice<'_> {
                 .await
                 .map_err(|_| {
                     home_protocol::failed(
-                        "Could not start AeroTizen. Open it on the TV, then retry.",
+                        "Could not start aerotizen. Open it on the TV, then retry.",
                     )
                 })?
                 .map_err(|_| {
                     home_protocol::failed(
-                        "Could not start AeroTizen. Open it on the TV, then retry.",
+                        "Could not start aerotizen. Open it on the TV, then retry.",
                     )
                 })?;
         }

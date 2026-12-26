@@ -18,7 +18,17 @@ def test_contributors_are_ordered_by_first_merged_pr_without_maintainers(monkeyp
         ("later", "2026-10-22T00:00:00Z"),
     ]
     monkeypatch.setattr(uc, "merged_pull_authors", lambda repo: pulls)
-    assert uc.contributors("helalaou/AeroTizen") == ["early", "later"]
+    monkeypatch.setattr(uc, "CREDITED", ())
+    assert uc.contributors("helalaou/aerotizen") == ["early", "later"]
+
+
+def test_credited_people_are_listed_once_by_date(monkeypatch):
+    pulls = [("early", "2026-10-21T00:00:00Z"), ("later", "2026-10-23T00:00:00Z")]
+    monkeypatch.setattr(uc, "merged_pull_authors", lambda repo: pulls)
+    monkeypatch.setattr(
+        uc, "CREDITED", (("helped", "2026-10-22T00:00:00Z"), ("later", "2026-10-24T00:00:00Z"))
+    )
+    assert uc.contributors("helalaou/aerotizen") == ["early", "helped", "later"]
 
 
 def test_update_replaces_only_the_marked_block_and_wraps_rows():

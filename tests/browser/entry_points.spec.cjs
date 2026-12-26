@@ -17,7 +17,7 @@ for (const [name, url] of [
       );
     });
     await page.goto(url);
-    await expect(page).toHaveTitle(/AeroTizen/);
+    await expect(page).toHaveTitle("aerotizen");
     const cards = page.locator("#grid > [data-id]");
     await expect(cards).toHaveCount(2);
     await expect(cards.first()).toBeFocused();

@@ -48,7 +48,7 @@ interface LaunchCandidate {
 
 interface WatcherState {
   apps: string[];
-  // Off when the viewer asked AeroTizen not to come back over other screens. The launcher sends it.
+  // Off when the viewer asked aerotizen not to come back over other screens. The launcher sends it.
   automaticReturn: boolean;
   epoch: number;
   guard: {
@@ -207,7 +207,7 @@ const SLOW_SCAN_MS = 4000; // longer inventory scans are logged so slow TVs show
 const CAPABILITY_RETRY_MS = 5000;
 const POWER_POLL_INTERVAL_MS = 2000; // how often to look for standby while automatic return is off
 const SUSPEND_GAP_MS = 15000; // polls this far apart mean the TV suspended the service in standby
-const WAKE_OPEN_WINDOW_MS = 60000; // after the TV wakes, AeroTizen may open once within this time
+const WAKE_OPEN_WINDOW_MS = 60000; // after the TV wakes, aerotizen may open once within this time
 const WATCHER_POLL_INTERVAL_MS = 300;
 const GUARD_HISTORY_LIMIT = 100;
 const MAX_MODE_REQUEST_CHARACTERS = 4096;
@@ -258,7 +258,7 @@ let savedSession: WatchSession | null = null; // read from storage, not applied 
 let sessionText = "";
 let handedOff = false; // the launcher has spoken to this instance, so it knows better than the saved session
 let slept = false; // the TV went to standby, or a Frame showed art, and hasn't been turned on since
-let wakeUntil = 0; // with automatic return off, AeroTizen may still open until this time
+let wakeUntil = 0; // with automatic return off, aerotizen may still open until this time
 let lastTickAt = 0;
 let powerReadAt = 0;
 let homeReady = false; // the saved Home mode has been read; until then every watch is refused
@@ -1092,7 +1092,7 @@ function tick() {
         return;
       }
       // While the TV type is unknown, a partial scan can identify a visible app.
-      // Wait for a complete scan before using it to open AeroTizen.
+      // Wait for a complete scan before using it to open aerotizen.
       const allowPartial = !isFrame() && (state.guard.capability !== "unknown" || result.visible !== null);
       if ((result.complete || allowPartial) && !standAside(result, null, visibleOnly)) {
         launchSelf("covered without an app");

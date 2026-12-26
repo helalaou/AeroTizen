@@ -10,10 +10,10 @@ import { HomeBackupDialog } from "./HomeBackupDialog";
 import type { RestoreHomeBackup } from "./HomeBackupDialog";
 
 const HOME_STATUS: Record<HomeRoutingMode, string> = {
-  watcher: "AeroTizen reopens after Samsung Home",
-  native: "AeroTizen opens directly",
-  hold: "AeroTizen Home is on hold",
-  blocked: "AeroTizen Home is blocked",
+  watcher: "aerotizen reopens after Samsung Home",
+  native: "aerotizen opens directly",
+  hold: "aerotizen Home is on hold",
+  blocked: "aerotizen Home is blocked",
 };
 
 function originalBackupLabel(backup: HomeBackup | undefined): string {
@@ -103,7 +103,7 @@ export function HomeAndStartupView({
             <Group justify="space-between" gap="sm">
               <Stack gap="xs" aria-live="polite">
                 <Title id="home-mode" order={2} size="h3">
-                  {profile.launcher_version === null ? "AeroTizen is not installed" : homeStatus}
+                  {profile.launcher_version === null ? "aerotizen is not installed" : homeStatus}
                 </Title>
                 {backupNotice && (
                   <Text size="sm" c="dimmed">
@@ -111,7 +111,7 @@ export function HomeAndStartupView({
                   </Text>
                 )}
               </Stack>
-              {canSetUpHome && <Button onClick={() => setShowApply(true)}>Use AeroTizen for Home and startup</Button>}
+              {canSetUpHome && <Button onClick={() => setShowApply(true)}>Use aerotizen for Home and startup</Button>}
             </Group>
           </Paper>
           {rootStatus(profile) === "Yes" ? (

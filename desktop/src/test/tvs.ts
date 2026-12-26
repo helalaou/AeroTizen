@@ -148,7 +148,7 @@ export const testButtonMappings: Extract<ButtonMappings, { status: "ready" }> = 
   ],
 };
 export const testButtonApps: ButtonTargetApp[] = [
-  { id: "DclHome001.Home", name: "AeroTizen" },
+  { id: "DclHome001.Home", name: "aerotizen" },
   { id: "test.Stremio", name: "Stremio" },
   { id: "test.YouTube", name: "YouTube" },
 ];
@@ -162,7 +162,7 @@ function originalButton(button: string): TvButtonMapping {
   return { button, mode: "default", app_id: null, app_name: null, active: false };
 }
 export const testPackages: TvAppPackage[] = [
-  { id: "DclHome001", name: "AeroTizen", apps: ["AeroTizen"], protected: true, revision: "1".repeat(64) },
+  { id: "DclHome001", name: "aerotizen", apps: ["aerotizen"], protected: true, revision: "1".repeat(64) },
   {
     id: "Abcdefghij",
     name: "Player",
@@ -421,7 +421,7 @@ export function testService(): DesktopService {
     reviewLauncherRemoval: async (id, signal) => {
       signal.throwIfAborted();
       const version = profiles.get(id)?.launcher_version;
-      if (!version) throw new Error("The AeroTizen installation changed.");
+      if (!version) throw new Error("The aerotizen installation changed.");
       return { version, revision: testBackupSha256 };
     },
     removeLauncher: async (id, revision, confirmed) => {

@@ -11,7 +11,7 @@ function release(version: string) {
     body: "### Features\n* Published change.",
     assets: ["launcher-release.json", `aerotizen-launcher-${version}.wgt`].map((name) => ({
       name,
-      browser_download_url: `https://github.com/helalaou/AeroTizen/releases/download/${tag}/${name}`,
+      browser_download_url: `https://github.com/helalaou/aerotizen/releases/download/${tag}/${name}`,
     })),
   };
 }
@@ -37,8 +37,8 @@ describe("Published simulator releases", () => {
     expect(result[0]?.sections[0]?.changes).toEqual(["Published change."]);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
-      "https://api.github.com/repos/helalaou/AeroTizen/releases?per_page=100&page=1",
-      "https://api.github.com/repos/helalaou/AeroTizen/releases?per_page=100&page=2",
+      "https://api.github.com/repos/helalaou/aerotizen/releases?per_page=100&page=1",
+      "https://api.github.com/repos/helalaou/aerotizen/releases?per_page=100&page=2",
     ]);
     expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ credentials: "omit", redirect: "error", cache: "no-store" });
     expect(fetcher.mock.calls[0]?.[1]?.headers).toEqual({ Accept: "application/vnd.github+json" });

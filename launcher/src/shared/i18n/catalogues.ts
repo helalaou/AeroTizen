@@ -10,11 +10,13 @@ import gsw from "./gsw.json";
 import he from "./he.json";
 import id from "./id.json";
 import it from "./it.json";
+import ko from "./ko.json";
 import ptBR from "./pt-BR.json";
 import ptPT from "./pt-PT.json";
 import ru from "./ru.json";
 import tr from "./tr.json";
 import vi from "./vi.json";
+import zhCN from "./zh-CN.json";
 
 export type MessageKey = keyof typeof en;
 
@@ -30,11 +32,13 @@ const swissGerman = { name: "Schwiizerdütsch", messages: gsw };
 const hebrew = { name: "עברית", messages: he, direction: "rtl" as const };
 const indonesian = { name: "Bahasa Indonesia", messages: id };
 const italian = { name: "Italiano", messages: it };
+const korean = { name: "한국어", messages: ko };
 const brazilianPortuguese = { name: "Português (Brasil)", messages: ptBR };
 const europeanPortuguese = { name: "Português (Portugal)", messages: ptPT };
 const russian = { name: "Русский", messages: ru };
 const turkish = { name: "Türkçe", messages: tr };
 const vietnamese = { name: "Tiếng Việt", messages: vi };
+const simplifiedChinese = { name: "简体中文", messages: zhCN };
 
 export const catalogues: Readonly<
   Record<string, { name: string; messages: Partial<Record<MessageKey, string>>; direction?: "rtl" }>
@@ -51,11 +55,13 @@ export const catalogues: Readonly<
   he: hebrew,
   id: indonesian,
   it: italian,
+  ko: korean,
   "pt-BR": brazilianPortuguese,
   "pt-PT": europeanPortuguese,
   ru: russian,
   tr: turkish,
   vi: vietnamese,
+  "zh-CN": simplifiedChinese,
 };
 export const fallbackLanguage = "en";
 

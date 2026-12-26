@@ -1,7 +1,7 @@
 import type { LauncherRelease } from "../contracts";
 import { nativeService } from "../services/native";
 
-const REPOSITORY = "helalaou/AeroTizen";
+const REPOSITORY = "helalaou/aerotizen";
 const RELEASES_URL = `https://api.github.com/repos/${REPOSITORY}/releases`;
 const DOWNLOAD_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;
 const TAG_PREFIX = "launcher-v";
