@@ -105,6 +105,7 @@ const homewatch =
     now: () => Date.now(),
     platform: createHomeWatcherPlatform(window),
     timers: window,
+    watcherIds: (id) => runtime.apps?.watcherIds(id) ?? [],
   });
 runtime.homewatch = homewatch;
 const nativeNavigation =

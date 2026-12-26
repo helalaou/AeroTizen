@@ -622,6 +622,17 @@ test("handoffs carry the automatic return choice, and changing it tells the serv
   ]);
 });
 
+test("a watched app is sent with the other IDs that the TV may use for it", () => {
+  const h = harness();
+  h.A.watcherIds = (id) => [id, "111", "222"];
+  h.A.homewatch.setAutomaticReturn(false);
+  const opened = [];
+  h.A.homewatch.watch("AppA", () => opened.push("AppA"));
+  assert.equal(h.requests[1].url, "http://127.0.0.1:47790/watch?id=AppA&other_ids=111,222&return=0");
+  h.requests[1].reply({ watched: "AppA" });
+  assert.deepEqual(opened, ["AppA"]);
+});
+
 test("typed watcher remains idle after readiness and retains request deadlines", () => {
   const h = harness({ version: "10.0" });
   h.A.homewatch.start();
