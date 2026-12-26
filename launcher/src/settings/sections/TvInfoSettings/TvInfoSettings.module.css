@@ -7,7 +7,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-gap: 28px 40px;
   align-items: start;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   line-height: 1.4;
 }
 
@@ -20,7 +20,7 @@
 .title {
   margin: 0 0 10px;
   color: var(--settings-subtitle);
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale));
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;

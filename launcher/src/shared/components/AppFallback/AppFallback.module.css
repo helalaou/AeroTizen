@@ -17,15 +17,15 @@
 }
 
 .favourite {
-  --fallback-label-size: 19px;
-  --fallback-label-line-height: 21px;
+  --fallback-label-size: calc(19px * var(--text-scale));
+  --fallback-label-line-height: calc(21px * var(--text-scale));
 
   padding: 12px;
 }
 
 .source {
-  --fallback-label-size: 18px;
-  --fallback-label-line-height: 21px;
+  --fallback-label-size: calc(18px * var(--text-scale));
+  --fallback-label-line-height: calc(21px * var(--text-scale));
 
   padding: 14px;
 }

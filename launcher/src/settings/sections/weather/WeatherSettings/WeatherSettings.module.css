@@ -8,7 +8,7 @@
 
 .searchControls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-columns: minmax(0, 1fr) calc(200px * var(--text-scale));
   grid-gap: 12px;
 }
 
@@ -25,7 +25,7 @@
 
 .automatic {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: calc(240px * var(--text-scale)) minmax(0, 1fr);
   grid-gap: 24px;
   align-items: center;
   margin-top: 20px;
@@ -34,6 +34,6 @@
 .hint {
   margin: 0;
   color: var(--settings-subtitle);
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   line-height: 1.3;
 }

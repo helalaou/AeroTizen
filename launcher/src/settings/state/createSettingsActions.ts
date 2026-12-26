@@ -85,6 +85,7 @@ export const createSettingsActions = (
       });
     },
     setTheme: (theme) => commit({ theme }),
+    setTextSize: (textSize) => commit({ textSize }),
     setAutomaticReturn: (automaticReturn) => commit({ automaticReturn }),
     setPerformanceMode: (performanceMode) => commit({ performanceMode }, services.applyBackground),
     setWeatherPhoto: (weatherPhoto) => commit({ weatherPhoto }, services.applyBackground),

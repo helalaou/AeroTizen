@@ -76,9 +76,9 @@
 .shortcut {
   position: relative;
   z-index: 1;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
+  width: calc(64px * var(--text-scale));
+  height: calc(64px * var(--text-scale));
+  flex: 0 0 calc(64px * var(--text-scale));
   border: var(--header-gear-border) solid transparent;
   border-radius: 50%;
   display: flex;
@@ -99,8 +99,8 @@
   }
 
   > svg {
-    width: 40px;
-    height: 40px;
+    width: calc(40px * var(--text-scale));
+    height: calc(40px * var(--text-scale));
   }
 }
 
@@ -121,16 +121,20 @@
 }
 
 .tabs {
+  --tabs-height: calc(76px * var(--text-scale));
+  /* Larger text grows the tabs around the same line, so the space above and below stays even. */
+  --tabs-middle: 62px;
+
   position: relative;
   z-index: 0;
   align-self: flex-start;
-  margin: calc(24px - var(--header-padding-top)) var(--header-tabs-clearance) 0;
+  margin: calc(var(--tabs-middle) - var(--tabs-height) / 2 - var(--header-padding-top)) var(--header-tabs-clearance) 0;
   display: flex;
   flex: 0 0 auto;
   align-items: stretch;
   padding: 7px;
-  height: 76px;
-  min-height: 76px;
+  height: var(--tabs-height);
+  min-height: var(--tabs-height);
   border: 1px solid var(--header-tab-border);
   border-radius: var(--header-tab-radius, 28px);
   background: var(--header-tab-surface);
@@ -145,10 +149,10 @@
   align-items: center;
   justify-content: center;
   min-width: 155px;
-  height: 60px;
+  height: calc(60px * var(--text-scale));
   padding: 0 25px;
   font-family: var(--font-ui, "SamsungOne", "Roboto", Arial, sans-serif);
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale));
   font-weight: var(--header-tab-weight, 500);
   border: 1px solid transparent;
   border-radius: var(--header-tab-plate-radius, 20px);

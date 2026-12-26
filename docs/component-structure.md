@@ -552,7 +552,7 @@ keys and values also remain compatible.
 | `settings/components/SettingsTextInput/SettingsTextInput.module.css`                             | Shared text-field layout and focus states                                     |
 | `settings/sections/**/*.module.css`                                                              | Section layouts, app options, wallpaper controls, weather search and About    |
 | `shared/components/AppFallback/AppFallback.module.css`                                           | Shared name geometry with explicit Home, favourite, source and badge variants |
-| `base.css`                                                                                       | Page sizing, fonts, hidden state and native/preview visibility                |
+| `base.css`                                                                                       | Page sizing, fonts, text scale, hidden state and native/preview visibility    |
 | `backgrounds/*/*.module.css`                                                                     | Blob, wave, WebGL canvas and weather-photo presentation                       |
 | `backgrounds/BackgroundLayer/BackgroundLayer.module.css`                                         | Fixed wallpaper container geometry                                            |
 | `home/components/Home/Home.module.css`                                                           | Home viewport, fades, page reveals, section spacing and content clearance     |

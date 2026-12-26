@@ -194,6 +194,8 @@
   "appearance.medium": "보통",
   "appearance.large": "크게",
   "appearance.veryLarge": "매우 크게",
+  "appearance.textSize": "텍스트 크기",
+  "appearance.textSizeHint": "설정과 홈 상단의 아이콘 및 탭에 적용됩니다.",
   "clock.compact": "간결형",
   "clock.vertical": "큰 세로형",
   "clock.horizontal": "가로형",

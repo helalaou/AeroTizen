@@ -45,6 +45,17 @@ test("performance mode stays off for fresh and existing preferences until explic
   }
 });
 
+test("text size falls back to the default for missing and invalid values and keeps a chosen size", () => {
+  for (const saved of [{}, { textSize: "huge" }, { textSize: 1.4 }]) {
+    const h = harness({ "aerotizen.settings.v1": JSON.stringify(saved) });
+    h.service.load();
+    assert.equal(h.service.getSnapshot().textSize, "medium");
+    h.service.update({ textSize: "veryLarge" });
+    h.service.load();
+    assert.equal(h.service.getSnapshot().textSize, "veryLarge");
+  }
+});
+
 test("the current key wins without reading older storage; derived and unknown fields are never saved", () => {
   const h = harness({
     "aerotizen.settings.v1": JSON.stringify({ background: "snow", home: [], unrelated: true }),

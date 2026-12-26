@@ -194,6 +194,8 @@
   "appearance.medium": "Media",
   "appearance.large": "Grande",
   "appearance.veryLarge": "Molto grande",
+  "appearance.textSize": "Dimensione del testo",
+  "appearance.textSizeHint": "Si applica alle impostazioni e alle icone e schede nella parte superiore della Home.",
   "clock.compact": "Compatto",
   "clock.vertical": "Grande verticale",
   "clock.horizontal": "Orizzontale",

@@ -194,6 +194,8 @@
   "appearance.medium": "Vừa",
   "appearance.large": "Lớn",
   "appearance.veryLarge": "Rất lớn",
+  "appearance.textSize": "Cỡ chữ",
+  "appearance.textSizeHint": "Áp dụng cho Cài đặt cùng các biểu tượng và thẻ ở đầu Trang chủ.",
   "clock.compact": "Gọn",
   "clock.vertical": "Dọc cỡ lớn",
   "clock.horizontal": "Ngang",

@@ -194,6 +194,8 @@
   "appearance.medium": "Orta",
   "appearance.large": "Büyük",
   "appearance.veryLarge": "Çok büyük",
+  "appearance.textSize": "Metin boyutu",
+  "appearance.textSizeHint": "Ayarlar ile ana ekranın üst kısmındaki simgelere ve sekmelere uygulanır.",
   "clock.compact": "Kompakt",
   "clock.vertical": "Büyük dikey",
   "clock.horizontal": "Yatay",

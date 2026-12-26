@@ -194,6 +194,8 @@
   "appearance.medium": "Mittel",
   "appearance.large": "Gross",
   "appearance.veryLarge": "Sehr gross",
+  "appearance.textSize": "Textgrössi",
+  "appearance.textSizeHint": "Gilt för d Iistellige ond för d Symbol ond Tabs obe ufem Startbildschirm.",
   "clock.compact": "Kompakt",
   "clock.vertical": "Gross vertikal",
   "clock.horizontal": "Horizontal",

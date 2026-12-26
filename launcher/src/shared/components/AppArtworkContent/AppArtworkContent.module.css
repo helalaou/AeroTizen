@@ -22,7 +22,7 @@
 
 .favourite,
 .source {
-  --app-icon-size: 56px;
+  --app-icon-size: calc(56px * var(--text-scale));
 }
 
 .badge {

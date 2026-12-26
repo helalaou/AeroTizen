@@ -194,6 +194,8 @@
   "appearance.medium": "Mediano",
   "appearance.large": "Grande",
   "appearance.veryLarge": "Muy grande",
+  "appearance.textSize": "Tamaño del texto",
+  "appearance.textSizeHint": "Se aplica a Configuración y a los íconos y pestañas de la parte superior de Inicio.",
   "clock.compact": "Compacto",
   "clock.vertical": "Vertical grande",
   "clock.horizontal": "Horizontal",

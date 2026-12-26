@@ -18,6 +18,12 @@ const APPEARANCE_OPTIONS = [
   { value: "retro", labelKey: "appearance.retro" },
 ] as const;
 
+const TEXT_SIZE_OPTIONS = [
+  { value: "medium", labelKey: "appearance.medium" },
+  { value: "large", labelKey: "appearance.large" },
+  { value: "veryLarge", labelKey: "appearance.veryLarge" },
+] as const;
+
 const HOME_APP_LAYOUT_OPTIONS = [
   { value: "grid", labelKey: "appearance.grid" },
   { value: "scroll", labelKey: "appearance.scroll" },
@@ -53,6 +59,15 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           value={String(settings.homeCardColumns)}
           options={APP_CARD_SIZE_OPTIONS}
           onSelect={(value) => actions.setHomeCardColumns(Number(value))}
+        />
+      </SettingsField>
+      <SettingsField title={t("appearance.textSize")} description={t("appearance.textSizeHint")}>
+        <ChoiceGroup
+          id="text-size"
+          label={t("appearance.textSize")}
+          value={settings.textSize}
+          options={TEXT_SIZE_OPTIONS}
+          onSelect={actions.setTextSize}
         />
       </SettingsField>
       <SettingsField title={t("appearance.homeLayout")} hidden={appArrangement !== "preference"}>

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
-import type { Theme } from "../../../contracts/preferences";
+import type { TextSize, Theme } from "../../../contracts/preferences";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { HomeEnvironment } from "../../types";
@@ -24,10 +24,12 @@ const sameBox = (first: PlateBox, second: PlateBox) =>
 export const HeaderFocusIndicator = ({
   env,
   group = "shortcuts",
+  textSize,
   theme,
 }: {
   env: HomeEnvironment;
   group?: "shortcuts" | "tabs";
+  textSize: TextSize;
   theme: Theme;
 }) => {
   const { language } = useTranslation();
@@ -91,7 +93,7 @@ export const HeaderFocusIndicator = ({
       fonts?.removeEventListener("loadingdone", followLayout);
       view.removeEventListener("resize", followLayout);
     };
-  }, [env, key, language, theme]);
+  }, [env, key, language, textSize, theme]);
   return (
     <div
       aria-hidden="true"

@@ -10,14 +10,14 @@
 /* Grid rather than gap, which older TV browsers lack; it also mirrors for right-to-left text. */
 .summary {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: calc(24px * var(--text-scale)) minmax(0, 1fr);
   grid-column-gap: 10px;
   align-items: center;
 }
 
 .kind {
-  width: 24px;
-  height: 24px;
+  width: calc(24px * var(--text-scale));
+  height: calc(24px * var(--text-scale));
 }
 
 .facts {

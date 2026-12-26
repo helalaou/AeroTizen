@@ -31,6 +31,7 @@ export const mountHome = (
     const values = settings.getSnapshot();
     document.body.setAttribute("data-theme", values.theme);
     document.documentElement.setAttribute("data-performance-mode", String(values.performanceMode));
+    document.documentElement.setAttribute("data-text-size", values.textSize);
   };
   syncShell();
   const unsubscribeShell = settings.subscribe(syncShell);
@@ -67,6 +68,7 @@ export const mountHome = (
     unsubscribeShell();
     document.body.setAttribute("data-theme", initialTheme);
     document.documentElement.removeAttribute("data-performance-mode");
+    document.documentElement.removeAttribute("data-text-size");
   };
   try {
     render(

@@ -3,6 +3,17 @@
   display: none !important;
 }
 
+/* Text size setting. Settings and the Home header controls multiply their sizes by this scale. */
+:root {
+  --text-scale: 1;
+}
+:root[data-text-size="large"] {
+  --text-scale: 1.2;
+}
+:root[data-text-size="veryLarge"] {
+  --text-scale: 1.4;
+}
+
 /* Page reset and shell visibility. */
 
 body.tv [data-weather-photo] {

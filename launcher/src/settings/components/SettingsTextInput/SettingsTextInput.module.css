@@ -14,11 +14,11 @@
   min-width: 0;
   max-width: 100%;
   width: 100%;
-  height: 72px;
-  min-height: 64px;
+  height: calc(72px * var(--text-scale));
+  min-height: calc(64px * var(--text-scale));
   margin-left: 0;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: calc(20px * var(--text-scale));
+  line-height: calc(24px * var(--text-scale));
   white-space: normal;
   text-align: start;
 
@@ -37,7 +37,7 @@
 .prefix {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   white-space: nowrap;
 }
 

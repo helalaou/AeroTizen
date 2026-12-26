@@ -194,6 +194,8 @@
   "appearance.medium": "Medium",
   "appearance.large": "Large",
   "appearance.veryLarge": "Very large",
+  "appearance.textSize": "Text size",
+  "appearance.textSizeHint": "Applies to Settings and the icons and tabs at the top of Home.",
   "clock.compact": "Compact",
   "clock.vertical": "Large vertical",
   "clock.horizontal": "Horizontal",

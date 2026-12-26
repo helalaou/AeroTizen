@@ -194,6 +194,8 @@
   "appearance.medium": "Moyenne",
   "appearance.large": "Grande",
   "appearance.veryLarge": "Très grande",
+  "appearance.textSize": "Taille du texte",
+  "appearance.textSizeHint": "S’applique aux paramètres ainsi qu’aux icônes et onglets en haut de l’accueil.",
   "clock.compact": "Compacte",
   "clock.vertical": "Grande verticale",
   "clock.horizontal": "Horizontale",

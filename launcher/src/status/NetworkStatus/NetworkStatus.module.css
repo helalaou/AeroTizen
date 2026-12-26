@@ -1,9 +1,9 @@
 .icon {
   display: block;
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  padding: 12px;
+  flex: 0 0 calc(64px * var(--text-scale));
+  width: calc(64px * var(--text-scale));
+  height: calc(64px * var(--text-scale));
+  padding: calc(12px * var(--text-scale));
   /* Unclipped: a round clip would soften the edges of the icon. */
   overflow: visible;
   border-radius: 50%;

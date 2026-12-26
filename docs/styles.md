@@ -227,6 +227,17 @@ Fireplace supplies its focused card surface to retain its artwork under focus.
 `SelectionIndicator` takes an explicit small variant for wallpaper swatches.
 Component variants must not depend on a parent's private CSS class.
 
+## Text size
+
+The saved Text size sets `data-text-size` on the root element, and `base.css` turns it
+into `--text-scale`: 1, 1.2 or 1.4. The Home shell owns the attribute. Settings, the
+header shortcuts, the network icon and the Home tabs multiply their sizes by it, for
+example `font-size: calc(20px * var(--text-scale))`. Scale a control's fixed height, its
+icons and its minimum column width with its text, so labels keep the same room. The
+drawer also grows, up to the edges of the screen. The colour picker keeps the size of its
+slider and button labels, which are already large, so that it fits on the screen.
+Check new Settings controls at the largest size in a language with long labels.
+
 ## Motion
 
 `launcher/css/motion.css` owns shared UI durations and one reduced-motion query.
