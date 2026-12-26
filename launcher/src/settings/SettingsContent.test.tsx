@@ -62,6 +62,7 @@ const openSettings = () => {
   });
   const unwatchBluetooth = vi.fn();
   const headphones = { address: "02:00:00:00:00:01", connected: true, kind: "audio", name: "Headphones", paired: true };
+  const inputs = createStore<{ sources: { editName: string; port: string; type: string }[] }>({ sources: [] });
   const runtime = {
     apps: createStore({ all: [] }),
     bluetooth: {
@@ -70,7 +71,11 @@ const openSettings = () => {
     },
     clock,
     config: launcherConfig,
-    inputs: { ...createStore({ sources: [] }), canLearnIpControlInput: () => false },
+    inputs: {
+      ...inputs,
+      canLearnIpControlInput: () => false,
+      portName: ({ port }: { port: string }) => port,
+    },
     weather: createTestStatus().weather,
   } as unknown as LauncherRuntime;
   const platform = {
@@ -116,7 +121,7 @@ const openSettings = () => {
       passed.push(setting);
     }
   };
-  return { clock, open, press, settings, unwatchBluetooth, walkDown };
+  return { clock, inputs, open, press, settings, unwatchBluetooth, walkDown };
 };
 
 test("moving through the sections draws no page again", () => {
@@ -189,4 +194,20 @@ test("closing Settings stops the page that was open", async () => {
   expect(unwatchBluetooth).not.toHaveBeenCalled();
   press(KEY.BACK);
   expect(unwatchBluetooth).toHaveBeenCalledTimes(1);
+});
+
+test("holding Down passes the Inputs section after the list of inputs changed on another page", async () => {
+  const { inputs, press } = openSettings();
+  const hold = () =>
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { keyCode: KEY.DOWN, bubbles: true }));
+    });
+  while (focusedKey() !== "section:weather") {
+    press(KEY.DOWN);
+  }
+  await act(() => inputs.set({ sources: [{ editName: "", port: "HDMI 1", type: "HDMI" }] }));
+  await hold();
+  expect(focusedKey()).toBe("section:sources");
+  await hold();
+  expect(focusedKey()).toBe("section:bluetooth");
 });

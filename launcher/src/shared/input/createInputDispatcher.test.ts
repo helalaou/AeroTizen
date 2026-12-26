@@ -87,6 +87,18 @@ test("opening and closing a child between press and release cannot activate the 
   expect(handle).toHaveBeenCalledOnce();
 });
 
+test("adding or removing an inactive child leaves a held key alone", () => {
+  const handle = vi.fn(() => "handled" as const);
+  const root = createInputScope({ handle });
+  const input = createInputDispatcher(KEY, [root]);
+  input.keydown(KEY.DOWN, nativeEvent());
+  const remove = root.registerChild(createInputScope({ isActive: () => false }));
+  input.keydown(KEY.DOWN, nativeEvent());
+  remove();
+  input.keydown(KEY.DOWN, nativeEvent());
+  expect(handle).toHaveBeenCalledTimes(3);
+});
+
 test("arrows repeat, while confirm and Back act only once until release", () => {
   const handle = vi.fn(() => "handled" as const);
   const input = createInputDispatcher(KEY, [createInputScope({ handle })]);
