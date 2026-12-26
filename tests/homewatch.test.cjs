@@ -147,6 +147,7 @@ function harness(options = {}) {
     scripts,
     logs,
     fireplaces,
+    window,
     advance,
     loadWrt,
     timers,
@@ -748,4 +749,114 @@ test("typed watcher cleanup continues if abort throws on a lost transport", () =
   assert.doesNotThrow(() => h.A.homewatch.dispose());
   assert.equal(h.timers.size, 0);
   assert.equal(h.events.visibilitychange, undefined);
+});
+
+function samsungBar(options = {}) {
+  const h = harness(options);
+  let screen = "Home";
+  h.window.webapis = {
+    appcommon: {
+      getForegroundAppId() {
+        if (screen instanceof Error) throw screen;
+        return screen;
+      },
+    },
+  };
+  const paths = () => h.requests.map(({ url }) => url.replace("http://127.0.0.1:47790", ""));
+  return {
+    ...h,
+    show(id, hidden) {
+      screen = id;
+      if (hidden !== undefined && hidden !== h.document.hidden) {
+        h.document.hidden = hidden;
+        h.events.visibilitychange();
+      }
+    },
+    count: (path) => paths().filter((url) => url === path).length,
+  };
+}
+const SAMSUNG_HOME = "com.samsung.tv.csfs";
+
+test("Tizen 6.0 reports Samsung Home over an app once it is confirmed, and retries while it stays", () => {
+  const h = samsungBar();
+  h.show("Home", false);
+  h.show("AppA", true);
+  h.advance(5000);
+  assert.equal(h.count("/covered"), 0, "an open app is not Samsung Home");
+  h.show(SAMSUNG_HOME);
+  h.advance(500);
+  assert.equal(h.count("/covered"), 0, "one read can be a passing screen");
+  h.advance(500);
+  assert.equal(h.count("/covered"), 1);
+  h.advance(4500);
+  assert.equal(h.count("/covered"), 1);
+  h.advance(500);
+  assert.equal(h.count("/covered"), 2, "a missed return is tried again");
+  h.show(new Error("InvalidValuesError"));
+  h.advance(2000);
+  assert.equal(h.count("/covered"), 2);
+  h.show("Home", false);
+  h.advance(500);
+  assert.equal(h.timers.size, 0, "nothing polls while the launcher is on screen");
+});
+
+test("closing Samsung Home over a launcher that was never hidden ends the pause", () => {
+  const h = samsungBar();
+  h.show("Home", false);
+  const homes = h.count("/home");
+  h.A.homewatch.request("/leave");
+  h.advance(2000);
+  assert.equal(h.count("/home"), homes, "the launcher is still in front until Samsung Home opens");
+  h.show(SAMSUNG_HOME);
+  h.advance(5000);
+  assert.equal(h.count("/covered"), 0, "Samsung Home was opened on purpose");
+  h.show("Home");
+  h.advance(500);
+  assert.equal(h.count("/home"), homes + 1);
+  h.advance(5000);
+  assert.equal(h.count("/home"), homes + 1);
+});
+
+test("opening an app from Samsung Home keeps the pause", () => {
+  const h = samsungBar();
+  h.show("Home", false);
+  const homes = h.count("/home");
+  h.A.homewatch.request("/leave");
+  h.show(SAMSUNG_HOME);
+  h.advance(1000);
+  h.show("AppA", true);
+  h.advance(1000);
+  h.show(SAMSUNG_HOME);
+  h.advance(6000);
+  assert.equal(h.count("/covered"), 0);
+  assert.equal(h.count("/home"), homes);
+});
+
+test("only Tizen 6.0 loads the foreground reader, on demand", () => {
+  for (const version of ["5.5", "6.5", "7.0", "9.0", "10.0"]) {
+    const h = samsungBar({ version });
+    h.show("Home", false);
+    h.show(SAMSUNG_HOME, true);
+    h.advance(10000);
+    assert.equal(h.count("/covered"), 0, version);
+    assert.equal(h.scripts.length, 0, version);
+  }
+  const h = harness();
+  h.document.hidden = false;
+  h.events.visibilitychange();
+  assert.equal(h.scripts.length, 0);
+  h.document.hidden = true;
+  h.events.visibilitychange();
+  h.events.visibilitychange();
+  assert.deepEqual(
+    h.scripts.map(({ src }) => src),
+    ["$WEBAPIS/webapis/webapis.js"],
+  );
+  h.window.webapis = { appcommon: { getForegroundAppId: () => SAMSUNG_HOME } };
+  h.scripts[0].onload();
+  h.advance(1000);
+  assert.ok(h.requests.some(({ url }) => url.endsWith("/covered")));
+  h.A.homewatch.dispose();
+  h.advance(1000);
+  assert.equal(h.timers.size, 0);
 });

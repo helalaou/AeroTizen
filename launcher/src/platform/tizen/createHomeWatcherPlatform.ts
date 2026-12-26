@@ -1,4 +1,4 @@
-import type { HomeWatcherPlatform, HomeWatcherReply } from "../../contracts/homeWatcher";
+import type { ForegroundScreen, HomeWatcherPlatform, HomeWatcherReply } from "../../contracts/homeWatcher";
 import type { Translate } from "../../shared/i18n/createTranslations";
 
 import { SAMSUNG_HOME_APP_ID } from "./nativeApplicationIds";
@@ -10,6 +10,10 @@ const SERVICE_MODULE_EVENT = "aero-wrt-service";
 // Keep the TV-only module outside the browser bundle and load it only on demand.
 const SERVICE_MODULE_SOURCE =
   "import { Service } from 'wrt:service'; window.dispatchEvent(new CustomEvent('aero-wrt-service', { detail: Service }));";
+
+// Tizen 6.0 (2021) shows Samsung Home as a bar over the app, and its API keeps calling the app visible.
+const SAMSUNG_BAR_PLATFORM = 6;
+const WEBAPIS_SOURCE = "$WEBAPIS/webapis/webapis.js";
 
 type WatcherRequest = Pick<
   XMLHttpRequest,
@@ -33,13 +37,14 @@ interface HomeWatcherHost {
     record(event: string, data: Readonly<Record<string, unknown>>): unknown;
   };
   AeroTizen: {
-    config: { SERVICE_ID: string; SERVICE_URL: string };
+    config: { APP_ID: string; SERVICE_ID: string; SERVICE_URL: string };
     tizen?: HomeWatcherTizen | null;
     toast(message: string): void;
     translate: Translate;
   };
   document: Pick<Document, "addEventListener" | "body" | "createElement" | "hidden" | "removeEventListener">;
   removeEventListener(type: string, listener: EventListener): void;
+  webapis?: { appcommon?: { getForegroundAppId?(): unknown } };
   XMLHttpRequest: new () => WatcherRequest;
 }
 
@@ -48,10 +53,49 @@ export const createHomeWatcherPlatform = (host: HomeWatcherHost): HomeWatcherPla
   const config = runtime.config;
   const tizen = runtime.tizen;
   let Service: NativeService | undefined;
+  const platformVersion = () => {
+    try {
+      return parseFloat(tizen?.systeminfo?.getCapability(PLATFORM_VERSION_CAPABILITY) || "");
+    } catch {
+      return 0;
+    }
+  };
+  const readForeground = (): ForegroundScreen | null => {
+    try {
+      const id = host.webapis?.appcommon?.getForegroundAppId?.();
+      if (typeof id !== "string" || !id) {
+        return null;
+      }
+      if (id === SAMSUNG_HOME_APP_ID) {
+        return "samsungHome";
+      }
+      return id === config.APP_ID ? "launcher" : "other";
+    } catch {
+      // The TV throws while it switches apps.
+      return null;
+    }
+  };
   return {
     available: !!tizen,
     flushDiagnostics: () => host.AeroDiagnostics?.flush(),
     isHidden: () => host.document.hidden,
+    loadForegroundReader(ready) {
+      if (platformVersion() !== SAMSUNG_BAR_PLATFORM) {
+        return () => undefined;
+      }
+      if (host.webapis?.appcommon) {
+        ready(readForeground);
+        return () => undefined;
+      }
+      // The TV leaves appcommon out of its built-in webapis until this script loads.
+      const script = host.document.createElement("script");
+      script.src = WEBAPIS_SOURCE;
+      script.onload = () => ready(readForeground);
+      host.document.body.appendChild(script);
+      return () => {
+        script.onload = null;
+      };
+    },
     loadServiceModule(ready, failed) {
       if (Service) {
         ready();
@@ -96,13 +140,7 @@ export const createHomeWatcherPlatform = (host: HomeWatcherHost): HomeWatcherPla
         failed();
       }
     },
-    platformVersion() {
-      try {
-        return parseFloat(tizen?.systeminfo?.getCapability(PLATFORM_VERSION_CAPABILITY) || "");
-      } catch {
-        return 0;
-      }
-    },
+    platformVersion,
     record: (event, data) => {
       host.AeroDiagnostics?.record(event, data);
     },

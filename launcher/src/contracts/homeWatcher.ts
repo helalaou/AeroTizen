@@ -2,6 +2,7 @@ import type { AppFailure } from "./apps";
 
 export const HOME_WATCHER_PATHS = {
   apps: "/apps",
+  covered: "/covered",
   home: "/home",
   leave: "/leave",
   startup: "/startup",
@@ -15,10 +16,13 @@ export const AUTOMATIC_RETURN_OFF_QUERY = "return=0";
 export type HomeWatcherReply = Readonly<Record<string, unknown>>;
 export type HomeWatcherMessage = "handoff.homeTryAgain" | "handoff.wouldOpenHome";
 
+export type ForegroundScreen = "launcher" | "other" | "samsungHome";
+
 export interface HomeWatcherPlatform {
   readonly available: boolean;
   flushDiagnostics(): void;
   isHidden(): boolean;
+  loadForegroundReader(ready: (read: () => ForegroundScreen | null) => void): () => void;
   loadServiceModule(ready: () => void, failed: () => void): () => void;
   notify(message: HomeWatcherMessage): void;
   openSamsungHome(failed: () => void): void;
