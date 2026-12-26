@@ -70,6 +70,7 @@ const harness = ({ accelerate = false }: { accelerate?: boolean } = {}) => {
   };
   return {
     ...result,
+    root,
     slider,
     input,
     onAdjust,
@@ -120,6 +121,19 @@ test("focus loss blocks a held arrow from reaching another control", () => {
   void act(() => navigation.select("speed"));
   h.press(KEY.RIGHT);
   expect(h.onAdjust.mock.calls).toEqual([[1], [1]]);
+});
+
+test("focus moves between other controls do not reach the parent scope", () => {
+  const h = harness();
+  const report = vi.fn();
+  disposers.push(h.root.subscribe(report));
+  void act(() => navigation.select("first-control"));
+  expect(report).toHaveBeenCalledOnce();
+  void act(() => navigation.select("second-control"));
+  void act(() => navigation.select("third-control"));
+  expect(report).toHaveBeenCalledOnce();
+  void act(() => navigation.select("speed"));
+  expect(report).toHaveBeenCalledTimes(2);
 });
 
 test("hiding and unmounting cancel held input until a new press", () => {

@@ -1,6 +1,7 @@
 import { flushSync } from "preact/compat";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 
+import type { HomeLayoutId } from "../../shared/homeLayout";
 import { useStore } from "../../shared/hooks/useStore";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Direction } from "../../shared/navigation/createNavigation";
@@ -9,11 +10,12 @@ import type { SettingsInventorySnapshot } from "../types";
 
 import { useSettingsEnvironment } from "./useSettingsEnvironment";
 
-interface Layout extends SettingsInventorySnapshot {
+export interface SettingsLayout extends SettingsInventorySnapshot {
   animated: boolean;
   continueEnabled: boolean;
   dateEnabled: boolean;
   hdmiExceptionsEnabled: boolean;
+  homeLayout: HomeLayoutId;
   locationLabel?: string;
   timeEnabled: boolean;
   weatherEnabled: boolean;
@@ -37,7 +39,8 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
-  }: Layout,
+    homeLayout,
+  }: SettingsLayout,
 ) => {
   const { language } = useTranslation();
   const { navigation, bridge, services, settings, root, drawer, categoryMenu, categoryContent, categoryScroll, panes } =
@@ -56,7 +59,8 @@ export const useSettingsNavigation = (
     navigation.invalidate();
     const drawerScope = category.expanded ? categoryContent.current : categoryMenu.current;
     navigation.setScope?.(drawerScope);
-    if (previousDrawer.current !== category) {
+    const moved = previousDrawer.current !== category;
+    if (moved) {
       if (categoryScroll.current) {
         categoryScroll.current.scrollTop = 0;
       }
@@ -67,7 +71,8 @@ export const useSettingsNavigation = (
     }
     previousDrawer.current = active ? category : undefined;
     if (active) {
-      if (bridge.inputScope.getPath().length === 1) {
+      // The pages render after this, so one that was just left can still have its own input scope.
+      if (moved || bridge.inputScope.getPath().length === 1) {
         navigation.focus();
       }
     } else {
@@ -86,6 +91,7 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
+    homeLayout,
     language,
     navigation,
     settings,

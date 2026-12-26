@@ -1,6 +1,8 @@
 import type { InputScope, InputScopeOptions } from "../../contracts/remoteInput";
 import { createStore } from "../state/createStore";
 
+const isActive = (scope: InputScope) => scope.getPath().length > 0;
+
 export const createInputScope = (options: InputScopeOptions = {}): InputScope => {
   const changes = createStore(0);
   let children: readonly InputScope[] = [];
@@ -9,8 +11,11 @@ export const createInputScope = (options: InputScopeOptions = {}): InputScope =>
     generation += 1;
     options.onCancel?.();
   };
-  const changed = () => {
-    cancel();
+  // An inactive child receives no keys, so adding or removing it leaves a held key alone.
+  const childChanged = (active: boolean) => {
+    if (active) {
+      cancel();
+    }
     changes.set(changes.getSnapshot() + 1);
   };
   const scope: InputScope = {
@@ -46,15 +51,16 @@ export const createInputScope = (options: InputScopeOptions = {}): InputScope =>
       }
       children = [...children, child];
       const stopChildChanges = child.subscribe(() => changes.set(changes.getSnapshot() + 1));
-      changed();
+      childChanged(isActive(child));
       let registered = true;
       return () => {
         if (registered) {
           registered = false;
+          const wasActive = isActive(child);
           stopChildChanges();
           child.cancel();
           children = children.filter((candidate) => candidate !== child);
-          changed();
+          childChanged(wasActive);
         }
       };
     },

@@ -38,6 +38,15 @@ const nearestColumn = (targets: readonly Target[], left: number): number =>
     0,
   );
 
+// Leaves out scrolling inside the scope: a control outside the scrolled part, such as Close, does not move with it.
+const contentTop = (node: HTMLElement, scope: HTMLElement): number => {
+  let top = node.getBoundingClientRect().top;
+  for (let parent = node.parentElement; parent && parent !== scope; parent = parent.parentElement) {
+    top += parent.scrollTop;
+  }
+  return top;
+};
+
 // Ref callbacks register controls. Geometry is read only when the layout changes;
 // the selected key is observable state, and components render its focus styling.
 export const createNavigation = (onFocus: (element: HTMLElement) => void): Navigation => {
@@ -56,7 +65,7 @@ export const createNavigation = (onFocus: (element: HTMLElement) => void): Navig
       const positions = [...nodes]
         .filter(([, node]) => node.offsetParent !== null && (!scope || scope.contains(node)))
         .map(([key, node]) => {
-          const top = scope ? node.getBoundingClientRect().top : node.offsetTop;
+          const top = scope ? contentTop(node, scope) : node.offsetTop;
           return {
             key,
             node,
