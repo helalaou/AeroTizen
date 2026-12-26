@@ -83,6 +83,10 @@ test("watcher IDs add the store ID, also for a package installed under another a
   h.service.load();
   h.requests[0].done([{ ...first }, { ...second }, { id: "preloaded", name: "Native", packageId: "native" }]);
   assert.deepEqual(h.service.getSnapshot().realIds, ["youtube", "999", "video", "777", "12345"]);
+  assert.deepEqual(
+    ["youtube", "video", "preloaded", "not.listed"].map((id) => h.service.watcherIds(id)),
+    [["youtube", "999"], ["video", "777"], ["12345"], ["not.listed"]],
+  );
 });
 
 test("discovery keeps hidden provider records, resolves watcher IDs and saves only visible app labels", () => {

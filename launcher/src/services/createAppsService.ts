@@ -203,6 +203,7 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
       const found = snapshot.all.find((app) => app.id === id);
       return found || (snapshot.ready ? null : Object.freeze({ id, name: id, icon: "" }));
     },
+    watcherIds: (id) => watcherIds(store.getSnapshot().all.find((app) => app.id === id) || { id }),
     defaultHome() {
       const picked = new Set<string>();
       config.DEFAULT_HOME_APPS.forEach((prefix) => {

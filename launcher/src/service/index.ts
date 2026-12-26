@@ -111,6 +111,7 @@ declare const require: {
   (name: "./diagnostics-store"): typeof storageFactory;
 };
 
+const idList = (value: unknown) => (typeof value === "string" ? value : "").split(",").filter(Boolean);
 const object = (value: unknown): ApiReply | null =>
   value !== null && typeof value === "object" ? (value as ApiReply) : null;
 const errorMessage = (value: unknown) => {
@@ -252,6 +253,7 @@ let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
 let bootHeld = false; // the boot fallback waits for the watched app to leave the screen
+let otherIds: string[] = []; // store IDs of the watched app, read until one of its IDs is visible
 let bootIdentity: BootIdentity | null = null;
 let sessionStore: HomePreference | null = null;
 let savedSession: WatchSession | null = null; // read from storage, not applied yet
@@ -325,6 +327,7 @@ function invalidate(reason: string) {
 }
 // Call whenever state.watched changes: what we learned about the previous app doesn't carry over.
 function resetWatchedTiming() {
+  otherIds = [];
   state.watchedHiddenSince = 0;
   state.watchedRan = false;
   state.watchedStoppedSince = 0;
@@ -510,6 +513,27 @@ function get(path: string, cb: (value: ApiReply | null, unavailable: boolean) =>
 function appStatus(id: string, cb: (value: AppStatus | null, unavailable: boolean) => void): () => void {
   return get(SAMSUNG_APPLICATIONS_PATH + encodeURIComponent(id), function (value, unavailable) {
     cb(isAppStatus(value) ? value : null, unavailable);
+  });
+}
+// Some TVs report an app as visible only under one of its store IDs. Reading those too notices
+// the app at once, also when Home is pressed right after it opens.
+function watchedStatus(id: string, cb: (value: AppStatus | null, visibleId: string) => void) {
+  const reading = !state.seen && Date.now() - state.watchAt < WATCH_COVER_GRACE_MS;
+  const ids = [id].concat(reading ? otherIds : []);
+  let left = ids.length;
+  let status: AppStatus | null = null;
+  let visibleId = id;
+  ids.forEach(function (candidate) {
+    appStatus(candidate, function (value) {
+      if (value && (candidate === id ? !status?.visible : value.visible)) {
+        status = value;
+        visibleId = candidate;
+      }
+      left -= 1;
+      if (!left) {
+        cb(status, visibleId);
+      }
+    });
   });
 }
 // Requests go out MAX_PARALLEL_STATUS_REQUESTS at a time, each with its own timeout, so a scan
@@ -915,8 +939,9 @@ function tick() {
   if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
     return;
   }
-  // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
-  if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
+  // Follow an opened app even before the TV type or Art status is known, so Home pressed meanwhile is noticed.
+  const undecided = state.guard.capability === "unknown" || (isFrame() && state.guard.artMode === "unknown");
+  if (!permitted() && !(undecided && state.watched)) {
     return;
   }
   busy = true;
@@ -997,19 +1022,20 @@ function tick() {
     }
     state.selfVisible = false;
     const settling = now - state.hiddenSince < hiddenGrace() || now - state.watchAt < APP_GRACE_MS;
-    // Frame waits out the grace period even for a watched app; other TVs check it at once.
-    if (settling && isFrame()) {
-      done();
-      return;
-    }
     if (state.watched) {
       const id = state.watched;
-      appStatus(id, function (watched) {
+      watchedStatus(id, function (watched, visibleId) {
         if (!valid() || state.watched !== id || !watched) {
           done();
           return;
         }
+        if (settling && isFrame() && !watched.visible) {
+          // Frame gives Art Mode time to report before a hidden app can mean Home; other TVs act at once.
+          done();
+          return;
+        }
         if (watched.visible) {
+          state.watched = visibleId;
           state.seen = true;
           wakeUntil = 0;
           state.watchedHiddenSince = 0;
@@ -1328,7 +1354,8 @@ export const onStart = () => {
       return;
     }
     if (
-      (pathname === "/watch" && query.id !== undefined && typeof query.id !== "string") ||
+      (pathname === "/watch" &&
+        [query.id, query.other_ids].some((value) => value !== undefined && typeof value !== "string")) ||
       (pathname === "/apps" && query.ids !== undefined && typeof query.ids !== "string")
     ) {
       res.writeHead(HTTP_STATUS.badRequest, {
@@ -1369,10 +1396,11 @@ export const onStart = () => {
       state.seen = false;
       state.leaving = false;
       resetWatchedTiming();
+      otherIds = idList(query.other_ids);
       state.watchAt = Date.now();
     } else if (pathname === "/apps") {
       invalidate("app inventory changed");
-      state.apps = (typeof query.ids === "string" ? query.ids : "").split(",").filter(Boolean);
+      state.apps = idList(query.ids);
       state.snapAt = 0; // re-read what is running before Home can be pressed
     } else if (pathname === "/leave") {
       invalidate("Samsung Home escape");

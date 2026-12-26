@@ -58,4 +58,6 @@ export interface AppsService extends Store<AppsSnapshot> {
   playFireplace(): void;
   restore(): void;
   subscribeDiscovery(listener: () => void): () => void;
+  // Every ID that the TV may use for an app when it tells whether the app is on screen.
+  watcherIds(id: string): readonly string[];
 }

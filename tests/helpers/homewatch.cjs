@@ -16,6 +16,7 @@ exports.installHomeWatcher = (context, catalog = appCatalog) => {
       XMLHttpRequest: context.XMLHttpRequest,
     }),
     timers: context,
+    watcherIds: (id) => runtime.watcherIds?.(id) ?? [],
   });
   runtime.homewatch = service;
   return service;
