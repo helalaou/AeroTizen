@@ -14,6 +14,7 @@ const WRT_FIRST_PLATFORM = 10;
 const HOME_CONTROL_PROTOCOL = 1;
 const INVENTORY_QUERY = PATHS.apps + "?ids=";
 const WATCH_QUERY = PATHS.watch + "?id=";
+const OTHER_IDS_QUERY = "&other_ids=";
 const HANDOFF_PATH = /^\/(home|leave|watch)(\?|$)/;
 const START_METHODS = { appControl: "app_control", wrt: "wrt_service" } as const;
 
@@ -33,6 +34,7 @@ interface Dependencies {
   now(): number;
   platform: HomeWatcherPlatform;
   timers: Pick<Window, "clearTimeout" | "setTimeout">;
+  watcherIds?(id: string): readonly string[];
 }
 
 const readyFor = (value: HomeWatcherReply, appId: string) => {
@@ -58,6 +60,7 @@ export const createHomeWatcherService = ({
   now,
   platform,
   timers,
+  watcherIds,
 }: Dependencies): HomeWatcherService => {
   let disposed = false;
   let leaving = false;
@@ -362,8 +365,11 @@ export const createHomeWatcherService = ({
     request: tell,
     watch(id, done, failed) {
       const storeId = catalog.preloadedStoreId(id) || id;
+      const otherIds = (watcherIds?.(id) || []).filter((other) => other !== storeId);
       tell(
-        WATCH_QUERY + encodeURIComponent(storeId),
+        WATCH_QUERY +
+          encodeURIComponent(storeId) +
+          (otherIds.length ? OTHER_IDS_QUERY + otherIds.map(encodeURIComponent).join(",") : ""),
         (value) => {
           if (done) {
             if (value.watched === storeId) {
