@@ -1,20 +1,20 @@
 .kicker {
   display: block;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   color: var(--settings-kicker);
   letter-spacing: 2px;
 }
 
 .title {
   margin: 0;
-  font-size: 37px;
+  font-size: calc(37px * var(--text-scale));
   font-weight: 500;
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
 
   &[data-variant="section"] {
-    font-size: 24px;
+    font-size: calc(24px * var(--text-scale));
     text-transform: none;
     letter-spacing: normal;
   }
@@ -23,6 +23,6 @@
 .description {
   margin: 6px 0 0;
   color: var(--settings-subtitle);
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   line-height: 1.3;
 }

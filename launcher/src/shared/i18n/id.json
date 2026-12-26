@@ -194,6 +194,8 @@
   "appearance.medium": "Sedang",
   "appearance.large": "Besar",
   "appearance.veryLarge": "Sangat besar",
+  "appearance.textSize": "Ukuran teks",
+  "appearance.textSizeHint": "Berlaku untuk Pengaturan serta ikon dan tab di bagian atas Beranda.",
   "clock.compact": "Ringkas",
   "clock.vertical": "Vertikal besar",
   "clock.horizontal": "Horizontal",

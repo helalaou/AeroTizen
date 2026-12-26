@@ -194,6 +194,8 @@
   "appearance.medium": "中",
   "appearance.large": "大",
   "appearance.veryLarge": "很大",
+  "appearance.textSize": "文字大小",
+  "appearance.textSizeHint": "适用于设置以及主页顶部的图标和标签页。",
   "clock.compact": "紧凑",
   "clock.vertical": "大号纵向",
   "clock.horizontal": "横向",

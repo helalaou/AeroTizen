@@ -77,6 +77,7 @@ export const normalizeSettings = (
     ),
     automaticReturn: boolean(data.automaticReturn, defaults.automaticReturn),
     performanceMode: boolean(data.performanceMode, defaults.performanceMode),
+    textSize: choice(data.textSize, ["medium", "large", "veryLarge"], defaults.textSize),
     homeCardColumns:
       typeof columns === "number" && [3, 4, 5, 6, 7, 8].includes(columns) ? columns : defaults.homeCardColumns,
     homeAppLayout: choice(data.homeAppLayout, ["grid", "scroll"], defaults.homeAppLayout),

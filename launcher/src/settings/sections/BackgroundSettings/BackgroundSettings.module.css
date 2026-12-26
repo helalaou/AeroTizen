@@ -1,6 +1,6 @@
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(160px * var(--text-scale)), 1fr));
   grid-gap: 15px;
   width: 100%;
   margin-bottom: 20px;

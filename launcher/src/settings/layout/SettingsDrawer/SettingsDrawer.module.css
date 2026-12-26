@@ -10,14 +10,14 @@
 }
 
 .frame {
-  --settings-sidebar-width: 330px;
+  --settings-sidebar-width: calc(330px * var(--text-scale));
 
   position: absolute;
   top: 112px;
   left: 60px;
   display: flex;
-  width: 1440px;
-  height: 850px;
+  width: calc(1440px * var(--text-scale));
+  height: calc(850px * var(--text-scale));
   max-width: calc(100% - 120px);
   max-height: calc(100% - 146px);
   overflow: hidden;
@@ -71,7 +71,7 @@
 
 .sidebarTitle {
   color: var(--settings-subtitle);
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale));
   font-weight: 500;
   text-transform: var(--settings-title-transform, none);
   letter-spacing: var(--settings-title-tracking, normal);
@@ -125,12 +125,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 42px;
-  height: 42px;
+  width: calc(42px * var(--text-scale));
+  height: calc(42px * var(--text-scale));
   border-radius: 12px;
   font-size: 32px;
   color: var(--control-text);
   background: var(--settings-close-surface);
+
+  > svg {
+    width: calc(24px * var(--text-scale));
+    height: calc(24px * var(--text-scale));
+  }
 
   [dir="rtl"] & {
     right: auto;

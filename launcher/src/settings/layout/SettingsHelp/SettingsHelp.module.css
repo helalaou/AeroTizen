@@ -4,7 +4,7 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   color: var(--settings-muted);
 }
 
@@ -15,8 +15,8 @@
 }
 
 .icon {
-  width: 15px;
-  height: 15px;
+  width: calc(15px * var(--text-scale));
+  height: calc(15px * var(--text-scale));
 
   &:last-of-type {
     margin-right: 3px;

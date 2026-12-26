@@ -33,20 +33,20 @@
 }
 
 .icon {
-  flex: 0 0 35px;
-  width: 35px;
+  flex: 0 0 calc(35px * var(--text-scale));
+  width: calc(35px * var(--text-scale));
   -webkit-margin-end: 11px;
   text-align: center;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale));
   color: var(--settings-category-icon, inherit);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
+  height: calc(32px * var(--text-scale));
 
   > svg {
-    width: 27px;
-    height: 27px;
+    width: calc(27px * var(--text-scale));
+    height: calc(27px * var(--text-scale));
   }
 }
 
@@ -58,7 +58,7 @@
 }
 
 .title {
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   font-weight: 500;
 }
 
@@ -71,7 +71,7 @@
 
 .hint {
   margin-top: 3px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   line-height: 1.15;
   color: var(--settings-subtitle);
 }
@@ -87,12 +87,17 @@
 
 .chevron {
   margin-left: auto;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale));
   color: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
+  height: calc(32px * var(--text-scale));
+
+  > svg {
+    width: calc(24px * var(--text-scale));
+    height: calc(24px * var(--text-scale));
+  }
 
   [dir="rtl"] & {
     margin-left: 0;

@@ -20,6 +20,7 @@ import type {
   SettingsStore,
   SettingsValues,
   TemperatureUnit,
+  TextSize,
   Theme,
   TimeFormat,
   TimeZoneSource,
@@ -98,6 +99,7 @@ export interface SettingsActions {
   setPerformanceMode(enabled: boolean): void;
   setSpeed(direction: number): void;
   setTempUnit(unit: TemperatureUnit): void;
+  setTextSize(size: TextSize): void;
   setTheme(theme: Theme): void;
   setTimeFormat(format: TimeFormat | "none"): void;
   setTimeVisible(visible: boolean): void;

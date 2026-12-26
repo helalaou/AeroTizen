@@ -1,6 +1,7 @@
 import { flushSync } from "preact/compat";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 
+import type { TextSize } from "../../contracts/preferences";
 import { useStore } from "../../shared/hooks/useStore";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Direction } from "../../shared/navigation/createNavigation";
@@ -15,6 +16,7 @@ interface Layout extends SettingsInventorySnapshot {
   dateEnabled: boolean;
   hdmiExceptionsEnabled: boolean;
   locationLabel?: string;
+  textSize: TextSize;
   timeEnabled: boolean;
   weatherEnabled: boolean;
 }
@@ -37,6 +39,7 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
+    textSize,
   }: Layout,
 ) => {
   const { language } = useTranslation();
@@ -86,6 +89,7 @@ export const useSettingsNavigation = (
     timeEnabled,
     dateEnabled,
     hdmiExceptionsEnabled,
+    textSize,
     language,
     navigation,
     settings,

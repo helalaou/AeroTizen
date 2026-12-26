@@ -194,6 +194,8 @@
   "appearance.medium": "Mittel",
   "appearance.large": "Gross",
   "appearance.veryLarge": "Sehr gross",
+  "appearance.textSize": "Textgrösse",
+  "appearance.textSizeHint": "Gilt für die Einstellungen sowie die Symbole und Tabs oben auf dem Startbildschirm.",
   "clock.compact": "Kompakt",
   "clock.vertical": "Gross vertikal",
   "clock.horizontal": "Horizontal",

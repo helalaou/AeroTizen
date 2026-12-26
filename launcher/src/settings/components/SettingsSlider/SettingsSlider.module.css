@@ -36,8 +36,8 @@
 
 .value {
   margin-left: 20px;
-  min-width: 52px;
-  font-size: 20px;
+  min-width: calc(52px * var(--text-scale));
+  font-size: calc(20px * var(--text-scale));
   font-variant-numeric: tabular-nums;
   text-align: end;
 

@@ -194,6 +194,8 @@
   "appearance.medium": "Средний",
   "appearance.large": "Большой",
   "appearance.veryLarge": "Очень большой",
+  "appearance.textSize": "Размер текста",
+  "appearance.textSizeHint": "Применяется к настройкам, а также к значкам и вкладкам в верхней части главного экрана.",
   "clock.compact": "Компактные",
   "clock.vertical": "Крупные вертикальные",
   "clock.horizontal": "Горизонтальные",

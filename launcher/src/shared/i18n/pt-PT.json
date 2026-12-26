@@ -194,6 +194,8 @@
   "appearance.medium": "Médio",
   "appearance.large": "Grande",
   "appearance.veryLarge": "Muito grande",
+  "appearance.textSize": "Tamanho do texto",
+  "appearance.textSizeHint": "Aplica-se às Definições e aos ícones e separadores na parte superior do Início.",
   "clock.compact": "Compacto",
   "clock.vertical": "Vertical grande",
   "clock.horizontal": "Horizontal",

@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   theme: "classic",
   automaticReturn: true,
   performanceMode: false,
+  textSize: "medium",
   homeCardColumns: 3,
   homeAppLayout: "grid",
   homeLayout: DEFAULT_HOME_LAYOUT,

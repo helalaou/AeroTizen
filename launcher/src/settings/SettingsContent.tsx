@@ -44,6 +44,7 @@ export const SettingsContent = ({ active, openedAt }: { active: boolean; openedA
     timeEnabled: settings.showTime,
     dateEnabled: isDateVisible(settings),
     hdmiExceptionsEnabled: settings.hideDisconnectedHdmi,
+    textSize: settings.textSize,
   });
   const homeApps = useMemo(
     () => (

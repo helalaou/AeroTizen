@@ -151,6 +151,7 @@ test("actions persist preferences and invoke only the relevant service", () => {
     ["setLiveTvVisible", false, "showLiveTv"],
     ["setHomeCardColumns", 5, "homeCardColumns", "applyCardSize"],
     ["setHomeAppLayout", "scroll", "homeAppLayout", "applyCardSize"],
+    ["setTextSize", "large", "textSize", null],
     ["setHdmiVisibility", true, "hideDisconnectedHdmi"],
     ["setLocation", { name: "Example", latitude: 1, longitude: 2 }, "weatherLocation", null],
   ];

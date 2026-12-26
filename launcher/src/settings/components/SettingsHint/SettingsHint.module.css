@@ -1,6 +1,6 @@
 .hint {
   color: var(--muted);
   margin: var(--settings-hint-margin, -6px 0 26px);
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
   line-height: 1.3;
 }

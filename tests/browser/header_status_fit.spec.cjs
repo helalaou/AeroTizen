@@ -57,12 +57,16 @@ const headerFit = (page) =>
     [STATUS_PARTS, TEMPERATURE],
   );
 
-for (const [theme, language] of [
-  ["classic", "en"],
-  ["glass", "ar"],
+for (const [theme, language, textSize] of [
+  ["classic", "en", "medium"],
+  ["glass", "ar", "medium"],
+  // The longest tab labels at the largest text size.
+  ["retro", "tr", "veryLarge"],
 ]) {
-  test(`${theme} ${language} header keeps long weather and date text clear of navigation`, async ({ page }) => {
-    await openHome(page, { theme, language, dateFormat: "long" }, LONG_CITY, LONGEST_DATE_DAY);
+  test(`${theme} ${language} header with ${textSize} text keeps long weather and date text clear of navigation`, async ({
+    page,
+  }) => {
+    await openHome(page, { theme, language, textSize, dateFormat: "long" }, LONG_CITY, LONGEST_DATE_DAY);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page.locator("#weather")).toBeVisible();
     await expect(page.locator("#date")).toBeVisible();

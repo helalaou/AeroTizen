@@ -194,6 +194,8 @@
   "appearance.medium": "متوسط",
   "appearance.large": "كبير",
   "appearance.veryLarge": "كبير جدًا",
+  "appearance.textSize": "حجم النص",
+  "appearance.textSizeHint": "ينطبق على الإعدادات وعلى الأيقونات وعلامات التبويب أعلى الشاشة الرئيسية.",
   "clock.compact": "مضغوط",
   "clock.vertical": "عمودي كبير",
   "clock.horizontal": "أفقي",

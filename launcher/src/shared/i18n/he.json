@@ -194,6 +194,8 @@
   "appearance.medium": "בינוני",
   "appearance.large": "גדול",
   "appearance.veryLarge": "גדול מאוד",
+  "appearance.textSize": "גודל הטקסט",
+  "appearance.textSizeHint": "חל על ההגדרות ועל הסמלים והכרטיסיות בראש מסך הבית.",
   "clock.compact": "קומפקטי",
   "clock.vertical": "אנכי גדול",
   "clock.horizontal": "אופקי",

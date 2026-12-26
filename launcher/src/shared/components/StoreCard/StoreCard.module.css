@@ -48,10 +48,10 @@
 .small {
   --store-card-size: 160px;
   --store-card-padding: 12px;
-  --store-icon-size: 76px;
+  --store-icon-size: calc(76px * var(--text-scale));
   --store-icon-gap: 8px;
-  --store-label-size: 19px;
-  --store-subtitle-size: 13px;
+  --store-label-size: calc(19px * var(--text-scale));
+  --store-subtitle-size: calc(13px * var(--text-scale));
   --store-subtitle-gap: 4px;
 
   border-radius: var(--control-radius);
