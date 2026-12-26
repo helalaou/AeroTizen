@@ -184,16 +184,15 @@ test("each app variant retains its paired store ID", () => {
   assert.equal(A.catalog.artworkStoreId({ id: "456" }), "456");
 });
 
-// Spotify reports 3201606009684 on a 2025 Neo QLED (Tizen 9, Brazil) and 3202007021175 elsewhere (#402).
-test("Spotify uses the default store ID first and retains the alternate ID", () => {
+test("Spotify uses the TV-reported store ID first and retains the original catalogue ID", () => {
   const { A } = runtime();
-  for (const id of ["rJeHak5zRg.Spotify", "3202007021175"]) {
-    assert.equal(A.catalog.storeId(id), "3202007021175");
-    assert.deepEqual(Array.from(A.catalog.storeIds(id)), ["3202007021175", "3201606009684"]);
+  for (const id of ["rJeHak5zRg.Spotify", "3201606009684"]) {
+    assert.equal(A.catalog.storeId(id), "3201606009684");
+    assert.deepEqual(Array.from(A.catalog.storeIds(id)), ["3201606009684", "3202007021175"]);
   }
-  assert.equal(A.catalog.storeId("3201606009684"), "3201606009684");
-  assert.equal(A.catalog.artworkStoreId({ id: "3201606009684", name: "Unrelated name" }), "3201606009684");
-  assert.deepEqual(Array.from(A.catalog.storeIds("3201606009684")), ["3201606009684"]);
+  assert.equal(A.catalog.storeId("3202007021175"), "3202007021175");
+  assert.equal(A.catalog.artworkStoreId({ id: "3202007021175", name: "Unrelated name" }), "3202007021175");
+  assert.deepEqual(Array.from(A.catalog.storeIds("3202007021175")), ["3202007021175"]);
   assert.deepEqual(Array.from(A.catalog.storeIds("unknown.app")), []);
 });
 
