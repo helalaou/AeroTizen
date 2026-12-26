@@ -256,6 +256,43 @@ test("reply timeout becomes unknown and a later query may report Art on", () => 
   socket.emit("data", text(reply(second.id, "on")));
   assert.equal(h.state().artMode, "on");
 });
+// What a 2025 The Frame sends, and the name and field this service first looked for.
+const ART_CHANGED = [
+  (value) => ({ event: "art_mode_changed", status: value }),
+  (value) => ({ event: "artmode_changed", value }),
+];
+function broadcast(message) {
+  return text({ event: "d2d_service_message", data: JSON.stringify(message) });
+}
+test("the TV's own message that Art Mode started counts at once, also for a waiting read", () => {
+  for (const changed of ART_CHANGED) {
+    const h = harness();
+    const socket = ready(h);
+    socket.emit("data", text(reply(query(socket).id, "off")));
+    const values = [];
+    h.api.fresh((value) => values.push(value));
+    h.advance(0);
+    socket.emit("data", broadcast(changed("on")));
+    assert.equal(h.state().artMode, "on");
+    assert.deepEqual(values, ["on"]);
+  }
+});
+test("the TV's own message that Art Mode ended leads to a query at once, and never counts as the answer", () => {
+  for (const changed of ART_CHANGED) {
+    const h = harness();
+    const socket = ready(h);
+    socket.emit("data", text(reply(query(socket).id, "on")));
+    assert.equal(h.state().artMode, "on");
+    const writes = socket.writes.length;
+    socket.emit("data", broadcast(changed("off")));
+    assert.equal(h.state().artMode, "on");
+    assert.equal(socket.writes.length, writes + 1);
+    socket.emit("data", text(reply(query(socket).id, "off")));
+    assert.equal(h.state().artMode, "off");
+    socket.emit("data", broadcast(changed("off")));
+    assert.equal(socket.writes.length, writes + 1, "nothing to ask while Art Mode is known to be off");
+  }
+});
 test("fresh callbacks cannot use cached off and simultaneous callers share a new query", () => {
   const h = harness();
   const socket = ready(h);
