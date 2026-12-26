@@ -1,10 +1,10 @@
 # Release process
 
-AeroTizen has two release streams in one repository:
+aerotizen has two release streams in one repository:
 
-| Component | Tag | Version files | Release notes |
-|---|---|---|---|
-| CLI | `cli-vX.Y.Z` | `cli/src/aerotizen/__init__.py` | `cli/CHANGELOG.md` |
+| Component            | Tag               | Version files                                 | Release notes           |
+| -------------------- | ----------------- | --------------------------------------------- | ----------------------- |
+| CLI                  | `cli-vX.Y.Z`      | `cli/src/aerotizen/__init__.py`               | `cli/CHANGELOG.md`      |
 | Launcher and watcher | `launcher-vX.Y.Z` | `launcher/version.txt`, `launcher/config.xml` | `launcher/CHANGELOG.md` |
 
 Release Please manages both versions from `.release-please-manifest.json`. The existing
@@ -37,7 +37,7 @@ workflow files differ from the default branch, the optional token can also need
 **Workflows** write permission.
 
 The workflow runs in the repository where it is enabled. Test releases in a fork stay
-in that fork. The CLI defaults to `helalaou/AeroTizen`; use `--release-repo OWNER/REPO`
+in that fork. The CLI defaults to `helalaou/aerotizen`; use `--release-repo OWNER/REPO`
 to select a fork explicitly. It never selects a repository from local Git remotes.
 
 ### Squash merges and branch protection
@@ -121,7 +121,7 @@ need a CLI or launcher release.
 The manifest key for the CLI is `cli`; existing `cli-vX.Y.Z` tags and version history
 continue to identify the same component. Its workflow outputs use the `cli--` prefix.
 The root `pyproject.toml` forwards build hooks to `cli/`, so both
-`pip install git+https://github.com/helalaou/AeroTizen` and `pip install -e '.[dev]'`
+`pip install git+https://github.com/helalaou/aerotizen` and `pip install -e '.[dev]'`
 keep working. `pip install ./cli` builds the same package directly. Package metadata
 and dependencies are defined in `cli/pyproject.toml`.
 
@@ -146,8 +146,9 @@ see [Working on the launcher](../CONTRIBUTING.md#working-on-the-launcher).
 Launcher releases contain:
 
 - `aerotizen-launcher-X.Y.Z.wgt`: deterministic, unsigned runtime files, including the watcher.
-- `launcher-release.json`: schema version, launcher version, minimum CLI version, app and
-  package IDs, package filename, and SHA-256 digest.
+- `launcher-release.json`: schema version, launcher version, minimum CLI version, minimum
+  installed launcher version, app and package IDs, package filename, and SHA-256 digest.
+- `launcher-release.json.sig`: signature of the manifest.
 - `SHA256SUMS`: checksums for the widget and manifest.
 
 The CLI reads all release-list pages and chooses the highest stable `launcher-vX.Y.Z`
@@ -164,6 +165,18 @@ completion reply and states that the installed version is unverified.
 Downloaded and signed temporary files are removed after the command. For offline
 installation, download the WGT first and pass its local path. The explicit local path
 uses the existing local signing route rather than release-manifest validation.
+
+### Launcher manifest signing
+
+The ECDSA P-256 public key is in `tools/launcher-release-public-key.pem` (SPKI PEM). The
+launcher build needs it. The matching PEM private key is the `LAUNCHER_RELEASE_SIGNING_KEY`
+GitHub Actions secret. If either key is missing or they don't match, the workflow stops
+before publishing.
+
+The release workflow signs the exact bytes of `launcher-release.json` with
+ECDSA P-256 and SHA-256. The `.sig` asset contains the 64 raw signature bytes in
+IEEE P1363 format (`r || s`), as expected by Web Crypto. The launcher build bundles the
+committed public key.
 
 ### Launcher updates
 
@@ -197,9 +210,37 @@ is unavailable.
 A yellow dot on the Settings icon and the About row marks an unread update.
 Open **About** to clear the dots. The update details stay visible. The dots
 return once a newer launcher is installed and a further update is available.
-**What’s new** shows a short list from the release notes. AeroTizen saves the list
+**What’s new** shows a short list from the release notes. aerotizen saves the list
 with the update check so you can read it offline.
-Install updates from your computer with `aerotizen update launcher`.
+Install updates from your computer with `aerotizen update launcher`, or with
+**Update now** on TVs that support it.
+
+### Updates installed on the TV
+
+An app can't replace its own installed files. **Update now** downloads the release,
+checks it, and unpacks it into the app's private storage. From then on the installed
+page opens the stored copy at startup. Installing any version from a computer removes
+the stored copy.
+
+The TV keeps one stored copy, about 4.3 MB. Older ones are deleted at the next start.
+`record.json` beside it says which version to open. It is a file because the TV sometimes
+starts the app before `localStorage` can be read.
+
+If the stored copy loads without showing Home, or two starts end before it shows Home,
+the installed launcher runs again.
+
+The new version shows a notice with the previous and new version numbers until someone
+confirms it.
+
+The permissions in `config.xml` and the Watcher stay at the version installed from the
+computer. When a change to `config.xml` or the Watcher has to reach every TV, set
+`min_installed_version` in `launcher/release.json` one patch above the latest release.
+TVs with an older installed version then ask for the computer.
+
+The launcher has the release public key built in. It checks the signature of
+`launcher-release.json` before it reads the file, and then compares the package with the
+SHA-256 digest in it. An unsigned release can't be installed from the TV. The stored copy
+isn't covered by the signature of the installed app.
 
 ### CLI updates
 

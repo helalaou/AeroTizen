@@ -96,7 +96,7 @@ export function HomeBackupDialog({
       <Stack gap="md" aria-busy={restoring}>
         {reviewedBackup ? (
           <Text size="sm">
-            Restore these settings on <strong>{tvName}</strong>. If AeroTizen is installed, it will switch to Watcher
+            Restore these settings on <strong>{tvName}</strong>. If aerotizen is installed, it will switch to Watcher
             mode.
           </Text>
         ) : (

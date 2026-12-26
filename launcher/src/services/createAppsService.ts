@@ -6,6 +6,7 @@ import { snapshotList } from "../shared/state/snapshotList";
 
 interface AppsDependencies {
   catalog: {
+    isSideloaded?(id: string): boolean;
     preloadedStoreId(id: string): string | null;
     storeId?(id: string): string | null;
     storeIdByName?(name: string): string | null;
@@ -31,12 +32,16 @@ const appRecords = (value: unknown): AppRecord[] | null => {
     if (typeof app.id !== "string" || !app.id) {
       continue;
     }
+    const installDate = app.installDate;
+    const installTimeMs = installDate instanceof Date ? installDate.getTime() : NaN;
     records.push({
       id: app.id,
       ...(typeof app.name === "string" ? { name: app.name } : {}),
       ...(typeof app.packageId === "string" ? { packageId: app.packageId } : {}),
       ...(typeof app.iconPath === "string" ? { iconPath: app.iconPath } : {}),
       ...(typeof app.show === "boolean" ? { show: app.show } : {}),
+      ...(typeof app.version === "string" ? { version: app.version } : {}),
+      ...(Number.isFinite(installTimeMs) ? { installTimeMs } : {}),
     });
   }
   return records;
@@ -93,7 +98,10 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
     return storeId && storeId !== id ? [id, storeId] : [id];
   };
   const isRealApp = (app: AppRecord) =>
-    app.show !== false && (config.STORE_PACKAGE.test(app.packageId || "") || !!catalog.preloadedStoreId(app.id));
+    app.show !== false &&
+    (config.STORE_PACKAGE.test(app.packageId || "") ||
+      !!catalog.preloadedStoreId(app.id) ||
+      !!catalog.isSideloaded?.(app.id));
   const service: AppsService = {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,

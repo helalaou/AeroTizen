@@ -7,9 +7,9 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://github.com/helalaou/AeroTizen" },
-        { "url": "https://github.com/helalaou/AeroTizen/issues/new[?]*" },
-        { "url": "https://github.com/helalaou/AeroTizen/releases/tag/launcher-v[0-9]*" }
+        { "url": "https://github.com/helalaou/aerotizen" },
+        { "url": "https://github.com/helalaou/aerotizen/issues/new[?]*" },
+        { "url": "https://github.com/helalaou/aerotizen/releases/tag/launcher-v[0-9]*" }
       ]
     }
   ]

@@ -3,6 +3,8 @@ const { closeSettings, openCategory } = require("./drawer_helpers.cjs");
 
 const PREVIEW_URL = "http://127.0.0.1:8172/";
 const METAHUB = "https://images.metahub.space";
+// Netflix, Stremio, Prime Video, Disney+ and Apple TV provide the programme fixtures for this journey.
+const CINEMA_SOURCE_IDS = ["demo1", "demo2", "demo3", "demo6", "demo8"];
 const STRANGER_THINGS = {
   id: "tt4574334",
   name: "Stranger Things",
@@ -34,13 +36,14 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
   const header = page.locator("[data-home-header]");
   const feature = page.locator("[data-cinema-feature]");
   const title = feature.locator("h1");
-  const sourceBadge = feature.locator('[data-continue-part="source-badge"]');
+  const sourceName = feature.locator('[data-continue-part="source-name"]');
   const backdrop = page.locator('[data-cinema-backdrop][data-visible="true"]');
   const backing = page.locator("[data-cinema-backing]");
   const wallpaper = page.locator("[data-background-blob]").first();
   const programmes = page.locator("#continue-items > [data-key]");
   const apps = page.locator("#grid > [data-id]");
   const inputs = page.locator("#inputs [data-input-card]");
+  const greeting = page.locator("[data-home-greeting]");
   const appearance = page.locator('[data-key="home-app-layout:grid"]');
   const expectDocked = async (card) => {
     await expect(card).toBeInViewport({ ratio: 0.95 });
@@ -65,7 +68,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       .toBeLessThan(2);
   };
 
-  await page.route("https://api.github.com/repos/helalaou/AeroTizen/releases?*", (route) =>
+  await page.route("https://api.github.com/repos/helalaou/aerotizen/releases?*", (route) =>
     route.fulfill({ json: [] }),
   );
   await page.route(METAHUB + "/**", (route) =>
@@ -81,7 +84,7 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       json: CINEMETA_RESPONSES[path] ?? { metas: [] },
     });
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((continueWatchingApps) => {
     const key = "aerotizen.settings.v1";
     if (!localStorage.getItem(key)) {
       localStorage.setItem(
@@ -91,10 +94,11 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
           homeCardColumns: 4,
           homeAppLayout: "grid",
           background: "aurora",
+          continueWatchingApps,
         }),
       );
     }
-  });
+  }, CINEMA_SOURCE_IDS);
   await page.goto(PREVIEW_URL);
   await expect(home).toHaveAttribute("data-layout", "standard");
 
@@ -117,28 +121,29 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await expect(page.locator("#home-tab")).toBeFocused();
     const firstCard = await programmes.first().boundingBox();
     expect(firstCard.width / firstCard.height).toBeCloseTo(16 / 9);
-    await expect
-      .poll(() =>
-        home.evaluate((node) => {
-          const card = node.querySelector("#continue-items > [data-key]").getBoundingClientRect();
-          const [first, second] = node.querySelectorAll("#grid > [data-id]");
-          return Math.max(
-            Math.abs(card.left - first.getBoundingClientRect().left),
-            Math.abs(card.right - second.getBoundingClientRect().right),
-          );
-        }),
-      )
-      .toBeLessThan(1);
+  });
+
+  await test.step("Size the apps from the app size setting", async () => {
+    const appWidth = () => apps.first().evaluate((node) => node.getBoundingClientRect().width);
+    const largeApps = await appWidth();
+    await page.evaluate(() => AeroTizen.settings.update({ homeCardColumns: 6 }));
+    await expect.poll(appWidth).toBeLessThan(largeApps);
+    await page.evaluate(() => AeroTizen.settings.update({ homeCardColumns: 4 }));
+    await expect.poll(appWidth).toBe(largeApps);
   });
 
   await test.step("Show focused programme details and fade between Cinemeta backdrops", async () => {
     await page.keyboard.press("ArrowDown");
     await expect(programmes.first()).toBeFocused();
-    await expect(programmes.first()).toHaveText("");
-    await expect(programmes.first()).toHaveAccessibleName(/Stranger Things/);
+    await expect(programmes.first().locator('[data-continue-part="title"]')).toHaveText("Stranger Things");
+    await expect(programmes.first().locator('[data-continue-part="progress-fill"]')).toBeVisible();
+    await expect(programmes.nth(1).locator('[data-continue-part="title"]')).toHaveText("Road House");
+    await expect(programmes.nth(1).locator('[data-continue-part="progress-fill"]')).toHaveCount(0);
+    await expect(programmes.first()).toHaveAccessibleName(/Stranger Things.*S1 E3/);
     await expect(title).toHaveText("Stranger Things");
-    await expect(sourceBadge).toHaveText("Netflix");
+    await expect(sourceName).toHaveText("Netflix");
     await expect(feature).toContainText("S1 E3");
+    await expect(feature.locator('[data-continue-part="progress-fill"]')).toBeVisible();
     await expect
       .poll(() =>
         home.evaluate((node) => {
@@ -181,34 +186,37 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await expectCentredDetails();
   });
 
-  await test.step("Dock apps on Down and reveal inputs on the next Down", async () => {
+  await test.step("Turn to the home screen on Down and back to the same programme on Up", async () => {
     const headerPosition = await header.boundingBox();
-    const programmePosition = await programmes.first().boundingBox();
     await page.keyboard.press("ArrowDown");
     const focusedApp = page.locator("#grid [data-focused=true]");
     await expect(focusedApp).toBeFocused();
-    await expectDocked(focusedApp);
-    expect((await programmes.first().boundingBox()).y).toBeLessThan(programmePosition.y);
+    await expect(programmes.first()).not.toBeInViewport();
+    await expect(greeting).toBeVisible();
+    await expect(greeting).toHaveText(/^Good (morning|afternoon|evening)\.$/);
+    await expect(focusedApp).toBeInViewport();
+    await expect(inputs.first()).toBeInViewport();
+    await expectDocked(inputs.first());
     expect(await header.boundingBox()).toEqual(headerPosition);
-    await expect(apps.last()).toBeInViewport();
-    await expect(apps.last()).not.toBeInViewport({ ratio: 0.95 });
     await expect(feature).toBeHidden();
     await expect(backing).toHaveCSS("opacity", "0");
     await expect(wallpaper).toHaveCSS("animation-play-state", "running");
-    await expect(inputs.first()).not.toBeInViewport();
     await page.keyboard.press("ArrowDown");
     const focusedInput = page.locator("#inputs [data-focused=true]");
     await expect(focusedInput).toBeFocused();
     await expect(focusedInput).toBeInViewport();
+    await expect(apps.first()).toBeInViewport();
     await page.keyboard.press("ArrowUp");
     await expect(focusedApp).toBeFocused();
-    await expectDocked(focusedApp);
-    await expect(inputs.first()).not.toBeInViewport();
     await page.keyboard.press("ArrowUp");
     const focusedProgramme = page.locator("#continue-items [data-focused=true]");
     await expect(focusedProgramme).toBeFocused();
+    await expect(focusedProgramme.locator('[data-continue-part="title"]')).toHaveText(
+      "The Lord of the Rings: The Rings of Power",
+    );
     await expectDocked(focusedProgramme);
     await expect(apps.first()).not.toBeInViewport();
+    await expect(greeting).not.toBeInViewport();
     await expect(backdrop).toBeVisible();
   });
 
@@ -219,6 +227,8 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
       "src",
       STRANGER_THINGS.poster,
     );
+    await expect(programmes.first().locator('[data-continue-part="title"]')).toHaveCount(0);
+    await expect(programmes.first().locator('[data-continue-part="progress-fill"]')).toBeVisible();
     await expectCentredDetails();
 
     await page.evaluate(() => AeroTizen.settings.update({ clockLayout: "custom", aeroClockStyle: "bold" }));
@@ -233,15 +243,17 @@ test("Cinema switches layouts and follows remote focus across the Home rails", a
     await page.reload();
     await expect(programmes.first()).toBeHidden();
     await expect(apps.first()).toBeFocused();
-    await expectDocked(apps.first());
-    await expect(inputs.first()).not.toBeInViewport();
+    await expect(greeting).toBeVisible();
+    await expect(inputs.first()).toBeInViewport();
+    await expectDocked(inputs.first());
 
     await page.evaluate(() => AeroTizen.settings.update({ continueWatching: true, continueWatchingApps: [] }));
     await page.reload();
     await expect(programmes.first()).toBeHidden();
     await expect(apps.first()).toBeFocused();
-    await expectDocked(apps.first());
-    await expect(inputs.first()).not.toBeInViewport();
+    await expect(greeting).toBeVisible();
+    await expect(inputs.first()).toBeInViewport();
+    await expectDocked(inputs.first());
   });
 
   await test.step("Use All Apps and restore the saved Standard arrangement", async () => {

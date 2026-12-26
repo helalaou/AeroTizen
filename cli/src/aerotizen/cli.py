@@ -7,8 +7,10 @@
   aerotizen debloat             pick packages to remove, then remove them
   aerotizen debloat --remove PKGID[,PKGID...] [--yes]
   aerotizen certs               sign in to Samsung, create signing certs for this TV
+  aerotizen certs --partner     create partner-level certs for apps that need them
   aerotizen install launcher    download, sign, and install the latest launcher
   aerotizen install PATH        sign + install a local app folder or .wgt
+  aerotizen install PATH --partner  sign with the partner certs instead
   aerotizen update launcher     update the installed launcher to the latest stable release
   aerotizen update launcher --check  compare versions without installing
   aerotizen update cli --check  compare CLI versions and show the release download link
@@ -169,7 +171,11 @@ def _debloat(args, host, s):
         if answer == "bloat":
             chosen = [p for p, v in candidates if v["class"] == "bloat"]
         else:
-            chosen = [candidates[int(n) - 1][0] for n in answer.replace(",", " ").split()]
+            numbers = [int(n) for n in answer.replace(",", " ").split()]
+            # A negative index would pick from the end of the list, so 0 removed the last package.
+            if not all(1 <= n <= len(candidates) for n in numbers):
+                sys.exit(f"Choose package numbers from 1 to {len(candidates)}.")
+            chosen = [candidates[n - 1][0] for n in numbers]
 
     for pkgid in chosen:
         if pkgid not in pkgs:
@@ -203,8 +209,12 @@ def _debloat(args, host, s):
         )
 
 
-def cert_dir_for(duid):
-    return os.path.join(STATE_DIR, "certs", duid)
+def cert_dir_for(duid, partner=False):
+    return os.path.join(STATE_DIR, "certs-partner" if partner else "certs", duid)
+
+
+def certs_command(host, partner=False):
+    return f"aerotizen --tv {host} certs" + (" --partner" if partner else "")
 
 
 def cmd_certs(args):
@@ -213,12 +223,14 @@ def cmd_certs(args):
     host = pick_tv(args)
     with require_sdb(host) as s:
         duid = s.duid()
-    out = cert_dir_for(duid)
+    partner = getattr(args, "partner", False)
+    kind = "Partner certificates" if partner else "Certificates"
+    out = cert_dir_for(duid, partner)
     if os.path.exists(os.path.join(out, "distributor.p12")) and not args.force:
-        print(f"Certificates for {duid} already exist in {out} (use --force to recreate).")
+        print(f"{kind} for {duid} already exist in {out} (use --force to recreate).")
         return
-    certs.create_profile(duid, out)
-    print(f"Certificates for TV {duid} saved to {out}")
+    certs.create_profile(duid, out, privilege="partner" if partner else "public")
+    print(f"{kind} for TV {duid} saved to {out}")
 
 
 def app_metadata_of(src):
@@ -267,11 +279,12 @@ def verify_install(app_id, version, output, applist):
     print(f"\nTV confirmed installation: {app_id}. Installed version is unverified.")
 
 
-def _install_signed(session, src, temporary, host):
+def _install_signed(session, src, temporary, host, partner=False):
     """Update in place with the saved signing profile and verify the TV's reply."""
-    cdir = cert_dir_for(session.duid())
+    cdir = cert_dir_for(session.duid(), partner)
     if not os.path.exists(os.path.join(cdir, "distributor.p12")):
-        sys.exit(f"No certificates for this TV yet. Run: aerotizen --tv {host} certs")
+        kind = "partner certificates" if partner else "certificates"
+        sys.exit(f"No {kind} for this TV yet. Run: {certs_command(host, partner)}")
     return install_signed_package(session, src, temporary, cdir)
 
 
@@ -312,7 +325,7 @@ def cmd_install(args):
             app_metadata_of(src)
             host = pick_tv(args)
             with require_sdb(host) as s:
-                _install_signed(s, src, temporary, host)
+                _install_signed(s, src, temporary, host, getattr(args, "partner", False))
     except (OSError, ValueError, zipfile.BadZipFile, ET.ParseError, KeyError, SdbError) as exc:
         sys.exit(f"Install failed: {exc}")
 
@@ -439,7 +452,7 @@ def cmd_uninstall(args):
                 if item["type"] == "string" and item["value"].split(".", 1)[0] == releases.PACKAGE_ID
             ]
             if blockers:
-                message = f"Uninstall stopped. AeroTizen is still assigned to {', '.join(blockers)}."
+                message = f"Uninstall stopped. aerotizen is still assigned to {', '.join(blockers)}."
                 device = status["device"]
                 identity = device["identity_sha256"]
                 path = home.default_backup_path(identity, state_dir=STATE_DIR)
@@ -656,7 +669,7 @@ def _report_paired_home_status(status, as_json):
     print(f"  Startup app = {value(startup['app'])}")
     print(f"  Backup startup app = {value(startup['backup_app'])}")
     print(f"  Smart Hub autostart = {value(startup['smart_hub_autostart'])}")
-    print("AeroTizen routing")
+    print("aerotizen routing")
     print(f"  Mode = {value(status['aerotizen_routing_mode'])}")
     if status["native_settings_source"] is None:
         print("The paired TV helper did not report native Home settings.", file=sys.stderr)
@@ -720,7 +733,7 @@ def cmd_home(args):
             else:
                 print(f"Home {args.home_command} completed and read back.")
                 if status.get("startup_settings_restored") is False:
-                    print("Both startup IDs point to AeroTizen. Smart Hub autostart is on.")
+                    print("Both startup IDs point to aerotizen. Smart Hub autostart is on.")
             print(f"Original backup: {status['backup']}")
             print(f"Transaction receipt: {status['receipt']}")
             print("Home-button behavior and boot behavior still need separate physical tests.")
@@ -875,12 +888,18 @@ def main():
     p.set_defaults(fn=cmd_debloat)
     p = sub.add_parser("certs")
     p.add_argument("--force", action="store_true")
+    p.add_argument(
+        "--partner", action="store_true", help="create partner-level certificates (kept separately)"
+    )
     p.set_defaults(fn=cmd_certs)
     p = sub.add_parser("install")
     p.add_argument("src", help="'launcher' for a release, or a local app folder (./launcher) or .wgt file")
     p.add_argument("--version", dest="release_version", metavar="X.Y.Z", help="install this launcher version")
     p.add_argument(
         "--release-repo", metavar="OWNER/REPO", help="download launcher releases from this repository"
+    )
+    p.add_argument(
+        "--partner", action="store_true", help="sign with the partner certificates from 'certs --partner'"
     )
     p.set_defaults(fn=cmd_install)
     p = sub.add_parser("update", help="update the launcher or standalone CLI")

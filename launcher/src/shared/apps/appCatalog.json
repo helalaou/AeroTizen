@@ -14,12 +14,54 @@
       }
     },
     {
+      "key": "aiostreams",
+      "name": "AIOStreams",
+      "variants": [
+        {
+          "appId": "io.github.viren070.aiostreams",
+          "storeIds": [],
+          "sideloaded": true
+        }
+      ]
+    },
+    {
+      "key": "allente",
+      "name": "Allente",
+      "variants": [
+        {
+          "appId": "kdSc0YxPzo.allente",
+          "storeIds": ["3202208028128"]
+        }
+      ]
+    },
+    {
       "key": "amazon-luna",
       "name": "Amazon Luna",
       "variants": [
         {
           "appId": "CmeyUlnhYY.LunaWebApp",
           "storeIds": ["3202203026819"]
+        }
+      ]
+    },
+    {
+      "key": "anghami",
+      "name": "Anghami",
+      "variants": [
+        {
+          "appId": "w9aA6lafN6.Anghami",
+          "storeIds": ["3201904018264"]
+        }
+      ]
+    },
+    {
+      "key": "apple-music",
+      "name": "Apple Music",
+      "variants": [
+        {
+          "appId": "org.tizen.apple.apple-music",
+          "storeIds": ["3201908019041"],
+          "preloaded": true
         }
       ]
     },
@@ -61,6 +103,17 @@
       }
     },
     {
+      "key": "browser",
+      "name": "Browser",
+      "variants": [
+        {
+          "appId": "org.tizen.browser",
+          "storeIds": ["3202010022079"],
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "canal-plus",
       "name": "CANAL+",
       "variants": [
@@ -90,6 +143,26 @@
         {
           "appId": "OGLLvqej7u.CrunchyrollWebApp",
           "storeIds": ["3202302030097"]
+        }
+      ]
+    },
+    {
+      "key": "direktesport",
+      "name": "Direktesport TV",
+      "variants": [
+        {
+          "appId": "vkZ7bTlYqE.Direktesport",
+          "storeIds": ["3202302029908"]
+        }
+      ]
+    },
+    {
+      "key": "discovery-plus",
+      "name": "discovery+",
+      "variants": [
+        {
+          "appId": "pIaMf8YZyZ.whiteLabelTal",
+          "storeIds": ["3201803015944"]
         }
       ]
     },
@@ -139,6 +212,16 @@
       ]
     },
     {
+      "key": "ibo-pro-player",
+      "name": "IBO Pro Player",
+      "variants": [
+        {
+          "appId": "To6gi5fDeT.IBOPlayerTV",
+          "storeIds": ["3202107024449"]
+        }
+      ]
+    },
+    {
       "key": "itvx",
       "name": "ITVX",
       "variants": [
@@ -159,7 +242,10 @@
           "appId": "AprZAARz4r.Jellyfin",
           "storeIds": ["3202007021208"]
         }
-      ]
+      ],
+      "legacy": {
+        "artworkNames": ["jellyfin"]
+      }
     },
     {
       "key": "max",
@@ -177,6 +263,26 @@
       ]
     },
     {
+      "key": "mbc-shahid",
+      "name": "MBC Shahid",
+      "variants": [
+        {
+          "appId": "Ggl33q588H.MBC",
+          "storeIds": ["111477000821"]
+        }
+      ]
+    },
+    {
+      "key": "mediaset-infinity",
+      "name": "Mediaset Infinity",
+      "variants": [
+        {
+          "appId": "g3zzYA7yO8.InfinityNew",
+          "storeIds": ["3201609010702"]
+        }
+      ]
+    },
+    {
       "key": "netflix",
       "name": "Netflix",
       "variants": [
@@ -184,6 +290,26 @@
           "appId": "org.tizen.netflix-app",
           "storeIds": ["3201907018807"],
           "preloaded": true
+        }
+      ]
+    },
+    {
+      "key": "nrk-tv",
+      "name": "NRK TV",
+      "variants": [
+        {
+          "appId": "n8N84lD1cR.NRKTVBeta",
+          "storeIds": ["3202012022410"]
+        }
+      ]
+    },
+    {
+      "key": "osn-plus",
+      "name": "OSN+",
+      "variants": [
+        {
+          "appId": "BlDC3WXVuw.sample",
+          "storeIds": ["3201410000133"]
         }
       ]
     },
@@ -230,6 +356,26 @@
       }
     },
     {
+      "key": "raiplay",
+      "name": "RaiPlay",
+      "variants": [
+        {
+          "appId": "5im3FztIhW.RaiTVtizen",
+          "storeIds": ["111399002034"]
+        }
+      ]
+    },
+    {
+      "key": "rikstv",
+      "name": "RiksTV",
+      "variants": [
+        {
+          "appId": "TsnI0QCoig.RiksTV",
+          "storeIds": ["3202009021664"]
+        }
+      ]
+    },
+    {
       "key": "samsung-tv-plus",
       "name": "Samsung TV Plus",
       "variants": [
@@ -241,6 +387,16 @@
       "legacy": {
         "artworkNames": ["samsung tv plus"]
       }
+    },
+    {
+      "key": "skyshowtime",
+      "name": "SkyShowtime",
+      "variants": [
+        {
+          "appId": "skysh0WTIM.SkyShowtime",
+          "storeIds": ["3202208028071"]
+        }
+      ]
     },
     {
       "key": "spotify",
@@ -269,6 +425,26 @@
       }
     },
     {
+      "key": "strim",
+      "name": "Strim",
+      "variants": [
+        {
+          "appId": "TcBafekLiB.Strim",
+          "storeIds": ["3202006021088"]
+        }
+      ]
+    },
+    {
+      "key": "telia-play",
+      "name": "Telia Play",
+      "variants": [
+        {
+          "appId": "rn71epMMzT.TeliaPlayNo",
+          "storeIds": ["3202511042316"]
+        }
+      ]
+    },
+    {
       "key": "tizenbrew",
       "name": "TizenBrew",
       "variants": [
@@ -280,12 +456,32 @@
       ]
     },
     {
+      "key": "tod",
+      "name": "TOD",
+      "variants": [
+        {
+          "appId": "Tv2TzjwBfW.TOD",
+          "storeIds": ["3202206027660"]
+        }
+      ]
+    },
+    {
       "key": "tubi",
       "name": "Tubi",
       "variants": [
         {
           "appId": "3KA0pm7a7V.TubiTV",
           "storeIds": ["3201504001965"]
+        }
+      ]
+    },
+    {
+      "key": "tv-2-play",
+      "name": "TV 2 Play",
+      "variants": [
+        {
+          "appId": "PyZfkXAf88.tv2sumoTizen",
+          "storeIds": ["111399002181"]
         }
       ]
     },
@@ -313,6 +509,26 @@
       }
     },
     {
+      "key": "viaplay",
+      "name": "Viaplay",
+      "variants": [
+        {
+          "appId": "niYSnzL6h1.Viaplay",
+          "storeIds": ["11111300404"]
+        }
+      ]
+    },
+    {
+      "key": "watch-it",
+      "name": "WATCH IT",
+      "variants": [
+        {
+          "appId": "J5PGJgxrjt.WatchIT",
+          "storeIds": ["3202001019931"]
+        }
+      ]
+    },
+    {
       "key": "workspace",
       "name": "Workspace",
       "variants": [
@@ -329,6 +545,16 @@
         {
           "appId": "GHI3a0zMSx.XboxGamePass",
           "storeIds": ["3202203026799"]
+        }
+      ]
+    },
+    {
+      "key": "yango-play",
+      "name": "Yango Play",
+      "variants": [
+        {
+          "appId": "yvoS9TN5KY.YangoSpark",
+          "storeIds": ["3202311033069"]
         }
       ]
     },

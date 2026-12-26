@@ -91,9 +91,9 @@ test("navigates the selected TV actions and keeps the initial screen TV-only", a
   await expect(page.getByRole("heading", { name: "Version 2.7.0", exact: true })).toBeVisible();
   await expect(updateStatus).toBeVisible();
   await page.getByRole("button", { name: "Update to 3.1.0" }).click();
-  const installedToast = page.getByText("AeroTizen 3.1.0 installed.");
+  const installedToast = page.getByText("aerotizen 3.1.0 installed.");
   await expect(installedToast).toBeVisible();
-  const upToDate = page.getByRole("heading", { name: "AeroTizen is up to date", exact: true });
+  const upToDate = page.getByRole("heading", { name: "aerotizen is up to date", exact: true });
   await expect(upToDate).toBeVisible();
   await expect(
     history.getByRole("button", { name: "3.1.0, Latest release, Installed on this TV", exact: true }),
@@ -116,7 +116,7 @@ test("navigates the selected TV actions and keeps the initial screen TV-only", a
   await expect(olderNotes.getByText("Fix app card spacing.")).toBeVisible();
   await expect(olderNotes.getByRole("link", { name: "View release on GitHub" })).toHaveAttribute(
     "href",
-    "https://github.com/helalaou/AeroTizen/releases/tag/launcher-v2.7.0",
+    "https://github.com/helalaou/aerotizen/releases/tag/launcher-v2.7.0",
   );
   await expect(latestNotes).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -140,14 +140,14 @@ test("navigates the selected TV actions and keeps the initial screen TV-only", a
 test("installs on a TV without a launcher and shows the version on Overview", async ({ page, isMobile }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Connect to Bedroom" }).click();
-  await page.getByRole("button", { name: "Install AeroTizen" }).click();
+  await page.getByRole("button", { name: "Install aerotizen" }).click();
   await expect(page.getByRole("heading", { name: "Install & update", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "AeroTizen is not installed", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "aerotizen is not installed", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Install 3.1.0" }).click();
   const setup = page.getByRole("dialog", { name: "Set up Bedroom" });
   await setup.getByRole("button", { name: "Sign in with Samsung" }).click();
   await expect(setup).toBeHidden();
-  await expect(page.getByText("AeroTizen 3.1.0 installed.")).toBeVisible();
+  await expect(page.getByText("aerotizen 3.1.0 installed.")).toBeVisible();
   await showAction(page, isMobile, "Overview");
   await expect(page.getByRole("main").getByText("3.1.0", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Update available" })).toHaveCount(0);
@@ -161,7 +161,7 @@ test("shows the connected TV's Home button, startup, routing and backup status",
   const backup = page.getByRole("dialog", { name: "Original Home backup" });
   const titleRow = page.getByRole("heading", { name: "Home and startup", level: 1 }).locator("..");
   const backupButton = titleRow.getByRole("button", { name: "Restore original settings…", exact: true });
-  await expect(page.getByRole("heading", { name: "AeroTizen opens directly", level: 2, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "aerotizen opens directly", level: 2, exact: true })).toBeVisible();
   await expect(current).toBeVisible();
   await expect(backup).toBeHidden();
   await backupButton.click();
@@ -181,7 +181,7 @@ test("shows the connected TV's Home button, startup, routing and backup status",
   await review.getByRole("button", { name: "Confirm restore", exact: true }).click();
   await expect(page.getByText("Original Home and startup settings restored.")).toBeVisible();
   await expect(backup).toBeHidden();
-  await expect(page.getByRole("heading", { name: "AeroTizen reopens after Samsung Home", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "aerotizen reopens after Samsung Home", exact: true })).toBeVisible();
   const setting = (section: Locator, label: string) =>
     section
       .locator("dl > div")
@@ -202,7 +202,7 @@ test("shows the connected TV's Home button, startup, routing and backup status",
   await page.getByRole("button", { name: "Connect to Bedroom" }).click();
   await showAction(page, isMobile, "Home and startup");
   await expect(current).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "AeroTizen is not installed", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "aerotizen is not installed", exact: true })).toBeVisible();
   await expect(page.getByText("No original Home backup found on this computer.")).toBeVisible();
   await expect(page.getByText(/Verify root access to see/)).toBeVisible();
   await expect(backupButton).toHaveCount(0);
@@ -214,14 +214,14 @@ test("applies Native Home, backing up the original settings first", async ({ pag
   await page.getByRole("button", { name: "Connect to Office at 192.0.2.22", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
   await showAction(page, isMobile, "Home and startup");
-  const watcher = page.getByRole("heading", { name: "AeroTizen reopens after Samsung Home", exact: true });
+  const watcher = page.getByRole("heading", { name: "aerotizen reopens after Samsung Home", exact: true });
   await expect(watcher).toBeVisible();
-  const applyButton = page.getByRole("button", { name: "Use AeroTizen for Home and startup", exact: true });
+  const applyButton = page.getByRole("button", { name: "Use aerotizen for Home and startup", exact: true });
   await expect(applyButton).toBeVisible();
-  const dialog = page.getByRole("dialog", { name: "Use AeroTizen for Home and startup?" });
+  const dialog = page.getByRole("dialog", { name: "Use aerotizen for Home and startup?" });
   await applyButton.click();
   await expect(dialog.getByText("Office", { exact: true })).toBeVisible();
-  await expect(dialog.getByText(/will be backed up before AeroTizen opens/)).toBeVisible();
+  await expect(dialog.getByText(/will be backed up before aerotizen opens/)).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(watcher).toBeVisible();
@@ -229,7 +229,7 @@ test("applies Native Home, backing up the original settings first", async ({ pag
   await applyButton.click();
   await dialog.getByRole("button", { name: "Confirm setup", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { name: "AeroTizen opens directly", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "aerotizen opens directly", exact: true })).toBeVisible();
   await expect(applyButton).toHaveCount(0);
 
   const titleRow = page.getByRole("heading", { name: "Home and startup", level: 1 }).locator("..");
@@ -311,7 +311,7 @@ test.describe("Installed apps", () => {
     await showAction(page, isMobile, "Apps");
     const results = page.getByRole("region", { name: "App search results" });
     const list = results.getByRole("table", { name: "Installed app packages" });
-    const launcher = list.getByRole("row").filter({ hasText: "AeroTizen" });
+    const launcher = list.getByRole("row").filter({ hasText: "aerotizen" });
     const player = list.getByRole("row").filter({ hasText: "Player" });
     await expect(launcher.getByText("Protected", { exact: true })).toBeVisible();
     await expect(player.getByText("Protected", { exact: true })).toHaveCount(0);
@@ -351,7 +351,7 @@ test.describe("Installed apps", () => {
     const review = page.getByRole("button", { name: /^Remove selected/ });
     const search = page.getByRole("searchbox", { name: "Search installed apps" });
     await expect(review).toBeDisabled();
-    await expect(page.getByRole("checkbox", { name: "AeroTizen" })).toBeDisabled();
+    await expect(page.getByRole("checkbox", { name: "aerotizen" })).toBeDisabled();
     const securityCenter = page.getByRole("row").filter({ hasText: "SecurityCenter" });
     await expect(securityCenter.getByRole("checkbox")).toBeDisabled();
     await securityCenter.getByRole("cell").last().click();

@@ -50,14 +50,14 @@ CAPTURE_ERRORS = {
 
 PAGE = b"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AeroTizen TV mirror</title>
+<title>aerotizen TV mirror</title>
 <style>
 body { background: #101114; color: #eee; font: 16px system-ui; margin: 2rem; }
 main { max-width: 1200px; margin: auto; }
 h1 { font-size: 1.3rem; }
 img { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 </style>
-<main><h1>AeroTizen TV mirror</h1><img src="/stream" alt="Live picture from the TV"></main>
+<main><h1>aerotizen TV mirror</h1><img src="/stream" alt="Live picture from the TV"></main>
 </html>"""
 
 

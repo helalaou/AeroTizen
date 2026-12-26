@@ -28,7 +28,7 @@ impl Profiles {
         if version > SCHEMA_VERSION {
             return Err(AppError::new(
                 "storage_incompatible",
-                "These TV profiles need a newer version of AeroTizen Desktop.",
+                "These TV profiles need a newer version of aerotizen Desktop.",
             ));
         }
         connection.execute_batch(

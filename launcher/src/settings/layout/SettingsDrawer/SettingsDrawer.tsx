@@ -1,8 +1,9 @@
 import { House, X } from "lucide-preact";
 import type { ComponentChildren } from "preact";
 
-import { FIXED_NAMES } from "../../../shared/fixedNames";
+import { Wordmark } from "../../../shared/components/Wordmark/Wordmark";
 import { useStore } from "../../../shared/hooks/useStore";
+import type { Translate } from "../../../shared/i18n/createTranslations";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { SettingsControl } from "../../components/SettingsControl/SettingsControl";
@@ -10,12 +11,22 @@ import { SettingsHeading } from "../../components/SettingsHeading/SettingsHeadin
 import { SettingsPanel } from "../../components/SettingsPanel/SettingsPanel";
 import { useSettingsEnvironment } from "../../hooks/useSettingsEnvironment";
 import type { Category } from "../categories";
-import { categories } from "../categories";
+import { categories, categoryTitle } from "../categories";
 import { SettingsCategory } from "../SettingsCategory/SettingsCategory";
 import { SettingsFocusIndicator } from "../SettingsFocusIndicator/SettingsFocusIndicator";
 import { SettingsHelp } from "../SettingsHelp/SettingsHelp";
 
 import styles from "./SettingsDrawer.module.css";
+
+const paneKicker = (category: Category, t: Translate) => {
+  if (category === "about") {
+    return;
+  }
+  if (category === "tv") {
+    return t("settings.drawer.device");
+  }
+  return t("settings.drawer.customisation");
+};
 
 // Categories and remote behaviour are shared by both appearance themes.
 export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChildren> }) => {
@@ -33,14 +44,13 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
   const { unread } = useStore(updates);
   const { t } = useTranslation();
   const active = categories.find((category) => category.id === state.category);
+  const headingKey = state.category === "about" ? "settings.about.heading" : active?.title;
   const expanded = state.expanded ? "true" : "false";
   return (
     <SettingsPanel class={styles.frame} data-settings-drawer="frame" data-expanded={expanded}>
       <aside class={styles.sidebar} data-settings-drawer="sidebar" data-expanded={expanded}>
         <div class={styles.head}>
-          <div class={styles.kicker} data-product-name>
-            {FIXED_NAMES.appName.toUpperCase()}
-          </div>
+          <Wordmark class={styles.wordmark} />
           <h2 class={styles.sidebarTitle}>{t("common.settings")}</h2>
         </div>
         <div class={styles.menu} data-settings-drawer="menu" ref={categoryMenu}>
@@ -52,11 +62,11 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
               <SettingsCategory
                 key={category.id}
                 focusKey={"section:" + category.id}
-                accessibleLabel={t(hasUpdate ? "settings.about.sectionNotice" : category.title)}
+                accessibleLabel={hasUpdate ? t("settings.about.sectionNotice") : categoryTitle(category, t)}
                 expanded={current && state.expanded}
                 current={current}
                 icon={category.icon}
-                label={t(category.title)}
+                label={categoryTitle(category, t)}
                 hint={t(hasUpdate ? "settings.about.updateAvailable" : category.hint)}
                 notice={hasUpdate}
                 onSelect={() => drawer.set({ category: category.id, expanded: true })}
@@ -79,8 +89,8 @@ export const SettingsDrawer = ({ panes }: { panes: Record<Category, ComponentChi
       <div class={styles.main} data-settings-drawer="main" ref={categoryContent} hidden={!state.expanded}>
         <SettingsHeading
           class={styles.contentHead}
-          kicker={state.category === "about" ? FIXED_NAMES.appName.toUpperCase() : t("settings.drawer.customisation")}
-          title={active ? t(active.title) : ""}
+          kicker={paneKicker(state.category, t)}
+          title={headingKey ? t(headingKey) : ""}
           data-settings-title
         >
           <SettingsControl

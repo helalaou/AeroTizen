@@ -51,5 +51,5 @@ pub fn run() {
             }),
     )
     .run(context)
-    .expect("could not run AeroTizen Desktop");
+    .expect("could not run aerotizen Desktop");
 }

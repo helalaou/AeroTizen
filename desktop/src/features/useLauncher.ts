@@ -32,13 +32,13 @@ export function useLauncher(service: DesktopService, context: FeatureContext) {
   const installLauncher = (version: string, confirmReplace: boolean) => {
     if (!selected) return Promise.resolve(false);
     const { id } = selected;
-    return run(`Installing AeroTizen ${version}…`, async () => {
+    return run(`Installing aerotizen ${version}…`, async () => {
       const updated = await service.installLauncher(id, version, selected.launcher_version, confirmReplace);
       if (updated.id !== id || updated.launcher_version !== version) {
-        throw new Error("Could not verify the installed AeroTizen version. Refresh the TV to check.");
+        throw new Error("Could not verify the installed aerotizen version. Refresh the TV to check.");
       }
       updateProfile(id, updated);
-      if (mounted.current) showToast(`AeroTizen ${version} installed.`);
+      if (mounted.current) showToast(`aerotizen ${version} installed.`);
     });
   };
 
@@ -46,14 +46,14 @@ export function useLauncher(service: DesktopService, context: FeatureContext) {
     if (!selected) return Promise.resolve(false);
     const { id, name } = selected;
     return run(
-      "Removing AeroTizen…",
+      "Removing aerotizen…",
       async () => {
         const updated = await service.removeLauncher(id, revision, true);
         if (updated.id !== id || updated.launcher_version !== null) {
           throw new Error("Could not verify removal. Refresh the TV connection before trying again.");
         }
         updateProfile(id, updated);
-        if (mounted.current) showToast(`AeroTizen removed from ${name}.`);
+        if (mounted.current) showToast(`aerotizen removed from ${name}.`);
       },
       "app",
       reportError,

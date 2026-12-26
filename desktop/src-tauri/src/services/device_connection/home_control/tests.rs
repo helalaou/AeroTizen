@@ -77,3 +77,36 @@ async fn live_adapter_runs_query_writer_and_readback_on_one_owned_sdb_session_wi
     peer.finish().await;
     metadata.finish().await;
 }
+
+#[tokio::test]
+async fn sdk_transport_failure_records_one_fresh_developer_handshake() {
+    use tokio::io::AsyncReadExt;
+
+    let directory = tempfile::tempdir().unwrap();
+    for reachable in [true, false] {
+        let mut peer = Peer::start(2, move |mut io, attempt| async move {
+            if attempt == 0 || reachable {
+                handshake(&mut io).await;
+                assert_eq!(io.read(&mut [0]).await.unwrap(), 0);
+            }
+            Vec::new()
+        })
+        .await;
+        let connection = TvConnection::with_ports(directory.path().into(), peer.port, 0);
+        let session = connection.open("127.0.0.1", None, false).await.unwrap();
+        let error = session
+            .reconnect_evidence(AppError::new(sdk::SDK_FAILED, "original error"))
+            .await;
+
+        assert_eq!(
+            error.code,
+            if reachable {
+                sdk::SDK_FAILED_SDB_READY
+            } else {
+                sdk::SDK_FAILED_SDB_UNAVAILABLE
+            }
+        );
+        assert_eq!(error.message, "original error");
+        peer.finish().await;
+    }
+}

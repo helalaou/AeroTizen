@@ -7,7 +7,7 @@ import { showToast } from "../Toasts";
 import styles from "../styles.module.css";
 
 export function LauncherReleaseNotes({ release }: { release: LauncherRelease }) {
-  const url = `https://github.com/helalaou/AeroTizen/releases/tag/launcher-v${encodeURIComponent(release.version)}`;
+  const url = `https://github.com/helalaou/aerotizen/releases/tag/launcher-v${encodeURIComponent(release.version)}`;
 
   return (
     <details open className={styles.releaseNotes}>

@@ -20,6 +20,7 @@ interface Layout extends SettingsInventorySnapshot {
 }
 const SPACE_KEY = 32;
 const SIDEBAR_EDGE_TOLERANCE_PX = 64;
+const TEXT_SCROLL_STEP_PX = 160;
 const FIELD_CONTROLS_SELECTOR = "[data-settings-field-controls], [data-settings-field-details]";
 
 export const useSettingsNavigation = (
@@ -181,8 +182,20 @@ export const useSettingsNavigation = (
         const direction = directions[code];
         if (direction) {
           event.preventDefault();
+          const scroll = categoryScroll.current;
+          const firstKey = navigation.firstKey(panes.get(currentDrawer.category));
+          // Text past the last control has nothing to focus, so Down scrolls to it and Up scrolls back.
+          if (code === K.UP && scroll?.scrollTop && current?.dataset.key === firstKey) {
+            scroll.scrollTop -= TEXT_SCROLL_STEP_PX;
+            return;
+          }
+          const scrollTop = scroll?.scrollTop ?? 0;
           flushSync(() => {
             navigation.move(direction);
+            if (code === K.DOWN && scroll && navigation.current() === current) {
+              // Moving refocuses the last control, which scrolls it back into view first.
+              scroll.scrollTop = scrollTop + TEXT_SCROLL_STEP_PX;
+            }
             // An incomplete row can start inside the field's first column.
             if (code === out && navigation.current() === current) {
               drawer.set({ ...currentDrawer, expanded: false });
@@ -196,5 +209,5 @@ export const useSettingsNavigation = (
       window.removeEventListener("resize", resize);
       navigation.clear();
     };
-  }, [active, bridge, navigation, root, services, drawer, categoryContent, directions, panes]);
+  }, [active, bridge, navigation, root, services, drawer, categoryContent, categoryScroll, directions, panes]);
 };

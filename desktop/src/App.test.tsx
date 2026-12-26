@@ -28,7 +28,7 @@ describe("Launcher releases and button names", () => {
     const service = testService();
     const review = vi.spyOn(service, "reviewLauncherRemoval").mockRejectedValueOnce({
       code: "launcher_home_assigned",
-      message: "AeroTizen is still assigned to Home or startup.",
+      message: "aerotizen is still assigned to Home or startup.",
     });
     const remove = vi.spyOn(service, "removeLauncher");
     const user = userEvent.setup();
@@ -37,27 +37,27 @@ describe("Launcher releases and button names", () => {
     const sidebar = within(screen.getByRole("navigation", { name: "TV actions" }));
     await user.click(sidebar.getByRole("button", { name: "Install & update" }));
 
-    await user.click(screen.getByRole("button", { name: "Remove AeroTizen" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Remove AeroTizen" }));
-    expect(await dialog.findByRole("alert")).toHaveTextContent("AeroTizen is still assigned");
-    expect(dialog.queryByRole("button", { name: "Remove AeroTizen" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove aerotizen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Remove aerotizen" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("aerotizen is still assigned");
+    expect(dialog.queryByRole("button", { name: "Remove aerotizen" })).not.toBeInTheDocument();
     await user.click(dialog.getByRole("button", { name: "Open Home and startup" }));
     expect(screen.getByRole("heading", { name: "Home and startup" })).toBeVisible();
     expect(remove).not.toHaveBeenCalled();
 
     await user.click(sidebar.getByRole("button", { name: "Install & update" }));
-    await user.click(screen.getByRole("button", { name: "Remove AeroTizen" }));
-    expect(await screen.findByText("This deletes AeroTizen and its settings from this TV.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Remove aerotizen" }));
+    expect(await screen.findByText("This deletes aerotizen and its settings from this TV.")).toBeVisible();
     expect(remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(remove).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Remove AeroTizen" }));
-    const confirmation = await within(screen.getByRole("dialog", { name: "Remove AeroTizen" })).findByRole("button", {
-      name: "Remove AeroTizen",
+    await user.click(screen.getByRole("button", { name: "Remove aerotizen" }));
+    const confirmation = await within(screen.getByRole("dialog", { name: "Remove aerotizen" })).findByRole("button", {
+      name: "Remove aerotizen",
     });
     await user.click(confirmation);
-    expect(await screen.findByRole("heading", { name: "AeroTizen is not installed" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "aerotizen is not installed" })).toBeVisible();
     expect(review).toHaveBeenCalledTimes(3);
     expect(remove).toHaveBeenCalledExactlyOnceWith(livingRoom.id, testBackupSha256, true);
   });
@@ -90,7 +90,7 @@ describe("Launcher releases and button names", () => {
     await user.click(screen.getByRole("button", { name: "Refresh releases" }));
     expect(await screen.findByRole("heading", { name: "Couldn’t check for updates" })).toBeVisible();
     expect(screen.getByText("On this TV: 3.0.0")).toBeVisible();
-    expect(screen.queryByRole("heading", { name: "AeroTizen is up to date" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "aerotizen is up to date" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("button", { name: "Update to 3.1.0" })).toBeEnabled();
   });
@@ -146,19 +146,19 @@ describe("Home and startup", () => {
     await user.click(await screen.findByRole("button", { name: "Search for TVs" }));
     await user.click(await screen.findByRole("button", { name: "Connect to Office at 192.0.2.22" }));
     await user.click(await screen.findByRole("button", { name: "Home and startup" }));
-    const applyButton = screen.getByRole("button", { name: "Use AeroTizen for Home and startup" });
+    const applyButton = screen.getByRole("button", { name: "Use aerotizen for Home and startup" });
     await user.click(applyButton);
-    let review = within(screen.getByRole("dialog", { name: "Use AeroTizen for Home and startup?" }));
+    let review = within(screen.getByRole("dialog", { name: "Use aerotizen for Home and startup?" }));
     expect(review.getByText("Office")).toBeVisible();
     await user.click(review.getByRole("button", { name: "Cancel" }));
     expect(prepare).not.toHaveBeenCalled();
     expect(apply).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "AeroTizen reopens after Samsung Home" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "aerotizen reopens after Samsung Home" })).toBeVisible();
 
     await user.click(applyButton);
-    review = within(screen.getByRole("dialog", { name: "Use AeroTizen for Home and startup?" }));
+    review = within(screen.getByRole("dialog", { name: "Use aerotizen for Home and startup?" }));
     await user.click(review.getByRole("button", { name: "Confirm setup" }));
-    expect(await screen.findByRole("heading", { name: "AeroTizen opens directly" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "aerotizen opens directly" })).toBeVisible();
     expect(prepare).toHaveBeenCalledExactlyOnceWith(office.id);
     expect(apply).toHaveBeenCalledExactlyOnceWith(office.id, testBackupSha256);
     expect(prepare).toHaveBeenCalledBefore(apply);
@@ -185,8 +185,8 @@ describe("Home and startup", () => {
     await user.click(await screen.findByRole("button", { name: "Search for TVs" }));
     await user.click(await screen.findByRole("button", { name: "Connect to Office at 192.0.2.22" }));
     await user.click(await screen.findByRole("button", { name: "Home and startup" }));
-    await user.click(screen.getByRole("button", { name: "Use AeroTizen for Home and startup" }));
-    const review = within(screen.getByRole("dialog", { name: "Use AeroTizen for Home and startup?" }));
+    await user.click(screen.getByRole("button", { name: "Use aerotizen for Home and startup" }));
+    const review = within(screen.getByRole("dialog", { name: "Use aerotizen for Home and startup?" }));
     await user.click(review.getByRole("button", { name: "Confirm setup" }));
     expect(await review.findByRole("alert")).toHaveTextContent("Backup could not be saved.");
     expect(prepare).toHaveBeenCalledExactlyOnceWith(office.id);
@@ -216,7 +216,7 @@ describe("Home and startup", () => {
     expect(restore).not.toHaveBeenCalled();
     await user.click(review.getByRole("button", { name: "Cancel" }));
     expect(restore).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "AeroTizen opens directly" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "aerotizen opens directly" })).toBeVisible();
     await user.click(await backup.findByRole("button", { name: "Restore original settings" }));
     await user.click(review.getByRole("button", { name: "Confirm restore" }));
     expect(await review.findByRole("alert")).toHaveTextContent("TV disconnected.");
@@ -229,7 +229,7 @@ describe("Home and startup", () => {
       livingRoom.home_backup?.status === "saved" ? livingRoom.home_backup.captured_at : undefined,
     );
     expect(screen.queryByRole("dialog", { name: "Restore original settings?" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "AeroTizen reopens after Samsung Home" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "aerotizen reopens after Samsung Home" })).toBeVisible();
     const current = within(screen.getByRole("region", { name: "Current settings" }));
     expect(current.getByText("Home button").parentElement).toHaveTextContent("Samsung Home");
   });
@@ -552,7 +552,7 @@ describe("Samsung setup", () => {
     expect(await dialog.findByRole("alert")).toHaveTextContent("Samsung could not issue the certificates.");
     expect(install).not.toHaveBeenCalled();
     await user.click(dialog.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("AeroTizen 3.1.0 installed.")).toBeVisible();
+    expect(await screen.findByText("aerotizen 3.1.0 installed.")).toBeVisible();
     expect(certificates).toHaveBeenCalledTimes(2);
     expect(install).toHaveBeenCalledExactlyOnceWith(bedroom.id, "3.1.0", null, false);
     expect(signIn).not.toHaveBeenCalled();

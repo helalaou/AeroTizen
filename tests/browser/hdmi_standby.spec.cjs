@@ -1,5 +1,32 @@
 const { test, expect } = require("./launcher_fixture.cjs");
 const { watcherStatus } = require("./watcher_helpers.cjs");
+
+test("the Hebrew HDMI dock keeps space between cards", async ({ page }) => {
+  await page.route("https://**/*", (route) => route.fulfill({ body: "{}" }));
+  await page.route("http://127.0.0.1:47790/**", (route) => route.fulfill({ body: "{}" }));
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "aerotizen.settings.v1",
+      JSON.stringify({
+        background: "black",
+        hideDisconnectedHdmi: true,
+        home: ["demo0"],
+        language: "he",
+        performanceMode: true,
+        showLiveTv: false,
+        showWeather: false,
+        theme: "glass",
+      }),
+    );
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  const cards = page.locator("[data-input-dock] [data-input-card]");
+  await expect(cards).toHaveCount(2);
+  const [right, left] = await Promise.all([cards.first().boundingBox(), cards.last().boundingBox()]);
+  expect(right.x - (left.x + left.width)).toBeGreaterThan(0);
+});
+
 test("selecting an HDMI input opens the Samsung viewer", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -38,7 +65,7 @@ test("selecting an HDMI input opens the Samsung viewer", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   const hdmiTile = page.getByRole("button", { name: "HDMI 2", exact: true });
   await hdmiTile.click();
   await expect.poll(() => page.evaluate(() => window.hdmiCalls)).toEqual(["HDMI 2", "org.tizen.tv-viewer"]);
@@ -99,7 +126,7 @@ async function mockInput(page, { sourceType = "HDMI" } = {}) {
     { sourceType },
   );
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   if (sourceType === "HDMI") await expect(page.locator("[data-input-card]")).toHaveAttribute("data-status", "active");
 }
 const exitKey = "ESC";

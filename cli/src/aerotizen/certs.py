@@ -33,6 +33,11 @@ AUTHOR_URL = "https://svdca.samsungqbe.com/apis/v3/authors"
 DIST_V1_URL = "https://svdca.samsungqbe.com/apis/v1/distributors"
 DIST_V3_URL = "https://svdca.samsungqbe.com/apis/v3/distributors"
 CA_DIR = os.path.join(os.path.dirname(__file__), "ca")
+# Distributor CA for each privilege level Samsung's developer CA issues.
+DISTRIBUTOR_CA = {
+    "public": "vd_tizen_dev_public2.crt",
+    "partner": "vd_tizen_dev_partner2.crt",
+}
 
 
 def samsung_login(timeout=SIGN_IN_TIMEOUT_SECONDS):
@@ -139,8 +144,14 @@ def _load_cert(data):
         return x509.load_der_x509_certificate(data)
 
 
-def create_profile(duid, out_dir, auth=None):
-    """Sign in (unless `auth` is given) and write author.p12, distributor.p12, password.txt."""
+def create_profile(duid, out_dir, auth=None, privilege="public"):
+    """Sign in (unless `auth` is given) and write author.p12, distributor.p12, password.txt.
+
+    `privilege="partner"` asks for a partner distributor certificate, which some apps
+    need for partner-level privileges in their config.xml.
+    """
+    if privilege not in DISTRIBUTOR_CA:
+        raise ValueError(f"Unknown certificate privilege: {privilege}")
     auth = auth or samsung_login()
     token, user_id, email = auth["access_token"], auth["userId"], auth.get("inputEmailID") or ""
     os.makedirs(out_dir, exist_ok=True)
@@ -161,13 +172,13 @@ def create_profile(duid, out_dir, auth=None):
 
     base = {"access_token": token, "user_id": user_id, "platform": "VD"}
     author = _load_cert(_post(AUTHOR_URL, base, "author.csr", author_csr))
-    dist_fields = dict(base, privilege_level="public", developer_type="Individual")
+    dist_fields = dict(base, privilege_level=privilege, developer_type="Individual")
     profile_xml = _post(DIST_V1_URL, dist_fields, "distributor.csr", dist_csr)
     distributor = _load_cert(_post(DIST_V3_URL, dist_fields, "distributor.csr", dist_csr))
 
     with open(os.path.join(CA_DIR, "vd_tizen_dev_author_ca.cer"), "rb") as f:
         author_ca = _load_cert(f.read())
-    with open(os.path.join(CA_DIR, "vd_tizen_dev_public2.crt"), "rb") as f:
+    with open(os.path.join(CA_DIR, DISTRIBUTOR_CA[privilege]), "rb") as f:
         dist_ca = _load_cert(f.read())
 
     enc = serialization.BestAvailableEncryption(password.encode())

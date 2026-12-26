@@ -38,7 +38,7 @@ export const ContinueWatchingSettings = ({ settings, actions, sources, message, 
               onChange={actions.setContinueWatchingHeadingVisible}
             />
           </SettingsField>
-          <SettingsField title={t("continue.coverArt")}>
+          <SettingsField title={t("continue.coverArt")} description={t("continue.coverArtHint")}>
             <SettingsToggle
               focusKey="continue-watching-cover-art"
               label={t("continue.coverArt")}

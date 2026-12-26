@@ -11,12 +11,12 @@ test("language selection uses the English fallback offline and persists through 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("navigation", { name: "App views" })).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  for (let index = 0; index < 6; index++) await page.keyboard.press("ArrowDown");
+  for (let index = 0; index < 7; index++) await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("button", { name: "Language", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowRight");
 
   const auto = page.getByRole("button", { name: "Use TV language" });
-  const english = page.getByRole("button", { name: "English" });
+  const english = page.getByRole("button", { name: "English (US)" });
   const firstLanguage = page.locator('[data-key^="language:"]').nth(1);
   await expect(auto).toHaveAttribute("aria-pressed", "true");
   await expect(auto).toBeFocused();

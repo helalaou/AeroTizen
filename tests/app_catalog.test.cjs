@@ -83,17 +83,44 @@ test("a display name finds the store ID of a package installed under another app
   assert.equal(A.catalog.storeIdByName("Unrelated name"), null);
 });
 
-test("TizenBrew is the explicit sideloaded exception and never maps to a store", () => {
+// Seen on a 2023 S95C (Tizen 9): each store ID was matched to its app by comparing the TV's
+// cached store artwork with the installed package icon.
+test("Middle East streaming apps resolve to their store artwork", () => {
+  const { A } = runtime();
+  const expected = {
+    "w9aA6lafN6.Anghami": "3201904018264",
+    "To6gi5fDeT.IBOPlayerTV": "3202107024449",
+    "Ggl33q588H.MBC": "111477000821",
+    "BlDC3WXVuw.sample": "3201410000133",
+    "Tv2TzjwBfW.TOD": "3202206027660",
+    "J5PGJgxrjt.WatchIT": "3202001019931",
+    "yvoS9TN5KY.YangoSpark": "3202311033069",
+  };
+  for (const [id, storeId] of Object.entries(expected)) {
+    assert.equal(A.catalog.storeId(id), storeId, id);
+    assert.equal(A.catalog.artworkStoreId({ id, name: "Unrelated name" }), storeId, id);
+  }
+});
+
+test("Jellyfin installed under another app ID finds its artwork by name", () => {
+  const { A } = runtime();
+  assert.equal(A.catalog.storeId("rTn6ClEurC.Jellyfin"), null);
+  assert.equal(A.catalog.artworkStoreId({ id: "rTn6ClEurC.Jellyfin", name: "Jellyfin" }), "3202007021208");
+});
+
+test("verified sideloaded apps never map to a store", () => {
   const { A } = runtime();
   const sideloaded = A.catalog.apps.filter((entry) => entry.variants.some((variant) => variant.sideloaded));
   assert.deepEqual(
     Array.from(sideloaded, (entry) => entry.key),
-    ["tizenbrew"],
+    ["aiostreams", "tizenbrew"],
   );
-  const appId = "xvvl3S1bvH.TizenBrewStandalone";
-  assert.equal(sideloaded[0].variants[0].appId, appId);
-  assert.equal(A.catalog.storeId(appId), null);
-  assert.equal(A.catalog.preloadedStoreId(appId), null);
+  for (const appId of ["io.github.viren070.aiostreams", "xvvl3S1bvH.TizenBrewStandalone"]) {
+    assert.equal(A.catalog.isSideloaded(appId), true);
+    assert.equal(A.catalog.storeId(appId), null);
+    assert.equal(A.catalog.preloadedStoreId(appId), null);
+  }
+  assert.equal(A.catalog.isSideloaded("unrelated.native"), false);
 });
 
 test("Samsung TV Plus maps its standalone app without claiming helper or privacy apps", () => {

@@ -13,6 +13,17 @@ const createHomeMode = serviceFactory("home-mode", "launcher/src/service/createH
 const source = serviceSource("index", "launcher/src/service/index.ts");
 const SELF = "DclHome001.Home";
 
+function sessionPreference(session) {
+  return {
+    exists: () => session.text !== undefined,
+    getValue: () => session.text,
+    setValue(key, value) {
+      session.text = value;
+      session.writes = (session.writes || 0) + 1;
+    },
+  };
+}
+
 function harness(options = {}) {
   let clock = 1000000;
   let serial = 0;
@@ -28,6 +39,7 @@ function harness(options = {}) {
   let artOptions;
   let artValue = "unknown";
   const stored = options.stored || new Map();
+  let heldStorage;
   const preference = options.noPreference
     ? null
     : {
@@ -142,6 +154,16 @@ function harness(options = {}) {
     performance: undefined,
     require(name) {
       if (name === "./protocol") return loadTypeScript("launcher/src/service/protocol.ts");
+      if (name === "./watchSession") return loadTypeScript("launcher/src/service/watchSession.ts");
+      if (name === "fs")
+        return {
+          readFileSync(path) {
+            assert.equal(path, "/proc/sys/kernel/random/boot_id");
+            if (options.boot === null) throw new Error("denied");
+            return (options.boot || "boot-1") + "\n";
+          },
+        };
+      if (name === "os") return { uptime: () => options.uptime || 0 };
       if (name === "http") return http;
       if (name === "./diagnostics")
         return {
@@ -165,7 +187,19 @@ function harness(options = {}) {
           return art;
         };
       if (name === "./home-mode") return createHomeMode;
-      if (name === "./home-store") return (tz, ready) => ready(preference, !!options.storageReadFailed);
+      if (name === "./home-store")
+        return (tz, ready, filename) => {
+          if (filename) {
+            ready(options.session ? sessionPreference(options.session) : null, false);
+            return;
+          }
+          heldStorage = () => {
+            // Samsung's toURI() on Tizen 5.5 calls Object.values, and storage fails to open without it.
+            const opens = vm.runInContext('!!Object.values && Object.values({ a: "b" })[0] === "b"', context);
+            ready(opens ? preference : null, !opens || !!options.storageReadFailed);
+          };
+          if (!options.holdStorage) heldStorage();
+        };
       if (name === "url") return url;
       throw new Error("Unexpected require: " + name);
     },
@@ -186,7 +220,9 @@ function harness(options = {}) {
     },
   };
   context.exports = context.module.exports;
-  vm.runInNewContext(source, context, { filename: "watcher.js" });
+  vm.createContext(context);
+  if (options.node4) vm.runInContext("delete Object.values", context);
+  vm.runInContext(source, context, { filename: "watcher.js" });
   function control(path = "/", headers) {
     let body;
     servers[0].handler(
@@ -265,6 +301,9 @@ function harness(options = {}) {
     },
     release(id) {
       held.delete("/api/v2/applications/" + encodeURIComponent(id));
+    },
+    releaseStorage() {
+      heldStorage();
     },
     pendingRequest(id) {
       const path = "/api/v2/applications/" + encodeURIComponent(id);
@@ -583,6 +622,221 @@ test("non-Frame TVs return from a watched app without the Frame debounce", () =>
   assert.equal(h.launches.length, 2);
 });
 
+// The TV ends the service while an app is open, then starts a new instance of it.
+function restartWhileWatching(second = {}, before = {}) {
+  const session = {};
+  const first = harness({ capability: false, session, ...before });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/apps?ids=AppA,AppB");
+  first.control("/watch?id=AppA");
+  first.statuses.set(SELF, { running: true, visible: false });
+  first.statuses.set("AppA", { running: true, visible: true });
+  first.advance(5000);
+  first.api.onExit();
+  const h = harness({ capability: false, session, ...before, ...second });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  return { h, session };
+}
+
+test("a service the TV restarts does not cover the open app, and Home still returns", () => {
+  for (const options of [{}, { boot: null, uptime: 4000 }]) {
+    const { h } = restartWhileWatching(options);
+    h.api.onStart();
+    h.advance(60000);
+    assert.equal(h.launches.length, 0);
+    assert.equal(h.state().watched, "AppA");
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(5000);
+    assert.equal(h.launches.length, 1);
+  }
+});
+
+test("Home pressed while the service was down still returns", () => {
+  const { h } = restartWhileWatching();
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.api.onStart();
+  h.advance(10000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("turning the TV on ignores the session saved before it", () => {
+  for (const options of [{ boot: "boot-2" }, { boot: null, uptime: 40 }]) {
+    const { h } = restartWhileWatching(options);
+    h.statuses.set("AppA", { running: false, visible: false });
+    h.api.onStart();
+    h.advance(4000);
+    assert.equal(h.launches.length, 1);
+    assert.deepEqual([...h.state().apps], []);
+  }
+});
+
+test("a restarted service leaves Samsung Home alone after it was chosen in the launcher", () => {
+  const session = {};
+  const first = harness({ capability: false, session });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/leave");
+  first.api.onExit();
+  const h = harness({ capability: false, session });
+  h.api.onStart();
+  h.advance(60000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a launcher that spoke first overrides the saved session", () => {
+  const { h } = restartWhileWatching({ holdStorage: true });
+  h.api.onStart();
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.control("/home");
+  h.releaseStorage();
+  h.advance(20000);
+  assert.equal(h.state().watched, null);
+  assert.deepEqual([...h.state().apps], ["AppA", "AppB"]);
+  assert.equal(h.launches.length, 0);
+});
+
+test("the session is written only when it changes, and bad data is ignored", () => {
+  const { h, session } = restartWhileWatching();
+  h.api.onStart();
+  const writes = session.writes;
+  h.advance(60000);
+  assert.equal(session.writes, writes);
+  for (const text of ["{", "null", "[]", '{"boot":"boot-1","apps":[1],"leaving":false,"seen":true,"watched":null}']) {
+    const next = harness({ capability: false, session: { text } });
+    next.api.onStart();
+    next.advance(4000);
+    assert.equal(next.launches.length, 1);
+  }
+});
+
+test("a restarted service still leaves other screens alone while automatic return is off", () => {
+  const session = {};
+  const first = harness({ capability: false, session });
+  first.api.onStart();
+  first.advance(3000);
+  first.control("/apps?ids=AppA");
+  first.control("/watch?id=AppA&return=0");
+  first.statuses.set("AppA", { running: true, visible: true });
+  first.advance(5000);
+  first.api.onExit();
+  const h = harness({ capability: false, session });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.api.onStart();
+  h.advance(5000);
+  assert.equal(h.state().automaticReturn, false);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(60000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a service restarted in standby still opens aerotizen once the TV is on", () => {
+  const session = {};
+  const before = sleepWithReturnOff({ session });
+  before.api.onExit();
+  const h = harness({ capability: false, session });
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.api.onStart();
+  h.advance(20000);
+  assert.equal(h.launches.length, 1);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, 1, "later screens are not covered");
+});
+
+test("with automatic return off, aerotizen opens at startup but never covers another screen", () => {
+  for (const capability of [false, true]) {
+    const h = harness({ capability });
+    h.api.onStart();
+    h.advance(3000);
+    assert.equal(h.launches.length, capability ? 0 : 1, "startup is unchanged");
+    h.control("/apps?ids=AppA");
+    h.control("/home?return=0");
+    if (capability) h.setArt("off");
+    // An unknown screen, such as AirPlay, covers the launcher.
+    h.statuses.set(SELF, { running: true, visible: false });
+    h.advance(30000);
+    // An opened app hands over to another one, as a browser shortcut does.
+    h.control("/watch?id=AppA&return=0");
+    h.statuses.set("AppA", { running: true, visible: true });
+    h.advance(5000);
+    h.statuses.set("AppA", { running: false, visible: false });
+    h.advance(30000);
+    assert.equal(h.launches.length, capability ? 0 : 1);
+    assert.equal(h.artReplies.length, 0);
+    assert.equal(h.state().guard.lastBlocked, "automatic return is off");
+  }
+});
+
+// The service keeps running through standby on some TVs and is suspended on others.
+function sleepWithReturnOff(options = {}) {
+  const h = harness({ capability: false, ...options });
+  h.api.onStart();
+  h.advance(3000);
+  h.control("/apps?ids=AppA,AppB");
+  h.control("/watch?id=AppA&return=0");
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.statuses.set("AppA", { running: true, visible: true });
+  h.advance(5000);
+  h.setPowerState("standby");
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(30000);
+  return h;
+}
+
+test("with automatic return off, turning the TV on opens aerotizen once", () => {
+  const h = sleepWithReturnOff();
+  const before = h.launches.length;
+  h.setPowerState("on");
+  // An app that started in the background is not on screen.
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(10000);
+  assert.equal(h.launches.length, before + 1);
+  h.advance(5000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, before + 1, "later screens are not covered");
+});
+
+test("with automatic return off, an app the TV wakes up to stays open", () => {
+  const h = sleepWithReturnOff();
+  const before = h.launches.length;
+  h.setPowerState("on");
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(10000);
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.advance(120000);
+  assert.equal(h.launches.length, before);
+});
+
+test("with automatic return off, a Frame in Art Mode is left alone while the TV stays on", () => {
+  const h = harness({ capability: true });
+  h.api.onStart();
+  h.advance(3000);
+  h.control("/home?return=0");
+  h.setArt("on");
+  h.advance(120000);
+  assert.equal(h.launches.length, 0);
+  assert.equal(h.artReplies.length, 0);
+});
+
+test("automatic return works again after the launcher turns it back on", () => {
+  const h = harness({ capability: false });
+  h.api.onStart();
+  h.advance(3000);
+  h.control("/home?return=0");
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+  h.control("/home");
+  h.advance(5000);
+  assert.equal(h.launches.length, 2);
+});
+
 test("apps already running when the inventory arrives are not mistaken for a new app", () => {
   const h = harness({ capability: false });
   h.api.onStart();
@@ -621,6 +875,199 @@ test("an unresolved TV type still opens the launcher after the boot fallback", (
   assert.equal(h.state().guard.capability, "unknown");
   h.advance(20000);
   assert.equal(h.launches.length, 1, "no reclaim while the type is unknown");
+});
+
+function openedBeforeDetection(capability = "http-error") {
+  const h = harness({ capability });
+  h.api.onStart();
+  h.advance(1000);
+  h.control("/apps?ids=AppA");
+  assert.equal(h.control("/watch?id=AppA").watched, "AppA");
+  h.statuses.set("AppA", { running: true, visible: true });
+  return h;
+}
+
+// Seen on a 2025 Frame (Tizen 10): after a cold boot the launcher opened Netflix, and the fallback
+// covered it because the TV type resolved only 28 s after the service started.
+test("the boot launch never covers an app opened from the launcher", () => {
+  for (const capability of ["http-error", false]) {
+    for (const visible of [true, false]) {
+      const h = openedBeforeDetection(capability);
+      h.statuses.set("AppA", { running: true, visible });
+      h.advance(30000);
+      assert.equal(h.launches.length, 0);
+    }
+  }
+});
+
+test("Home from an app returns once through the boot fallback while the TV type is unknown", () => {
+  for (const pressedAt of [5000, 20000]) {
+    const h = openedBeforeDetection();
+    h.advance(pressedAt);
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(1000);
+    assert.equal(h.launches.length, 0);
+    for (let waited = 0; waited < 10000 && !h.launches.length; waited += 100) h.advance(100);
+    assert.equal(h.launches.length, 1);
+    h.statuses.set(SELF, { running: true, visible: false });
+    h.statuses.set("AppA", { running: false, visible: false });
+    h.advance(20000);
+    assert.equal(h.launches.length, 1, "no reclaim while the type is unknown");
+  }
+});
+
+test("the held boot fallback follows a visible app that replaces the watched app", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "the fallback must leave AppB on screen");
+  assert.equal(h.state().watched, "AppB");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "Home from AppB should open the launcher");
+});
+
+test("the held boot fallback waits for app status and ignores apps started in the background", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB");
+  h.statuses.set("AppB", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, true);
+
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 0, "an incomplete inventory must leave the fallback waiting");
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1, "an app running in the background should not block Home");
+});
+
+test("the held boot fallback checks for apps that become visible during an inventory scan", () => {
+  for (const visibleId of ["AppA", "AppB"]) {
+    const h = openedBeforeDetection();
+    h.control("/apps?ids=AppB,SlowApp"); // The watched app need not be in the inventory.
+    h.statuses.set("AppB", { running: false, visible: false });
+    h.statuses.set("SlowApp", { running: false, visible: false });
+    h.advance(20000);
+    assert.equal(h.state().seen, true);
+
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.hold("SlowApp");
+    h.advance(2000);
+    const pending = h.pendingRequest("SlowApp");
+    assert.ok(pending, "the first scan is still waiting for SlowApp");
+
+    h.statuses.set(visibleId, { running: true, visible: true });
+    h.release("SlowApp");
+    h.respond(pending);
+    h.advance(0);
+    assert.equal(h.launches.length, 0, "an app is now visible");
+    assert.equal(h.state().watched, visibleId);
+  }
+});
+
+test("the held boot fallback waits for a complete inventory after an unseen app closes", () => {
+  const h = openedBeforeDetection();
+  h.control("/apps?ids=AppA,AppB,UnavailableApp");
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set("AppB", { running: false, visible: false });
+  h.statuses.set("UnavailableApp", "error");
+  h.advance(20000);
+  assert.equal(h.state().seen, false);
+
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.state().watched, null);
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: true });
+  h.advance(300);
+  assert.equal(h.state().watched, "AppB", "a partial scan can still find a visible app");
+  assert.equal(h.launches.length, 0);
+
+  h.statuses.set("AppB", { running: true, visible: false });
+  h.statuses.set("UnavailableApp", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("Home pressed during the boot delay still returns", () => {
+  for (const capability of ["http-error", false]) {
+    const h = openedBeforeDetection(capability);
+    h.advance(1000);
+    h.statuses.set("AppA", { running: true, visible: false });
+    h.advance(20000);
+    assert.equal(h.launches.length, 1);
+  }
+});
+
+test("a held boot fallback is dropped once the launcher is back", () => {
+  const h = openedBeforeDetection();
+  h.advance(20000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.control("/home");
+  h.advance(1000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("a held boot fallback is dropped when the opened app never covers the launcher", () => {
+  const h = openedBeforeDetection();
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.statuses.set(SELF, { running: true, visible: true });
+  h.advance(9000);
+  h.control("/watch?id=AppA");
+  h.advance(11000);
+  h.statuses.set(SELF, { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+});
+
+test("an app that closes before the TV type is known leaves the boot fallback to run", () => {
+  const h = openedBeforeDetection();
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.advance(20000);
+  assert.equal(h.launches.length, 0);
+  h.statuses.set("AppA", { running: false, visible: false });
+  h.advance(5000);
+  assert.equal(h.launches.length, 1);
+});
+
+test("Home pressed before a Frame is detected returns through the Art guard", () => {
+  const h = openedBeforeDetection();
+  h.advance(5000);
+  h.statuses.set("AppA", { running: true, visible: false });
+  h.setCapability(true);
+  h.advance(5000);
+  h.setArt("off");
+  candidate(h);
+  passFirst(h);
+  h.answerArt("off");
+  h.advance(0);
+  assert.equal(h.launches.length, 1);
+});
+
+test("a watch refused while the Home mode loads leaves the boot fallback armed", () => {
+  const h = harness({ capability: "http-error", holdStorage: true });
+  h.api.onStart();
+  const refused = h.control("/watch?id=AppA");
+  assert.equal(refused.watched, null);
+  assert.equal(refused.homeReady, false);
+  h.releaseStorage();
+  assert.equal(h.state().homeReady, true);
+  h.advance(15000);
+  assert.equal(h.launches.length, 1);
 });
 
 test("Frame TVs leave the boot launch to the guarded watcher", () => {
@@ -841,6 +1288,14 @@ test("missing persistence refuses the handoff; failed persistence blocks all lau
   assert.equal(h.state().homeControl.mode, "blocked");
   h.advance(60000);
   assert.equal(h.launches.length, 0);
+});
+
+test("storage opens on Tizen 5.5, where Node 4 lacks the Object.values that Samsung's code calls", () => {
+  const h = harness({ node4: true, capability: false });
+  h.api.onStart();
+  h.advance(0);
+  assert.equal(h.state().homeControl.mode, "watcher");
+  assert.equal(h.state().homeControl.persistent, true);
 });
 
 test("corrupt saved mode fails closed at service startup", () => {

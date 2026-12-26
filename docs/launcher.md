@@ -3,7 +3,7 @@
 These controls are for launcher 2.7.0.
 
 Use **Home** for favourites and **All apps** for the installed apps. Hold **OK**
-on a tile to move it or add it to or remove it from Home. AeroTizen uses artwork
+on a tile to move it or add it to or remove it from Home. aerotizen uses artwork
 from the TV. If artwork is unavailable, the tile shows the app icon and name.
 
 | All apps | Settings |
@@ -29,7 +29,17 @@ These browser previews use sample data.
   Use **Network indicator visibility** to show or hide Ethernet or Wi-Fi status.
 - **Inputs.** Rename HDMI inputs and choose whether to show disconnected ports
   or Live TV.
-- **Language.** Choose the language for AeroTizen.
+- **Bluetooth.** Pair controllers, headphones, keyboards and other devices, give them
+  a name and remove them. Put the device in pairing mode, select **Search** next to
+  **Add a device**, then **Pair** next to the device. Select **Manage** next to a paired
+  device to rename or remove it; Samsung's own settings can't remove a paired device.
+  A new name shows only in aerotizen, not in Samsung's menus, and removing the device
+  forgets it. A paired device that isn't connected usually connects when you press one
+  of its buttons.
+- **Language.** Choose the language for aerotizen.
+- **About this TV.** See the TV's model, software version, memory, storage,
+  panel resolution and network connection. IP and MAC addresses stay hidden until
+  you select **Show addresses**.
 
 You can open the Samsung app store or switch to Samsung Home from Settings.
 The app list can include HbbTV apps such as BBC iPlayer and an optional Fireplace tile.
@@ -46,10 +56,10 @@ The launcher finds apps that declare a Samsung Continue Watching feed. It can re
 these feeds on the TV without opening the apps or using root. Empty feeds add no
 cards. The launcher disables choices whose app IDs it cannot match.
 
-The row refreshes on startup, on return to AeroTizen, and when you change app
+The row refreshes on startup, on return to aerotizen, and when you change app
 selections. Empty feeds get two short retries during a normal refresh and up to
 five minutes of retries at startup. The retries stop when data arrives, when you
-leave AeroTizen, or when you switch the feature off. Viewing records stay in memory.
+leave aerotizen, or when you switch the feature off. Viewing records stay in memory.
 
 Each app provides the activity times and launch data for its cards. Old records and
 approximate times can appear. Records with unknown times sort last, and different
@@ -72,14 +82,20 @@ poster fills the full height of the original card.
 
 ## Cinema layout
 
-Select **Settings → Appearance → Launcher layout → Cinema** to put Continue
-Watching above a fixed-size, horizontally scrolling app row. Scroll down from
-apps to reach configured inputs. The Standard layout is the default. Cinema
-keeps your Standard app size and arrangement preferences for when you switch back.
+Select **Settings → Appearance → Launcher layout → Cinema** for a Home of two
+screens. The first holds Continue Watching at the bottom. Press **Down** to turn
+to the second: the saved wallpaper returns with a greeting for the time of day, a
+horizontally scrolling row of apps at your app size, and the configured inputs
+below them. When the weather is shown, the greeting adds the day's weather with its
+low and high, and the time of the next sunrise or sunset in your time format. Press **Up** to go back to the card you left. When Continue Watching
+is off or has nothing to show, Cinema opens on the second screen. The Standard
+layout is the default. Cinema keeps your Standard arrangement preference for when
+you switch back.
 
-When a Continue Watching card is in focus, Cinema centres its title and source
-vertically between the header controls and the row. The backdrop fades into black
-and the saved wallpaper returns when focus moves away from the card. Cinema can
+Each Continue Watching card shows its title and a progress bar over the artwork. With
+Cover art on, the cards keep only the progress bar. When a card is in focus, Cinema
+centres its title, app name, episode and progress bar vertically between the header controls and the row. The
+backdrop fades into black and the saved wallpaper returns when focus moves away from the card. Cinema can
 use a separate series backdrop while keeping the app or episode image on the card.
 
 ### Cinema backdrops

@@ -88,19 +88,58 @@ test("keeps the primary artwork when it is already cached before its load handle
   }
 });
 
-test("package icons keep the app name beneath them without requiring focus", () => {
+test.each([
+  [96, 96],
+  [1080, 400],
+  [400, 1080],
+])("%i × %i package icons keep the app name beneath them without requiring focus", (width, height) => {
   const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon });
   render(<AppCard env={env} app={app} active />);
   const card = screen.getByRole("button", { name: app.name });
   fireEvent.error(artwork(card)!);
   fireEvent.error(artwork(card)!);
-  fireEvent.load(artwork(card)!);
+  const image = artwork(card)!;
+  Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } });
+  fireEvent.load(image);
   expect(card.getAttribute("data-focused")).toBeNull();
   expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("icon");
   expect(artwork(card)?.hidden).toBe(false);
   expect(fallback(card)?.hidden).toBe(false);
   expect(fallback(card)?.textContent).toBe(app.name);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+test("large square package artwork fills the tile and keeps its accessible name", () => {
+  const env = createCardEnvironment("", { artwork: [app.icon], appIcon: app.icon });
+  render(<AppCard env={env} app={app} active />);
+  const card = screen.getByRole("button", { name: app.name });
+  const image = artwork(card)!;
+  Object.defineProperties(image, { naturalWidth: { value: 1080 }, naturalHeight: { value: 1080 } });
+  fireEvent.load(image);
+
+  expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("artwork");
+  expect(image.hidden).toBe(false);
+  expect(fallback(card)?.hidden).toBe(true);
+  expect(screen.getByRole("button", { name: app.name })).toBe(card);
+});
+
+test.each([
+  [1920, 1080],
+  [1080, 720],
+])("%i × %i package banners span the tile and extend their edges", (width, height) => {
+  const env = createCardEnvironment("", { artwork: [app.icon], appIcon: app.icon });
+  render(<AppCard env={env} app={app} active />);
+  const card = screen.getByRole("button", { name: app.name });
+  const image = artwork(card)!;
+  Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } });
+  fireEvent.load(image);
+
+  expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("artwork");
+  const edges = [...card.querySelectorAll("[data-app-artwork-backdrop] img")];
+  expect(edges.map((edge) => edge.getAttribute("src"))).toEqual([app.icon, app.icon]);
+  expect(image.hidden).toBe(false);
+  expect(fallback(card)?.hidden).toBe(true);
+  expect(screen.getByRole("button", { name: app.name })).toBe(card);
 });
 
 test("the deadline recognises a completed primary image when its load event was missed", async () => {

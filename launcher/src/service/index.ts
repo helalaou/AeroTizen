@@ -8,6 +8,7 @@ import type storageFactory from "../diagnostics/storage";
 import type artFactory from "./createArtMode";
 import type { ArtModeStatus } from "./createArtMode";
 import type modeFactory from "./createHomeMode";
+import type { HomePreference } from "./createHomeMode";
 import type ipControlFactory from "./createIpControl";
 import type { IpControlServiceHost } from "./createIpControl";
 import type storeFactory from "./openHomeStore";
@@ -19,6 +20,8 @@ import {
   SAMSUNG_INFO_PATH,
   WATCHER_PORT,
 } from "./protocol";
+import type { BootIdentity, WatchSession } from "./watchSession";
+import { decodeSession, encodeSession, WATCH_SESSION_FILENAME } from "./watchSession";
 
 type ServiceTimer = ReturnType<typeof setTimeout>;
 type ApiReply = Readonly<Record<string, unknown>>;
@@ -45,6 +48,8 @@ interface LaunchCandidate {
 
 interface WatcherState {
   apps: string[];
+  // Off when the viewer asked aerotizen not to come back over other screens. The launcher sends it.
+  automaticReturn: boolean;
   epoch: number;
   guard: {
     capability: TvCapability;
@@ -93,7 +98,9 @@ declare const tizen: DiagnosticsStorageHost &
     };
   };
 declare const require: {
+  (name: "fs"): typeof import("fs");
   (name: "http"): typeof import("http");
+  (name: "os"): typeof import("os");
   (name: "url"): typeof import("url");
   (name: "./artmode"): typeof artFactory;
   (name: "./home-mode"): typeof modeFactory;
@@ -198,6 +205,9 @@ const SCAN_WATCHDOG_MS = 2000;
 const MAX_PARALLEL_STATUS_REQUESTS = 4; // a slow local API is not asked for the whole inventory at once
 const SLOW_SCAN_MS = 4000; // longer inventory scans are logged so slow TVs show up in reports
 const CAPABILITY_RETRY_MS = 5000;
+const POWER_POLL_INTERVAL_MS = 2000; // how often to look for standby while automatic return is off
+const SUSPEND_GAP_MS = 15000; // polls this far apart mean the TV suspended the service in standby
+const WAKE_OPEN_WINDOW_MS = 60000; // after the TV wakes, aerotizen may open once within this time
 const WATCHER_POLL_INTERVAL_MS = 300;
 const GUARD_HISTORY_LIMIT = 100;
 const MAX_MODE_REQUEST_CHARACTERS = 4096;
@@ -206,7 +216,11 @@ const MAX_EVENT_BATCH_RECORDS = 24;
 const DIAGNOSTIC_SCHEMA_VERSION = 1;
 const MAX_STARTUP_TRACE_CHARACTERS = 4096;
 const MAX_STARTUP_MARKS = 32;
+// Matches AUTOMATIC_RETURN_OFF_QUERY in contracts/homeWatcher.ts.
+const AUTOMATIC_RETURN_OFF = "0";
 const HOME_CONTROL_PATH = "/control/home";
+const BOOT_ID_PATH = "/proc/sys/kernel/random/boot_id";
+const WATCH_SESSION_KEY = "aerotizen.watch-session.v1"; // the file store ignores it
 const DIAGNOSTIC_PATHS = { logs: "/diagnostics/logs", events: "/diagnostics/events" } as const;
 const LOCAL_CONTROL_MARKER = "1";
 const HTTP_STATUS = {
@@ -220,6 +234,11 @@ const HTTP_STATUS = {
   unsupportedMedia: 415,
 } as const;
 
+// Services on Tizen 5.5 run on Node 4, which lacks Object.values. Samsung's own toURI() calls it, so no storage opens.
+if (!Object.values) {
+  Object.values = (value: Readonly<Record<string, unknown>>) => Object.keys(value).map((key) => value[key]);
+}
+
 let started = false;
 let stopped = false;
 let server: Server | null = null;
@@ -232,6 +251,17 @@ let cancelGuardScan: (() => void) | null = null;
 let pending: LaunchCandidate | null = null;
 let bootUntil = 0;
 let bootDone = false;
+let bootHeld = false; // the boot fallback waits for the watched app to leave the screen
+let bootIdentity: BootIdentity | null = null;
+let sessionStore: HomePreference | null = null;
+let savedSession: WatchSession | null = null; // read from storage, not applied yet
+let sessionText = "";
+let handedOff = false; // the launcher has spoken to this instance, so it knows better than the saved session
+let slept = false; // the TV went to standby, or a Frame showed art, and hasn't been turned on since
+let wakeUntil = 0; // with automatic return off, aerotizen may still open until this time
+let lastTickAt = 0;
+let powerReadAt = 0;
+let homeReady = false; // the saved Home mode has been read; until then every watch is refused
 let bootFallback: ServiceTimer | undefined;
 let bootTimer: ServiceTimer | undefined;
 const state: WatcherState = {
@@ -239,6 +269,7 @@ const state: WatcherState = {
   seen: false,
   leaving: false,
   apps: [],
+  automaticReturn: true,
   running: {},
   selfVisible: null,
   hiddenSince: 0,
@@ -306,10 +337,69 @@ function resetHiddenTiming() {
   state.watchAt = Date.now();
 }
 function resetTracking() {
+  bootHeld = false;
   state.watched = null;
   state.seen = false;
   resetWatchedTiming();
   resetHiddenTiming();
+}
+
+function readBootIdentity(): BootIdentity {
+  let id: string | null = null;
+  try {
+    id = require("fs").readFileSync(BOOT_ID_PATH, "utf8").trim() || null;
+  } catch (e) {
+    /* Some TVs hide it; the uptime decides then. */
+  }
+  let uptimeSeconds = 0;
+  try {
+    uptimeSeconds = require("os").uptime();
+  } catch (e) {
+    /* An unknown uptime counts as a TV boot. */
+  }
+  return { id, uptimeSeconds };
+}
+// Call after any change to what the watcher follows. Unchanged sessions are not written again.
+function saveSession() {
+  if (!sessionStore || !bootIdentity || savedSession) {
+    return;
+  }
+  const text = encodeSession(Object.assign({ slept }, state), bootIdentity);
+  if (text === sessionText) {
+    return;
+  }
+  sessionText = text;
+  try {
+    sessionStore.setValue(WATCH_SESSION_KEY, text);
+  } catch (e) {
+    /* Without storage, a restarted service starts afresh. */
+  }
+}
+// The TV can end this service while an app is open and start it again. Carry on from there: the
+// launcher must not open over that app as it does when the TV turns on.
+function resumeSession() {
+  if (!savedSession || !homeReady || !watcherEnabled()) {
+    return;
+  }
+  const saved = savedSession;
+  savedSession = null;
+  bootDone = true;
+  bootUntil = 0;
+  clearTimeout(bootFallback);
+  clearTimeout(bootTimer);
+  if (!state.apps.length) {
+    state.apps = saved.apps.slice();
+  }
+  if (!handedOff) {
+    resetTracking();
+    state.automaticReturn = saved.automaticReturn;
+    slept = saved.slept;
+    state.leaving = saved.leaving;
+    state.watched = saved.watched;
+    state.seen = saved.seen;
+  }
+  record("resumed", "service restarted");
+  saveSession();
 }
 
 const art = createArtMode({
@@ -423,8 +513,11 @@ function guardDeadline(watched: string | null) {
 // Returns a function that cancels the scan: no more requests start, open ones are destroyed and
 // `cb` is not called. A scan that reaches its deadline is cancelled the same way, then reported
 // as incomplete.
-function snapshot(cb: (value: AppSnapshot) => void): () => void {
+function snapshot(cb: (value: AppSnapshot) => void, watchedId?: string): () => void {
   const ids = state.apps.slice();
+  if (watchedId && ids.indexOf(watchedId) < 0) {
+    ids.push(watchedId);
+  }
   const result: AppSnapshot = { running: {}, visible: null, complete: true };
   function report() {
     cb({
@@ -518,10 +611,12 @@ function standAside(result: AppSnapshot, knownApp?: string | null, visibleOnly =
     return false;
   }
   invalidate("another app is active");
+  wakeUntil = 0;
   state.watched = id;
   state.seen = result.visible === id;
   resetWatchedTiming();
   state.last = "stand aside: " + id;
+  saveSession();
   return true;
 }
 function isFrame() {
@@ -541,11 +636,14 @@ function launchNow(why: string) {
 }
 function commitLaunch(why: string) {
   state.lastLaunch = Date.now();
+  bootHeld = false;
+  wakeUntil = 0;
   state.watched = null;
   state.seen = false;
   state.guard.lastBlocked = null;
   state.guard.launchCalls += 1;
   record("launch", why);
+  saveSession();
   try {
     tizen.application.launch(
       SELF,
@@ -562,7 +660,8 @@ function commitLaunch(why: string) {
 }
 // Open the launcher once at boot on non-Frame TVs. Frame TVs leave this to the guarded
 // watcher, so a Frame booting into Art Mode stays there. If the type never resolves, launch
-// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption.
+// anyway: a TV that boots to Samsung Home is worse than a rare Art interruption. Neither may
+// cover an app the launcher has opened, so the fallback is held until that app leaves the screen.
 function bootLaunch() {
   if (bootDone || !watcherEnabled() || state.leaving) {
     return;
@@ -575,8 +674,12 @@ function bootLaunch() {
         return;
       }
       if (state.guard.capability === "unknown") {
-        launchNow("boot (TV type unknown)");
-      } else if (!isFrame()) {
+        if (state.watched) {
+          bootHeld = true;
+        } else {
+          launchNow("boot (TV type unknown)");
+        }
+      } else if (!isFrame() && !state.watched) {
         launchSelf("boot");
       }
     },
@@ -592,6 +695,9 @@ function permitted() {
     return true;
   }
   if (state.guard.capability !== "frame") {
+    if (bootHeld) {
+      return true;
+    }
     block("TV capability unknown");
     return false;
   }
@@ -694,8 +800,44 @@ function recheck(candidate: LaunchCandidate, cb: () => void) {
     }
   });
 }
+function returnAllowed() {
+  return state.automaticReturn || Date.now() < wakeUntil;
+}
+// Turning the TV on counts as startup, which works even while automatic return is off. The
+// service can run through standby, so bootLaunch() alone would miss it.
+function noticeWake(sinceLastTick: number) {
+  if (sinceLastTick > SUSPEND_GAP_MS || state.guard.artMode === "on") {
+    slept = true;
+    saveSession();
+  }
+  const now = Date.now();
+  if (now - powerReadAt < POWER_POLL_INTERVAL_MS) {
+    return;
+  }
+  powerReadAt = now;
+  get(SAMSUNG_INFO_PATH, function (info) {
+    const power = object(info?.device)?.PowerState;
+    if (!info || state.automaticReturn || !watcherEnabled()) {
+      return;
+    }
+    if (power === "standby" || power === "off") {
+      slept = true;
+      wakeUntil = 0;
+      saveSession();
+    } else if (slept && state.guard.artMode !== "on") {
+      slept = false;
+      wakeUntil = Date.now() + WAKE_OPEN_WINDOW_MS;
+      resetHiddenTiming();
+      saveSession();
+    }
+  });
+}
 function launchSelf(why: string) {
   if (pending || state.leaving || stopped || !permitted()) {
+    return;
+  }
+  if (why !== "boot" && !returnAllowed()) {
+    block("automatic return is off");
     return;
   }
   if (!isFrame()) {
@@ -750,7 +892,16 @@ function launchSelf(why: string) {
 
 function tick() {
   state.heartbeats += 1;
-  if (!watcherEnabled() || state.leaving || busy || pending || Date.now() < bootUntil || !permitted()) {
+  const sinceLastTick = lastTickAt ? Date.now() - lastTickAt : 0;
+  lastTickAt = Date.now();
+  if (!state.automaticReturn && watcherEnabled()) {
+    noticeWake(sinceLastTick);
+  }
+  if (!watcherEnabled() || state.leaving || busy || pending || (Date.now() < bootUntil && !state.watched)) {
+    return;
+  }
+  // Follow an opened app even before the TV type is known, so Home pressed meanwhile is noticed.
+  if (!permitted() && !(state.guard.capability === "unknown" && state.watched)) {
     return;
   }
   busy = true;
@@ -777,12 +928,22 @@ function tick() {
     }
   }
   abortScan = done;
-  function scan(cb: (value: AppSnapshot) => void) {
+  function scan(cb: (value: AppSnapshot) => void, watchedId?: string) {
     clearTimeout(watchdog);
-    cancelScan = snapshot(cb);
+    cancelScan = snapshot(cb, watchedId);
   }
   function valid() {
     return !finished && watcherEnabled() && !state.leaving && epoch === state.epoch && number === scanNumber;
+  }
+  function scanBeforeBootFallback(cb: (value: AppSnapshot) => void, watchedId?: string) {
+    scan(function (result) {
+      // An app can become visible during the scan. Confirm an empty result before opening.
+      if (valid() && result.complete && result.visible === null) {
+        scan(cb, watchedId);
+      } else {
+        cb(result);
+      }
+    }, watchedId);
   }
   appStatus(SELF, function (me) {
     if (!valid() || !me) {
@@ -793,12 +954,15 @@ function tick() {
     if (me.visible) {
       state.selfVisible = true;
       state.hiddenSince = 0;
+      wakeUntil = 0;
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
       // app has had time to cover it. A real return to the launcher resets it through /home.
       if (now - state.watchAt >= WATCH_COVER_GRACE_MS) {
+        bootHeld = false;
         state.watched = null;
         state.seen = false;
         resetWatchedTiming();
+        saveSession();
       }
       if (now - (state.snapAt || 0) > INVENTORY_SCAN_INTERVAL_MS) {
         state.snapAt = now;
@@ -832,14 +996,33 @@ function tick() {
         }
         if (watched.visible) {
           state.seen = true;
+          wakeUntil = 0;
           state.watchedHiddenSince = 0;
+          saveSession();
         } else if (state.seen) {
           if (!state.watchedHiddenSince) {
             state.watchedHiddenSince = Date.now();
           }
           const grace = isFrame() ? FRAME_HIDDEN_GRACE_MS : WATCHED_HIDDEN_GRACE_MS;
           if (Date.now() - state.watchedHiddenSince >= grace) {
-            launchSelf("home pressed in " + id);
+            const reason = "home pressed in " + id;
+            if (!returnAllowed()) {
+              block("automatic return is off");
+              done();
+              return;
+            }
+            if ((bootHeld && state.guard.capability === "unknown") || !state.automaticReturn) {
+              // A TV shortcut can replace the watched app while the boot fallback waits, and a TV
+              // can wake up to a different app than the one it slept with.
+              scanBeforeBootFallback(function (result) {
+                if (valid() && (result.complete || result.visible) && !standAside(result, id, true)) {
+                  launchSelf(reason);
+                }
+                done();
+              }, id);
+              return;
+            }
+            launchSelf(reason);
           }
         } else if (watched.running) {
           state.watchedRan = true;
@@ -868,6 +1051,7 @@ function tick() {
             record("unwatched", id + " stopped running");
             state.watched = null;
             state.watchedHiddenSince = 0;
+            saveSession();
           }
         }
         done();
@@ -878,15 +1062,24 @@ function tick() {
       done();
       return;
     }
+    if (!returnAllowed()) {
+      block("automatic return is off");
+      done();
+      return;
+    }
+    // Apps may have started in the background meanwhile; only one on screen counts then.
+    const visibleOnly = !state.automaticReturn;
     const scanAt = Date.now();
-    scan(function (result) {
+    const scanInventory = state.guard.capability === "unknown" ? scanBeforeBootFallback : scan;
+    scanInventory(function (result) {
       if (!valid()) {
         done();
         return;
       }
-      // A failed status reads as "not running" except on Frame TVs, where any gap blocks a
-      // relaunch. The TV's API can stall for seconds while Samsung Home loads.
-      if ((result.complete || !isFrame()) && !standAside(result)) {
+      // While the TV type is unknown, a partial scan can identify a visible app.
+      // Wait for a complete scan before using it to open aerotizen.
+      const allowPartial = !isFrame() && (state.guard.capability !== "unknown" || result.visible !== null);
+      if ((result.complete || allowPartial) && !standAside(result, null, visibleOnly)) {
         launchSelf("covered without an app");
       }
       // Scans that hit their deadline are logged by snapshot() as scan-timeout.
@@ -949,6 +1142,7 @@ function updateMode() {
   bootDone = false;
   interval = setInterval(tick, WATCHER_POLL_INTERVAL_MS);
   bootFallback = setTimeout(bootLaunch, BOOT_FALLBACK_MS);
+  resumeSession();
   discoverCapability();
 }
 function controlHome(req: IncomingMessage, res: ServerResponse) {
@@ -1149,6 +1343,11 @@ export const onStart = () => {
         /* Ignore malformed diagnostics. */
       }
     }
+    if (pathname === "/watch" || pathname === "/home") {
+      state.automaticReturn = query.return !== AUTOMATIC_RETURN_OFF;
+      slept = false;
+      wakeUntil = 0;
+    }
     if (pathname === "/watch" && watcherEnabled()) {
       invalidate("app launch requested");
       state.watched = typeof query.id === "string" ? query.id || null : null;
@@ -1169,7 +1368,13 @@ export const onStart = () => {
       state.leaving = false;
       resetTracking();
     }
-    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read() });
+    if (pathname === "/watch" || pathname === "/home" || pathname === "/leave") {
+      handedOff = true;
+    }
+    if (handedOff || pathname === "/apps") {
+      saveSession();
+    }
+    const response = Object.assign({}, state, { art: art.getState(), homeControl: homeMode.read(), homeReady });
     res.writeHead(HTTP_STATUS.ok, {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/json",
@@ -1194,8 +1399,29 @@ export const onStart = () => {
       return;
     }
     homeMode = createHomeMode(storage, updateMode, failed);
+    homeReady = true;
     updateMode();
   });
+  bootIdentity = readBootIdentity();
+  require("./home-store")(
+    typeof tizen !== "undefined" ? tizen : null,
+    function (storage) {
+      if (stopped || !storage || !bootIdentity) {
+        return;
+      }
+      sessionStore = storage;
+      try {
+        if (storage.exists(WATCH_SESSION_KEY)) {
+          savedSession = decodeSession(storage.getValue(WATCH_SESSION_KEY), bootIdentity);
+        }
+      } catch (e) {
+        /* An unreadable session starts afresh. */
+      }
+      resumeSession();
+      saveSession();
+    },
+    WATCH_SESSION_FILENAME,
+  );
 };
 export const onRequest = () => {};
 export const onExit = () => {

@@ -1,6 +1,6 @@
 import type { AppFailure } from "../contracts/apps";
 import type { HomeWatcherPlatform, HomeWatcherReply, HomeWatcherService } from "../contracts/homeWatcher";
-import { HOME_WATCHER_PATHS as PATHS } from "../contracts/homeWatcher";
+import { AUTOMATIC_RETURN_OFF_QUERY, HOME_WATCHER_PATHS as PATHS } from "../contracts/homeWatcher";
 import type { AppCatalog } from "../shared/apps/appCatalog";
 
 const REQUEST_TIMEOUT_MS = 1_500;
@@ -13,6 +13,7 @@ const APPCONTROL_FALLBACK_PLATFORM = 9;
 const WRT_FIRST_PLATFORM = 10;
 const HOME_CONTROL_PROTOCOL = 1;
 const INVENTORY_QUERY = PATHS.apps + "?ids=";
+const WATCH_QUERY = PATHS.watch + "?id=";
 const HANDOFF_PATH = /^\/(home|leave|watch)(\?|$)/;
 const START_METHODS = { appControl: "app_control", wrt: "wrt_service" } as const;
 
@@ -46,6 +47,8 @@ const readyFor = (value: HomeWatcherReply, appId: string) => {
     typeof value.heartbeats === "number"
   );
 };
+// The service answers before it has read the saved Home mode, and refuses every watch until then.
+const loadingHomeMode = (value: HomeWatcherReply) => value.homeReady === false;
 const cancelled = (error: unknown) =>
   !!error && typeof error === "object" && "cancelled" in error && error.cancelled === true;
 
@@ -58,6 +61,7 @@ export const createHomeWatcherService = ({
 }: Dependencies): HomeWatcherService => {
   let disposed = false;
   let leaving = false;
+  let automaticReturn = true;
   let starting: StartupAttempt | undefined;
   let inventory: string | null = null;
   let transition = 0;
@@ -264,6 +268,10 @@ export const createHomeWatcherService = ({
             unavailable();
             return;
           }
+          if (loadingHomeMode(value)) {
+            retry();
+            return;
+          }
           if (inventory !== null) {
             syncInventory();
           } else {
@@ -279,6 +287,12 @@ export const createHomeWatcherService = ({
     );
     poll();
   };
+
+  // Read when a request goes out, so a retried handoff carries the latest choice.
+  const withReturnMode = (path: string) =>
+    automaticReturn || !HANDOFF_PATH.test(path)
+      ? path
+      : path + (path.includes("?") ? "&" : "?") + AUTOMATIC_RETURN_OFF_QUERY;
 
   const tell = (
     path: string,
@@ -298,13 +312,31 @@ export const createHomeWatcherService = ({
       failed?.({ name: "AbortError", cancelled: true });
       return true;
     };
+    const retryWhenReady = () =>
+      start(
+        () => {
+          if (!superseded()) {
+            tell(path, done, failed, false, commandVersion);
+          }
+        },
+        () => {
+          if (!superseded()) {
+            failed?.();
+          }
+        },
+      );
     request(
-      path,
+      withReturnMode(path),
       (value) => {
-        if (!superseded()) {
-          platform.flushDiagnostics();
-          done?.(value);
+        if (superseded()) {
+          return;
         }
+        if (recover && path.startsWith(WATCH_QUERY) && loadingHomeMode(value)) {
+          retryWhenReady();
+          return;
+        }
+        platform.flushDiagnostics();
+        done?.(value);
       },
       () => {
         if (superseded()) {
@@ -312,18 +344,7 @@ export const createHomeWatcherService = ({
         }
         platform.record("service.unavailable", { action: path.split("?")[0], error: "RequestFailed" });
         if (recover) {
-          start(
-            () => {
-              if (!superseded()) {
-                tell(path, done, failed, false, commandVersion);
-              }
-            },
-            () => {
-              if (!superseded()) {
-                failed?.();
-              }
-            },
-          );
+          retryWhenReady();
         } else {
           failed?.();
         }
@@ -342,7 +363,7 @@ export const createHomeWatcherService = ({
     watch(id, done, failed) {
       const storeId = catalog.preloadedStoreId(id) || id;
       tell(
-        PATHS.watch + "?id=" + encodeURIComponent(storeId),
+        WATCH_QUERY + encodeURIComponent(storeId),
         (value) => {
           if (done) {
             if (value.watched === storeId) {
@@ -354,6 +375,13 @@ export const createHomeWatcherService = ({
         },
         failed,
       );
+    },
+    setAutomaticReturn(enabled) {
+      if (disposed || enabled === automaticReturn) {
+        return;
+      }
+      automaticReturn = enabled;
+      tell(PATHS.home);
     },
     reportApps(ids) {
       if (!disposed) {

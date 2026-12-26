@@ -104,6 +104,14 @@ test("the new gradient backgrounds are static and pure CSS, with no imagery", ()
   }
 });
 
+test("Retro Stripes moves without WebGL and has a pure CSS still version", () => {
+  const scene = SCENES.find((candidate) => candidate.id === "retrostripes");
+  assert.equal(scene.anim, "stripes");
+  assert.equal(needsWebGL(scene), false);
+  assertPureCss(scene.base, "Retro Stripes");
+  assert.equal(preview(scene), scene.base);
+});
+
 test("Stage is an animated WebGL background with a pure CSS fallback and a still swatch", () => {
   const stage = SCENES.find((scene) => scene.id === "stage");
   assert.ok(stage, "Stage is listed");

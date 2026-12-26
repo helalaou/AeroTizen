@@ -66,7 +66,7 @@ export function SelectedTvView({
   if (profile.launcher_version === null) {
     launcherAction = (
       <Button size="xs" variant="light" onClick={onLauncher}>
-        Install AeroTizen
+        Install aerotizen
       </Button>
     );
   } else if (update) {
@@ -105,7 +105,7 @@ export function SelectedTvView({
             />
           )}
           <OverviewRow label="Tizen version" value={tizen} />
-          <OverviewRow label="AeroTizen version" value={launcher} action={launcherAction} />
+          <OverviewRow label="aerotizen version" value={launcher} action={launcherAction} />
           <OverviewRow label="IP address" value={profile.host} />
         </dl>
       </Paper>

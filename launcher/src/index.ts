@@ -1,3 +1,4 @@
+import releaseKey from "../../tools/launcher-release-public-key.pem?raw";
 import version from "../version.txt?raw";
 
 import { bindLauncherKeys } from "./app/bindLauncherKeys";
@@ -5,10 +6,12 @@ import { createLauncherApp } from "./app/createLauncherApp";
 import { createLauncherInputScopes } from "./app/createLauncherInputScopes";
 import { launcherRuntime as runtime } from "./app/initializeLauncherRuntime";
 import { mountToast } from "./app/mountToast";
+import { mountUpdateNotice } from "./app/mountUpdateNotice";
 import { startLauncherBoot } from "./app/startLauncherBoot";
 import type { BackgroundState } from "./backgrounds/createBackgrounds";
 import { mountBackgrounds } from "./backgrounds/mountBackgrounds";
 import type { AppsService } from "./contracts/apps";
+import type { BluetoothService } from "./contracts/bluetooth";
 import type { ContinueWatchingService } from "./contracts/continueWatching";
 import type { HomeWatcherService } from "./contracts/homeWatcher";
 import type { InputsService } from "./contracts/inputs";
@@ -22,18 +25,23 @@ import { mountHome } from "./home/index";
 import { createInputPlaybackKeyHandler } from "./inputs/createInputPlaybackKeyHandler";
 import { mountInputPlayback } from "./inputs/mountInputPlayback";
 import { createAppsPlatform } from "./platform/tizen/createAppsPlatform";
+import { createBluetoothPlatform } from "./platform/tizen/createBluetoothPlatform";
 import { createClockPlatform } from "./platform/tizen/createClockPlatform";
 import { createContinueWatchingPlatform } from "./platform/tizen/createContinueWatchingPlatform";
+import { createDeviceInfoPlatform } from "./platform/tizen/createDeviceInfoPlatform";
 import { createHomeWatcherPlatform } from "./platform/tizen/createHomeWatcherPlatform";
 import { createInputsPlatform } from "./platform/tizen/createInputsPlatform";
+import { createLauncherInstallPlatform } from "./platform/tizen/createLauncherInstallPlatform";
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
 import { createNetworkPlatform } from "./platform/tizen/createNetworkPlatform";
 import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSamsungContinueWatchingProvider";
 import { createStremioContinueWatchingProvider } from "./platform/tizen/createStremioContinueWatchingProvider";
 import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
 import { defaultTemperatureUnit } from "./platform/tizen/defaultTemperatureUnit";
+import { readTizenVersion } from "./platform/tizen/readTizenVersion";
 import { createCinemetaArtworkLookup } from "./services/continueWatching/createCinemetaArtworkLookup";
 import { createAppsService } from "./services/createAppsService";
+import { createBluetoothService } from "./services/createBluetoothService";
 import { createClockService } from "./services/createClockService";
 import { createContinueWatchingService } from "./services/createContinueWatchingService";
 import { createHomeWatcherService } from "./services/createHomeWatcherService";
@@ -42,8 +50,11 @@ import { createLauncherUpdates } from "./services/createLauncherUpdates";
 import { createNetworkService } from "./services/createNetworkService";
 import { createSettingsService } from "./services/createSettingsService";
 import { createWeatherService } from "./services/createWeatherService";
+import { createLauncherInstaller } from "./services/launcherInstall/createLauncherInstaller";
 import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
+import { createRecordStorage } from "./shared/createRecordStorage";
+import { confirmFinishedUpdate, readFinishedUpdate } from "./shared/storedLauncher";
 
 const createPlatform = <Platform>(create: () => Platform, override?: (platform: Platform) => Platform) => {
   const platform = create();
@@ -57,6 +68,7 @@ const toastHost = document.getElementById("toast-root");
 const weatherPhotoHost = document.getElementById("weather-photo-root");
 const fireplaceHost = document.getElementById("fireplace-root");
 const inputPlaybackHost = document.getElementById("input-playback-root");
+const updateNoticeHost = document.getElementById("update-notice-root");
 if (
   !backgroundHost ||
   !home ||
@@ -64,7 +76,8 @@ if (
   !toastHost ||
   !weatherPhotoHost ||
   !fireplaceHost ||
-  !inputPlaybackHost
+  !inputPlaybackHost ||
+  !updateNoticeHost
 ) {
   throw new Error("Launcher mount points are missing.");
 }
@@ -72,6 +85,7 @@ const hotData = import.meta.hot
   ? (import.meta.hot.data as {
       backgrounds?: BackgroundState;
       apps?: AppsService;
+      bluetooth?: BluetoothService;
       clock?: ClockService;
       continueWatching?: ContinueWatchingService;
       inputs?: InputsService;
@@ -157,6 +171,13 @@ const network =
     timers: window,
   });
 runtime.network = network;
+runtime.deviceInfo = createPlatform(() => createDeviceInfoPlatform(window), runtime.platforms?.deviceInfo);
+runtime.bluetooth =
+  hotData?.bluetooth ||
+  createBluetoothService({
+    platform: createPlatform(() => createBluetoothPlatform(window), runtime.platforms?.bluetooth),
+    timers: window,
+  });
 const weather =
   hotData?.weather ||
   createWeatherService({
@@ -228,6 +249,27 @@ const previousCommands = {
   hideToast: runtime.hideToast,
 };
 Object.assign(runtime, toast.bridge, { applyBackground: backgrounds.apply });
+const updateNotice = mountUpdateNotice(updateNoticeHost, {
+  translate: (key, values) => runtime.translate(key, values),
+  onDismiss: () => {
+    runtime.homeScreen?.focus();
+    try {
+      confirmFinishedUpdate(createRecordStorage(window));
+    } catch {
+      // Without free storage, the notice shows again at the next start.
+    }
+  },
+});
+const showFinishedUpdate = () => {
+  try {
+    const update = readFinishedUpdate(createRecordStorage(window), location.href.split(/[?#]/)[0]);
+    if (update) {
+      updateNotice.show(update);
+    }
+  } catch {
+    // Home must open even if the TV can't read its update storage.
+  }
+};
 const disposeInputPlayback = mountInputPlayback(inputPlaybackHost, {
   inputs,
   applyBackground: backgrounds.apply,
@@ -235,6 +277,7 @@ const disposeInputPlayback = mountInputPlayback(inputPlaybackHost, {
 });
 const dispose = () => {
   disposeInputPlayback();
+  updateNotice.dispose();
   Object.assign(runtime, previousCommands);
   window.Fireplace = previousFireplace;
   fireplace.dispose();
@@ -242,6 +285,16 @@ const dispose = () => {
   backgrounds.dispose();
 };
 
+const launcherVersion = version.trim();
+const createInstaller = () => {
+  try {
+    const platform = createLauncherInstallPlatform(window, releaseKey);
+    return platform && createLauncherInstaller(platform, launcherVersion);
+  } catch {
+    // Home must open even if the TV can't read its update storage. Settings then shows the computer command.
+    return null;
+  }
+};
 let disposeApp: (() => void) | undefined;
 let unbindKeys: (() => void) | undefined;
 try {
@@ -253,7 +306,7 @@ try {
       home: (...args) => mountHome(...args, backgrounds.setCinemaBackdropVisible),
       settings: mountSettings,
     },
-    createLauncherUpdates(version.trim()),
+    createLauncherUpdates(launcherVersion, createInstaller(), readTizenVersion(runtime.tizen)),
     settings,
   );
   disposeApp = app.dispose;
@@ -262,9 +315,12 @@ try {
     home: app.home,
     inputs: createInputPlaybackKeyHandler(runtime.config.KEY, inputs),
     settings: app.settings,
+    updateNotice,
   });
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);
+  window.AeroHandover?.confirmStart();
+  showFinishedUpdate();
   if (import.meta.hot && hotData) {
     if (hotData.backgrounds) {
       runtime.applyBackground();
@@ -280,6 +336,7 @@ try {
       hotData.clock = clock;
       hotData.preferences = settings;
       hotData.network = network;
+      hotData.bluetooth = runtime.bluetooth;
       hotData.weather = weather;
       hotData.continueWatching = continueWatching;
       hotData.stopBoot = stopBoot;

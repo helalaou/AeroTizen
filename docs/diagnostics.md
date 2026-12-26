@@ -75,7 +75,7 @@ Names, email addresses, TV friendly names, account data, credentials, network ad
 content titles and persistent TV/backup identifiers are outside the logging schema.
 Third-party app IDs become temporary aliases such as `app-1`; matching aliases within
 one session identify the same app. The alias map stays in memory and is bounded. Native
-Samsung Home, TV viewer, HbbTV and AeroTizen IDs remain visible for routing diagnosis.
+Samsung Home, TV viewer, HbbTV and aerotizen IDs remain visible for routing diagnosis.
 Report exports also relabel session/event references. These references do not identify
 a TV or user. Include the affected app's name in your reproduction steps if relevant.
 
@@ -136,7 +136,7 @@ In the desktop app, open **Diagnostics → Root and Home**. The last saved Home
 attempt for this TV stays available while the TV is offline. Expand **TV setup
 steps** to see its readbacks, retries and recovery steps. **Run checks** also
 refreshes the current Home control mode and the list of unavailable settings.
-It also checks whether the SDK user can see the AeroTizen app registration and
+It also checks whether the SDK user can see the aerotizen app registration and
 package directory, and shows the firmware boot eligibility result.
 The most recent Home error on the computer can come from a different TV.
 

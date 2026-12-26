@@ -28,7 +28,7 @@ const openGradient = async (page, theme) => {
     }
   }, theme);
   await page.goto("/");
-  await expect(page).toHaveTitle("AeroTizen");
+  await expect(page).toHaveTitle("aerotizen");
   await expect(page.locator("#grid > [data-id]")).toHaveCount(2);
   await page.locator("#gear").click();
   await openCategory(page, "wallpaper");
@@ -71,7 +71,7 @@ test(`${theme}: gradient tiles and remote editor preview, cancel, save and reope
   await page.keyboard.press("Enter");
   const editor = page.getByRole("dialog", { name: "Custom gradient" });
   await expect(editor).toBeVisible();
-  await expect(editor).toHaveAccessibleDescription(/OK selects a colour.*Hold to adjust faster/);
+  await expect(editor).toHaveAccessibleDescription(/OK selects a color.*Hold to adjust faster/);
   await expect(page.locator('[data-key="gradient:stop:0"]')).toBeFocused();
   await editBothColours(page);
   await expect.poll(() => image(page)).not.toBe(original);

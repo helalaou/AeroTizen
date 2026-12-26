@@ -6,6 +6,7 @@ import { DEFAULT_HOME_LAYOUT } from "../../shared/homeLayout";
 export const DEFAULT_SETTINGS: SettingsDefaults = {
   home: null, // null selects first-launch defaults; [] retains an empty Home.
   theme: "classic",
+  automaticReturn: true,
   performanceMode: false,
   homeCardColumns: 3,
   homeAppLayout: "grid",
@@ -39,4 +40,5 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   hideDisconnectedHdmi: false,
   hdmiKeepVisible: {},
   inputNames: {},
+  bluetoothNames: {},
 };

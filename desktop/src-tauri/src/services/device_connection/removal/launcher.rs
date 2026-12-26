@@ -25,14 +25,14 @@ fn home_unverified() -> AppError {
 fn launcher_changed() -> AppError {
     AppError::new(
         "launcher_changed",
-        "The AeroTizen installation changed. Refresh the TV connection and try again.",
+        "The aerotizen installation changed. Refresh the TV connection and try again.",
     )
 }
 
 fn removal_unverified() -> AppError {
     AppError::new(
         "launcher_removal_unverified",
-        "Could not verify removal. Refresh the TV connection to check whether AeroTizen is still installed.",
+        "Could not verify removal. Refresh the TV connection to check whether aerotizen is still installed.",
     )
 }
 
@@ -53,7 +53,7 @@ fn verify_home_clear(reply: &Value) -> AppResult<()> {
     {
         return Err(AppError::new(
             "launcher_home_assigned",
-            "AeroTizen is still assigned to Home or startup. Restore the original settings in Home and startup, fully restart the TV, then try removal again.",
+            "aerotizen is still assigned to Home or startup. Restore the original settings in Home and startup, fully restart the TV, then try removal again.",
         ));
     }
     Ok(())
@@ -139,7 +139,7 @@ impl TvConnection {
             if version.is_some() || after.rows.iter().any(|row| row.id == LAUNCHER_PACKAGE_ID) {
                 return Err(AppError::new(
                     "launcher_still_installed",
-                    "The TV did not remove AeroTizen. It is still installed.",
+                    "The TV did not remove aerotizen. It is still installed.",
                 ));
             }
             if before.rows.iter().any(|row| {

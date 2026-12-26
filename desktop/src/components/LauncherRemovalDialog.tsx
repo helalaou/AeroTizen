@@ -71,7 +71,7 @@ export function LauncherRemovalDialog({
     <Modal
       opened
       centered
-      title="Remove AeroTizen"
+      title="Remove aerotizen"
       onClose={onClose}
       closeOnClickOutside={!removing}
       closeOnEscape={!removing}
@@ -89,9 +89,9 @@ export function LauncherRemovalDialog({
         )}
         {state.status === "ready" && (
           <>
-            <Text size="sm">The TV’s Home and startup settings are clear of AeroTizen.</Text>
-            <Alert color="red" title={`Remove AeroTizen ${state.review.version}?`}>
-              This deletes AeroTizen and its settings from this TV.
+            <Text size="sm">The TV’s Home and startup settings are clear of aerotizen.</Text>
+            <Alert color="red" title={`Remove aerotizen ${state.review.version}?`}>
+              This deletes aerotizen and its settings from this TV.
             </Alert>
           </>
         )}
@@ -117,7 +117,7 @@ export function LauncherRemovalDialog({
           )}
           {state.status === "ready" && (
             <Button color="red" loading={removing} onClick={() => void confirm()}>
-              Remove AeroTizen
+              Remove aerotizen
             </Button>
           )}
         </Group>

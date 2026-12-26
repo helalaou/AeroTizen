@@ -33,11 +33,6 @@ interface Dependencies {
   runtime: Pick<LauncherRuntime, "config" | "homewatch" | "tizen" | "toast" | "translate">;
 }
 
-interface PackageGroup {
-  apps: AppRecord[];
-  supported: boolean;
-}
-
 const supportsContinueWatching = (entry: unknown) => {
   if (!entry || typeof entry !== "object" || !("key" in entry) || !("value" in entry)) {
     return false;
@@ -58,8 +53,36 @@ export const createSamsungContinueWatchingProvider = ({
   now,
 }: Dependencies): ContinueWatchingProvider => {
   const requests = new Map<FeedRequest, () => void>();
+  // Successful reads are kept: discovery repeats on every return to the launcher.
+  const metadataSupport = new Map<
+    string,
+    { readonly supported: boolean; readonly version?: string; readonly installTimeMs?: number }
+  >();
   let requestId = 0;
   let disposed = false;
+  // Updates and reinstalls can change support, even when the version stays the same.
+  const knownSupport = ({ id, version, installTimeMs }: AppRecord) => {
+    const known = metadataSupport.get(id);
+    return known && known.version === version && known.installTimeMs === installTimeMs ? known.supported : undefined;
+  };
+  const isSupported = (app: AppRecord) => {
+    const known = knownSupport(app);
+    if (known !== undefined) {
+      return known;
+    }
+    const { id, version, installTimeMs } = app;
+    try {
+      const metadata = runtime.tizen?.application?.getAppMetaData?.(id);
+      if (Array.isArray(metadata)) {
+        const supported = (metadata as unknown[]).some(supportsContinueWatching);
+        metadataSupport.set(id, { supported, version, installTimeMs });
+        return supported;
+      }
+    } catch {
+      /* Unavailable metadata does not establish support. */
+    }
+    return false;
+  };
   const cancel = () => {
     const pending = [...requests];
     requests.clear();
@@ -126,36 +149,32 @@ export const createSamsungContinueWatchingProvider = ({
       if (disposed) {
         return [];
       }
-      const groups = Object.create(null) as Record<string, PackageGroup>;
+      const groups = Object.create(null) as Record<string, AppRecord[]>;
+      const installed = new Set<string>();
       inventory.forEach((app) => {
         const key = app.packageId || app.id;
-        const group = groups[key] || (groups[key] = { apps: [], supported: false });
-        group.apps.push(app);
-        try {
-          const metadata = runtime.tizen?.application?.getAppMetaData?.(app.id);
-          if (Array.isArray(metadata)) {
-            group.supported = group.supported || (metadata as unknown[]).some(supportsContinueWatching);
-          }
-        } catch {
-          /* Unavailable metadata does not establish support. */
-        }
+        (groups[key] || (groups[key] = [])).push(app);
+        installed.add(app.id);
       });
+      // A removed app can come back as a different version.
+      [...metadataSupport.keys()].filter((id) => !installed.has(id)).forEach((id) => metadataSupport.delete(id));
       const found: ContinueSource[] = [];
       Object.keys(groups).forEach((key) => {
-        const group = groups[key];
-        if (!group.supported) {
-          return;
-        }
-        const foreground = group.apps.filter(
+        const foreground = groups[key].filter(
           (app) => app.show !== false && app.name && !runtime.config.HIDDEN_APPS.test(app.id),
         );
+        // Metadata reads block the UI. Skip packages that could never be offered as a source.
+        if (!foreground.length) {
+          return;
+        }
+        // A kept result can settle the package before any unread or denied companion is read.
+        if (!groups[key].some(knownSupport) && !groups[key].some(isSupported)) {
+          return;
+        }
         foreground.sort(
           (left, right) => Number(catalog.storeIds(right.id).length > 0) - Number(catalog.storeIds(left.id).length > 0),
         );
         const app = foreground[0];
-        if (!app) {
-          return;
-        }
         const storeIds = catalog.storeIds(app.id);
         found.push({
           id: app.id,

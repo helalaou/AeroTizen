@@ -1,31 +1,106 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0 8px;
+}
+
+.wordmark {
+  display: block;
+  width: 260px;
+  height: auto;
+  color: var(--settings-text);
+}
+
+.version {
+  margin: 12px 0 0;
+  color: var(--settings-subtitle);
+  font-size: 20px;
+}
+
+.check {
+  flex: none;
+  max-width: 50%;
+
+  .actionLabel {
+    white-space: nowrap;
+  }
+}
+
 .info {
-  padding-top: 20px;
+  padding-top: 16px;
   font-size: 22px;
   line-height: 1.4;
 }
 
-.paragraph {
-  margin: 0 0 12px;
+.lead {
+  margin: 0;
+  font-size: 24px;
 }
 
-.lead {
-  font-size: 24px;
-  font-weight: 500;
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 14px 32px;
+  margin: 24px 0 0;
+  padding: 0;
+  font-size: 21px;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+}
+
+.featureIcon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  margin-right: 14px;
+
+  [dir="rtl"] & {
+    margin-right: 0;
+    margin-left: 14px;
+  }
+
+  color: var(--settings-subtitle);
+}
+
+.actionLabel {
+  display: inline-flex;
+  align-items: center;
+}
+
+.actionIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+
+  [dir="rtl"] & {
+    margin-right: 0;
+    margin-left: 8px;
+  }
 }
 
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
-  grid-gap: 10px 32px;
-  margin: 20px 0;
-  padding: 20px 0;
+  grid-gap: 8px 32px;
+  margin: 28px 0 0;
+  padding: 24px 0 0;
   border-top: 1px solid var(--settings-divider);
-  border-bottom: 1px solid var(--settings-divider);
 }
 
 .term,
 .community {
   color: var(--settings-subtitle);
+}
+
+.community {
+  margin: 20px 0 0;
 }
 
 .definition {
@@ -63,6 +138,11 @@
 .list {
   margin: 0;
   padding-left: 24px;
+
+  [dir="rtl"] & {
+    padding-right: 24px;
+    padding-left: 0;
+  }
 }
 
 .listItem {
@@ -81,8 +161,12 @@
   }
 }
 
+.installStatus {
+  --settings-hint-margin: 12px 0 0;
+}
+
 .checkStatus {
-  --settings-hint-margin: 0;
+  --settings-hint-margin: 8px 0 0;
 
   text-align: end;
 }

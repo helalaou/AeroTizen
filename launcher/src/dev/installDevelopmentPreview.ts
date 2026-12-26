@@ -2,6 +2,7 @@ import { launcherRuntime as runtime } from "../app/initializeLauncherRuntime";
 
 import { createPreviewContinueWatching, previewContinueSources } from "./createPreviewContinueWatching";
 import { createPreviewPlatforms } from "./createPreviewPlatforms";
+import { previewAppIcons } from "./previewAppIcons";
 import { previewAppId } from "./previewApps";
 
 const PREVIEW_MEDIUM_CARD_COLUMNS = 5;
@@ -24,6 +25,7 @@ if (!("tizen" in window) && !runtime.platforms) {
   };
   runtime.platforms = {
     ...createPreviewPlatforms(() => true, {
+      appIcons: previewAppIcons,
       missingHdmiPort: PREVIEW_MISSING_HDMI_PORT,
       notifyInput: (source) =>
         runtime.toast(runtime.translate("inputs.wouldSwitch", { input: runtime.inputs.label(source) })),

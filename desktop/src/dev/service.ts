@@ -48,7 +48,7 @@ function reviewLauncherRemoval(tv: SimulatedTv): LauncherRemovalReview {
   const version = tv.profile.launcher_version;
   const installed = tv.apps.find((app) => app.id === LAUNCHER_PACKAGE_ID);
   const settings = tv.profile.native_home_settings;
-  if (!installed || version === null) throw new Error("The AeroTizen installation changed. Refresh the TV connection.");
+  if (!installed || version === null) throw new Error("The aerotizen installation changed. Refresh the TV connection.");
   const assignments = [
     settings?.home_button_app,
     settings?.home_app,
@@ -73,7 +73,7 @@ function reviewLauncherRemoval(tv: SimulatedTv): LauncherRemovalReview {
   if (assignments.some((value) => value.split(".")[0] === LAUNCHER_PACKAGE_ID)) {
     throw Object.assign(
       new Error(
-        "AeroTizen is still assigned to Home or startup. Restore the original settings in Home and startup, fully restart the TV, then try removal again.",
+        "aerotizen is still assigned to Home or startup. Restore the original settings in Home and startup, fully restart the TV, then try removal again.",
       ),
       {
         code: "launcher_home_assigned",
@@ -224,8 +224,8 @@ export function createSimulatorService(store: SimulatorStore, loadReleases = loa
           throw new Error("Confirm the downgrade first.");
         const launcher = {
           id: LAUNCHER_PACKAGE_ID,
-          name: "AeroTizen",
-          apps: ["AeroTizen"],
+          name: "aerotizen",
+          apps: ["aerotizen"],
           protected: true,
           revision: createIdentity(),
         };
@@ -245,7 +245,7 @@ export function createSimulatorService(store: SimulatorStore, loadReleases = loa
       request("removeLauncher", () => {
         if (!confirmed) throw new Error("Check Home and startup and confirm removal first.");
         if (reviewLauncherRemoval(known(id)).revision !== revision) {
-          throw new Error("The AeroTizen installation changed. Refresh the TV connection.");
+          throw new Error("The aerotizen installation changed. Refresh the TV connection.");
         }
         return edit(id, (current) => ({
           ...withProfile(current, { launcher_version: null, home_routing_mode: undefined }),

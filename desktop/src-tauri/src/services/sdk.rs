@@ -52,8 +52,12 @@ struct Script {
     stage: String,
     paths: Vec<String>,
 }
+pub(super) const SDK_FAILED: &str = "sdk_failed";
+pub(super) const SDK_FAILED_SDB_READY: &str = "sdk_failed_sdb_ready";
+pub(super) const SDK_FAILED_SDB_UNAVAILABLE: &str = "sdk_failed_sdb_unavailable";
+
 fn failed() -> AppError {
-    AppError::new("sdk_failed","The TV helper did not confirm completion and temporary-file cleanup. Check the current TV settings before retrying.")
+    AppError::new(SDK_FAILED,"The TV helper did not confirm completion and temporary-file cleanup. Check the current TV settings before retrying.")
 }
 fn quote(value: &str) -> String {
     if !value.is_empty()

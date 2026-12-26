@@ -34,6 +34,7 @@ unset:
 - type: `--font-ui`, `--app-label-weight`, `--header-tab-weight`,
   `--home-section-heading-weight`, `--home-section-heading-tracking`,
   `--continue-title-weight`, `--clock-date-weight`, `--clock-time-weight`,
+  `--clock-digits-font`, `--clock-digits-weight`, `--clock-digits-shadow`, `--clock-period-shadow`, `--clock-colon-opacity`,
   `--settings-title-transform`, `--settings-title-tracking`,
   `--settings-sidebar-line-height`, `--settings-return-label-wrap`;
 - radii: `--home-card-radius`, `--continue-card-radius`,
@@ -44,6 +45,7 @@ unset:
   `--home-card-selection-offset`;
 - Continue Watching: `--continue-title-text`, `--continue-focus-label-surface`,
   `--continue-focus-title-text`, `--continue-focus-episode-text`,
+  `--continue-focus-progress`, `--continue-progress-thickness`,
   `--continue-artwork-mark`, `--continue-artwork-mark-shadow`;
 - inputs: `--input-connected-text`, `--input-connected-icon-text`,
   `--input-connected-subtitle-text`, `--input-focus-icon-text`,
@@ -52,7 +54,8 @@ unset:
   `--header-tab-plate-surface`, `--header-tab-plate-shadow`,
   `--header-tab-plate-border`, `--header-tab-plate-text`,
   `--header-tab-focus-shadow`, `--header-tab-underline`,
-  `--header-tab-underline-shadow`, `--header-status-shadow`,
+  `--header-tab-underline-shadow`, `--header-tab-dot-bottom`,
+  `--header-status-shadow`,
   `--header-status-divider`;
 - Settings: `--choice-selected-text`, `--settings-category-icon`,
   `--settings-scroll-ring-room`, `--settings-card-unselected-opacity`;
@@ -143,8 +146,8 @@ keeps images rounded when moving cards expose their overflow.
 app and Continue Watching rows.
 
 `ContinueWatchingRow` owns its track spacing. `ContinueWatchingCard` owns focus,
-artwork, titles and progress. `ContinueWatchingSourceBadge` serves the card corner and
-the Cinema details. Episode titles combine a local display
+artwork, titles and progress, below the artwork in Standard and over it in Cinema.
+`ContinueWatchingSourceBadge` serves the card corner. Episode titles combine a local display
 modifier with the shared `truncate` utility; other titles keep their two-line clamp.
 Tests use `#continue-items > [data-key]`, `data-focused` and `data-continue-part`
 hooks. Keep card focus paint and motion with the card, rather than in `base.css`.
@@ -152,7 +155,7 @@ hooks. Keep card focus paint and motion with the card, rather than in `base.css`
 `InputDock` owns collection spacing and the compact dock. `InputCard` owns its
 frame, icon, labels, status badge and focused/disconnected states. Their styles
 use `data-theme` to stack the icon above the label and show the status badge in
-Glass, Gloss, Amethyst, Mint, Halo, Pop and Frost. Classic uses a horizontal card.
+Glass, Gloss, Amethyst, Mint, Halo, Pop, Retro and Frost. Classic uses a horizontal card.
 Pass the compact layout explicitly so child geometry can use it directly. The card
 exposes `data-input-card`, `data-status`, `data-disconnected` and `data-input-part`
 hooks. Theme tokens own neutral input paint. Connection status palettes keep local
@@ -176,11 +179,12 @@ App names stay visible while an image is pending, missing or failed. Samsung art
 hides the placeholder without changing the card's geometry. The Fireplace retains
 its own motif through `--app-background`; installed apps do not set this property.
 
-`AppArtworkContent` keeps Samsung cache artwork full-size. Package-icon fallbacks
-use a smaller image with the app name below it in Home, All apps, Settings and
-source badges. `AppFallback` uses its explicit compact layout for that name.
-The presentation data identifies the package icon; views do not inspect file paths
-or maintain app lists. Icon spacing uses margins for Chromium 63 compatibility.
+`AppArtworkContent` shows Samsung cache artwork and square package icons of at
+least 304 × 304 pixels at full size. Package banners up to 16:9 and at least 304
+pixels tall span the tile and extend their top and bottom edges to fill it. Other package icons use a smaller image with
+the app name below it in Home, All apps, Settings and source badges. `AppFallback`
+uses its explicit compact layout for that name. The presentation data identifies
+the package icon. Icon spacing uses margins for Chromium 63 compatibility.
 
 The shared `AppCard` favourite/source variants own Settings focus, selection dimming and
 disabled paint. All apps shows the shared check for Home members without dimming other

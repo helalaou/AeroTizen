@@ -461,7 +461,7 @@ test("YouTube/Cobalt waits for a confirmed /leave before starting", () => {
     ["youtube.app"],
   );
   assert.equal(h.watch.length, 0);
-  assert.equal(h.resume.length, 0, "watcher stays paused until return to AeroTizen");
+  assert.equal(h.resume.length, 0, "watcher stays paused until return to aerotizen");
 });
 
 test("Tizen 10 watches YouTube like other apps instead of pausing the watcher", () => {

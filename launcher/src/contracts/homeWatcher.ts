@@ -9,6 +9,9 @@ export const HOME_WATCHER_PATHS = {
   watch: "/watch",
 } as const;
 
+// Added to handoffs while automatic return is off. The service forgets it when it restarts.
+export const AUTOMATIC_RETURN_OFF_QUERY = "return=0";
+
 export type HomeWatcherReply = Readonly<Record<string, unknown>>;
 export type HomeWatcherMessage = "handoff.homeTryAgain" | "handoff.wouldOpenHome";
 
@@ -33,6 +36,7 @@ export interface HomeWatcherService {
   reportApps(ids: readonly string[]): void;
   reportStartup(trace: unknown): void;
   request(path: string, done?: (status: HomeWatcherReply) => void, failed?: AppFailure): void;
+  setAutomaticReturn(enabled: boolean): void;
   start(done?: () => void, failed?: AppFailure): void;
   useSamsungHome(): void;
   watch(id: string, done?: () => void, failed?: AppFailure): void;

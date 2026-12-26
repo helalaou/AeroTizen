@@ -1,14 +1,14 @@
 # Contributing
 
-Thanks for taking a look. The most useful contribution is trying AeroTizen on your TV and
+Thanks for taking a look. The most useful contribution is trying aerotizen on your TV and
 opening a "Tested on my TV" issue: every model and firmware year behaves a bit differently, and
 only a handful of models have been tested so far.
 
 ## Development setup
 
 ```bash
-git clone https://github.com/helalaou/AeroTizen
-cd AeroTizen
+git clone https://github.com/helalaou/aerotizen
+cd aerotizen
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"     # the aerotizen CLI + pytest + ruff
 npm ci                      # launcher build, lint and formatting tools
@@ -165,6 +165,10 @@ screens or app composition; ESLint enforces this dependency rule.
 
 ## Launcher translations
 
+New to translating aerotizen? Start with the [translation guide](docs/translations.md).
+Every translation needs a check by at least one native speaker. AI drafts are fine as long
+as a native speaker reads them through. The rest of this section covers the technical details.
+
 The [English catalogue](launcher/src/shared/i18n/en.json) defines the keys for
 launcher text, including accessibility labels, placeholders, status, and error
 messages. To add a language, copy the file and translate the values. Keep the keys
@@ -187,7 +191,7 @@ TypeScript derives valid translation keys from the English catalogue. ESLint
 checks legacy keys and UI literals, and the Node suite checks catalogue parity
 and placeholders. The Node suite also checks the production HTML shell for
 untranslated copy. Browser smoke tests check language selection, offline fallback
-and representative Arabic layout. Add translation edge cases to the fast tests.
+and representative right-to-left layout. Add translation edge cases to the fast tests.
 
 ## Project layout
 
@@ -276,7 +280,7 @@ test integration. See [style rules](docs/styles.md) for the cascade and CSS chec
   The Live demo workflow publishes this folder to GitHub Pages after each push to
   `main`; manual runs also build `main`. In the repository's **Settings → Pages**,
   select **GitHub Actions** as the source before the first deployment. The public
-  URL is https://helalaou.github.io/AeroTizen/. Use arrow keys, Enter and Escape as
+  URL is https://helalaou.github.io/aerotizen/. Use arrow keys, Enter and Escape as
   the remote. Apps, inputs and Continue Watching show sample content. The demo scales
   its 1920×1080 frame to fit the browser window without changing the TV layout.
 - Preview the compiled launcher: `python3 -m http.server -d dist/launcher`, then
@@ -290,7 +294,7 @@ test integration. See [style rules](docs/styles.md) for the cascade and CSS chec
   The browser previews also convert legacy WebKit margins to standard logical margins.
 - For TV development, run `npm run build:dev`, then `aerotizen install ./dist/launcher-dev`.
   The app name and orange icon badge show the first eight characters of the content
-  build ID, for example `AeroTizen Dev 12AB34CD`. The build prints the app name.
+  build ID, for example `aerotizen Dev 12AB34CD`. The build prints the app name.
   It keeps the package ID, so installing it replaces a copy with that same ID.
 - Run `aerotizen inspect launcher` to inspect the TV build.
   This restarts the launcher in debug mode and exposes Chrome DevTools at
@@ -308,6 +312,24 @@ The separate `aerotizen-inspect` Python command has been replaced by `aerotizen 
 `launcher` directory exists in the current directory. Use `aerotizen install ./dist/launcher`
 for a local build without the badge. For a fork's published app, use
 `aerotizen install launcher --release-repo OWNER/REPO`.
+
+### Demo URL presets
+
+Use a query string in the Vite preview or the GitHub Pages demo to share a specific view.
+For example, open the [Halo and Cinema preset](https://helalaou.github.io/aerotizen/?theme=halo&layout=cinema&coverArt=1&continueWatching=1&continueWatchingApps=all).
+
+| Parameter                 | Values                                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme`                   | `classic`, `glass`, `pop`, `frost`, `gloss`, `amethyst`, `mint`, `halo` or `retro`                                                           |
+| `layout`                  | `standard` or `cinema`                                                                                                                       |
+| `coverArt`                | `1` or `0` to show or hide cover art                                                                                                         |
+| `continueWatching`        | `1` or `0` to turn Continue Watching on or off                                                                                               |
+| `continueWatchingHeading` | `1` or `0` to show or hide its heading                                                                                                       |
+| `continueWatchingApps`    | `all`, an empty value for no apps, or a comma-separated list of `apple-tv`, `disney-plus`, `netflix`, `prime-video`, `stremio` and `youtube` |
+
+The three toggles also accept `true` and `false`. Unknown parameters and invalid values are ignored.
+Valid options take priority over saved preferences for that visit. Changes in Settings during a
+preset visit are temporary. Open the demo with no preset to return to your saved settings.
 
 ## Releases
 
@@ -348,8 +370,10 @@ so loading the catalogue does not make an asynchronous request. Keep one record 
 - Each variant pairs a verified Tizen `appId` with an ordered list of Samsung `storeIds`.
   Keep IDs as strings. Put the default ID first. Continue Watching tries other IDs
   in order when a feed is empty. Add IDs from TV captures or primary project/store
-  metadata. Keep records sorted by key.
-- `sideloaded: true` marks the TizenBrew exception, which has an empty `storeIds` list.
+  metadata; do not guess missing IDs. Keep records sorted by key.
+- `sideloaded: true` marks verified sideloaded apps such as TizenBrew and AIOStreams,
+  which have an app ID and an empty `storeIds` list. These IDs are accepted during discovery even
+  when the package does not match the Samsung store package format.
 - `preloaded: true` marks native apps whose discovery and Home watcher use the
   Samsung store ID. Existing Netflix and Prime Video mappings are kept here.
 - `legacy.artworkNames` retains exact name matches while more IDs are verified.
@@ -362,9 +386,9 @@ Home, Settings and Continue Watching badges show the app name on a neutral,
 theme-based tile until artwork loads. Failed or missing images keep that same
 placeholder. Per-app colours, generated gradients and bundled fallback logos are
 not part of the production catalogue.
-If Samsung artwork is unavailable, the installed package icon appears smaller
-with the app name beneath it. This layout follows the loaded image source and
-does not depend on an app-specific list or focus.
+If Samsung artwork is unavailable, a square package icon of at least 304 × 304
+pixels fills the tile, and a banner up to 16:9 spans its width. Other package icons appear smaller with the app name
+beneath them.
 Keep the catalogue as plain JSON. Image files and cache paths do not belong in it.
 
 Run `npm test` and `npm run lint`. Catalogue tests check complete identity pairs,
