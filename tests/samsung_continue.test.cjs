@@ -264,6 +264,23 @@ test("an empty feed falls through to alternate store IDs in order, and items or 
   assert.equal(replies.length, 4);
 });
 
+test("a null feed counts as empty and falls through to the next store ID", () => {
+  const h = harness({ storeIds: ["123", "456"] });
+  h.metadata.set("video", [{ key: prefix + "app_support_continue_watching", value: "true" }]);
+  const [discovered] = plain(h.provider.discover([{ id: "video", name: "Video" }]));
+  const replies = [];
+  const data = [{ app_id: "456", content_id: "episode", payload: item.payload }];
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(0, "null\n");
+  h.respond(1, JSON.stringify(data));
+  assert.deepEqual(plain(replies), [[false, data]]);
+
+  h.provider.read(discovered, (...reply) => replies.push(reply));
+  h.respond(2, "null");
+  h.respond(3, "null");
+  assert.deepEqual(plain(replies.at(-1)), [false, []], "a null feed on the last ID is an empty feed, not an error");
+});
+
 test(`HTTP, malformed, oversized and timeout failures remain isolated`, () => {
   const h = harness(),
     results = [];

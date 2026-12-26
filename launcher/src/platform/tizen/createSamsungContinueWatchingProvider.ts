@@ -126,6 +126,10 @@ export const createSamsungContinueWatchingProvider = ({
           return;
         }
         records = JSON.parse(request.responseText) as unknown;
+        // Tizen 6.5 sends null for an empty feed.
+        if (records === null) {
+          records = [];
+        }
       } catch {
         finish(true);
         return;
